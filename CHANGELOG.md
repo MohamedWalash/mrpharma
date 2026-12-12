@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this file.
+
+## [v18] — 2026-12-12
+
+### Stabilization, Privacy & Accessibility Hardening (51 Updates Baseline)
+- **Offline PDF.js 3.11.174 Bundling:** Added official `pdf.min.js` and `pdf.worker.min.js` (`3.11.174`) under `./vendor/` and registered both in `LOCAL_VENDOR_ASSETS` inside `sw.js` (`CORE_CACHE = 'pharmd-smart-hub-v18'`) so `loadPdfJs()` and `extractLabTextFromPdf()` operate 100% offline.
+- **Version Unification & Legacy Cleanup:** Unified version identifiers across `index.html` (HTML comment, header `#appVersionBadge`, footer, inline `file://` manifest fallback), `manifest.json` (`18.0.0`), and `sw.js` (`v18`), and removed the unused legacy `patch.js`.
+- **Local-First Privacy Controls:**
+  - Added a bilingual local-first privacy notice (`#localPrivacyNotice`) explaining that lab values, medications, and reminders remain strictly on-device.
+  - Added the **"Erase All My Data" / "مسح كل بياناتي"** button (`eraseAllLocalData()`) in both the dashboard and footer with explicit bilingual confirmation, wiping `savedMeds`, `reminders`, `pharmd_lang`, `pharmdDarkMode`, and session `pharmGender` while resetting active UI inputs.
+  - Hardened `confirmWhatsAppPatientPrivacy()` so every external WhatsApp sharing action (`shareWhatsApp`, `shareReportPdfWhatsApp`, `sharePatientDosingWhatsApp`) requires explicit bilingual user confirmation before opening `wa.me`.
+- **Accessibility & Mobile UX:**
+  - Removed `user-scalable=no` and `maximum-scale=1.0` from `<meta name="viewport">` to restore mobile pinch-to-zoom.
+  - Bound all 41 previously unlinked `<label>` elements via `for="..."` / `id="..."` across Lipids, Diabetes, CBC, Uric Acid, Thyroid, Vitamins & Minerals, Renal/Liver/Electrolytes, Cycle, and Medications/Reminders.
+  - Added bilingual `aria-label` attributes (`data-aria-ar` / `data-aria-en` synced in `applyLanguage()`) for unit selects, file/camera inputs, language toggle, and modal close buttons.
+- **OCR, CBC & Diagnostic Enhancements:**
+  - Multi-image batch lab report upload (up to 6 photos) and global PDF parsing.
+  - Canvas-based `preprocessImageForOcr()` preprocessing pipeline for improved Tesseract.js recognition.
+  - `pairSplitCbcColumnsFallback()` for split-column CBC lab reports, decimal-drop review flagging, and 11 bilingual CBC layman hints (`CBC_LAYMAN_HINTS`).
+  - Added `v18_privacy_a11y_version_hardening` contract check to `runPharmDSmokeChecks()`.
+
+## [v13 – v17] — 2026
+
+### Core Clinical Platform, Offline PWA & Exports
+- **32-Parameter Clinical Lab Engine (`OCR_RANGES`):** Bilingual (Arabic RTL / English LTR) reference interpretation and visual range gauges across 7 modules (Lipids, Diabetes, CBC & Iron Stores, Uric Acid, Thyroid, Vitamins & Minerals, and Renal/Liver/Electrolytes).
+- **54-Drug Interaction & Timing Engine (`medicationDB`):** Specialty-grouped medication selector, saved medication list, drug-drug/drug-lab interaction alerts, dosing timing guidance, and patient-friendly WhatsApp dosing templates.
+- **Clinical Pharmacy Calculators:** Weight-based liquid/suspension dosing, BMI, Renal Function (`eGFR` CKD-EPI 2021 & Cockcroft-Gault `CrCl` with IBW/AdjBW), and Albumin-Corrected Calcium.
+- **Offline Vendor Bundles & Service Worker:** Bundled `jsPDF 2.5.1`, `html2canvas 1.4.1`, and `Tesseract.js 5.0.4` under `./vendor/` with `_loadLibraryWithFallback()` and `sw.js` stale-while-revalidate caching.
+- **Bilingual Safety & Session Integrity:** Full `applyLanguage('ar' | 'en')` switching, `_escHtml()` and `formatBidiSafeHtml()` XSS/BiDi sanitization, `userEdited` manual-edit protection, `startNewPatientSession()` reset, lock-screen-safe medication reminders, compact PDF/print pagination, and `runPharmDSmokeChecks()` automated test suite.
