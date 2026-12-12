@@ -3,7 +3,7 @@
 <html lang="ar" dir="rtl"><head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- PWA Metadata -->
     <meta name="application-name" content="MR.Pharma">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2309,6 +2309,64 @@
         .reminder-clear-btn:hover {
             background: #ffe4e6;
         }
+        .local-privacy-bar {
+            margin-top: 16px;
+            padding: 12px 14px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .local-privacy-notice {
+            flex: 1 1 240px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+            text-align: start;
+        }
+        .erase-data-btn {
+            background: transparent;
+            color: var(--danger);
+            border: 1.5px solid var(--danger);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s ease, transform 0.15s ease;
+        }
+        .erase-data-btn:hover {
+            background: rgba(231, 76, 60, 0.1);
+        }
+        .footer-privacy-actions {
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .footer-erase-btn {
+            background: rgba(231, 76, 60, 0.18);
+            color: #fecaca;
+            border: 1px solid rgba(248, 113, 113, 0.55);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .footer-erase-btn:hover {
+            background: rgba(231, 76, 60, 0.34);
+        }
         [data-theme="dark"] .default-gender-notice,
         body.dark-mode .default-gender-notice {
             background: rgba(217, 119, 6, 0.16);
@@ -2338,6 +2396,24 @@
             background: rgba(190, 18, 60, 0.2);
             color: #fda4af;
             border-color: rgba(251, 113, 133, 0.5);
+        }
+        [data-theme="dark"] .local-privacy-bar,
+        body.dark-mode .local-privacy-bar {
+            background: rgba(15, 23, 42, 0.55);
+            border-color: rgba(148, 163, 184, 0.28);
+        }
+        [data-theme="dark"] .local-privacy-notice,
+        body.dark-mode .local-privacy-notice {
+            color: #cbd5e1;
+        }
+        [data-theme="dark"] .erase-data-btn,
+        body.dark-mode .erase-data-btn {
+            color: #fca5a5;
+            border-color: rgba(248, 113, 113, 0.65);
+        }
+        [data-theme="dark"] .erase-data-btn:hover,
+        body.dark-mode .erase-data-btn:hover {
+            background: rgba(239, 68, 68, 0.18);
         }
 
         @media print {
@@ -2440,7 +2516,8 @@
             </button>
             <button type="button" id="langToggleBtn" class="header-action-btn"
                 onclick="event.stopPropagation(); toggleLanguage();"
-                style="min-width:68px;" title="Switch Language">
+                style="min-width:68px;" title="Switch Language"
+                aria-label="التبديل إلى الإنجليزية" data-aria-ar="التبديل إلى الإنجليزية" data-aria-en="Switch to Arabic">
                 🌐 EN
             </button>
         </div>
@@ -2507,9 +2584,11 @@
                                 data-ar="📷 تصوير التقرير" data-en="📷 Camera">📷 تصوير التقرير</button>
                     </div>
                     <input type="file" id="globalLabFileInput" accept=".pdf,application/pdf,image/*" multiple
+                           aria-label="رفع ملف PDF أو صور التحاليل" data-aria-ar="رفع ملف PDF أو صور التحاليل" data-aria-en="Upload lab PDF or images"
                            style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;"
                            onchange="handleGlobalLabFileUpload(this)">
                     <input type="file" id="globalLabCameraInput" accept="image/*" capture="environment"
+                           aria-label="تصوير تقرير التحاليل بالكاميرا" data-aria-ar="تصوير تقرير التحاليل بالكاميرا" data-aria-en="Capture lab report photo with camera"
                            style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;"
                            onchange="handleGlobalLabFileUpload(this)">
                     <div id="globalLabUploadStatus" class="global-lab-status" role="status" aria-live="polite"></div>
@@ -2572,6 +2651,21 @@
                         <p data-ar="جرعات الشراب بالوزن، BMI، وظائف الكلى eGFR/CrCl، الكالسيوم المصحح" data-en="Liquid Dosing, BMI, Renal eGFR/CrCl &amp; Corrected Calcium">جرعات الشراب بالوزن، BMI، وظائف الكلى eGFR/CrCl، الكالسيوم المصحح</p>
                     </div>
                 </div>
+
+                <div class="local-privacy-bar" id="localPrivacyBar">
+                    <div id="localPrivacyNotice" class="local-privacy-notice" role="note"
+                         data-ar="🔒 خصوصيتك أولاً: جميع بيانات التحاليل والأدوية والمنبهات تُحفظ محلياً على جهازك فقط ولا يتم رفعها إلى أي خادم خارجي."
+                         data-en="🔒 Local-First Privacy: All lab values, medications, and reminders are stored locally on your device only — never uploaded to external servers.">
+                        🔒 خصوصيتك أولاً: جميع بيانات التحاليل والأدوية والمنبهات تُحفظ محلياً على جهازك فقط ولا يتم رفعها إلى أي خادم خارجي.
+                    </div>
+                    <button type="button" id="eraseAllDataBtn" class="erase-data-btn"
+                            onclick="eraseAllLocalData()"
+                            data-ar="🗑️ مسح كل بياناتي" data-en="🗑️ Erase All My Data"
+                            aria-label="مسح كل بياناتي المحلية"
+                            data-aria-ar="مسح كل بياناتي المحلية" data-aria-en="Erase all my local data">
+                        🗑️ مسح كل بياناتي
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -2583,19 +2677,19 @@
                 <div id="lipid-ocr-mount"></div>
 
                 <div class="form-group">
-                    <label class="form-label">Total Cholesterol (mg/dL)</label>
+                    <label class="form-label" for="lipidTotal">Total Cholesterol (mg/dL)</label>
                     <input type="number" id="lipidTotal" class="form-input" placeholder="مثال: 200" oninput="updateBadge(&#39;lipidTotal&#39;, &#39;totalCholesterol&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">LDL Cholesterol (mg/dL)</label>
+                    <label class="form-label" for="lipidLDL">LDL Cholesterol (mg/dL)</label>
                     <input type="number" id="lipidLDL" class="form-input" placeholder="مثال: 130" oninput="updateBadge(&#39;lipidLDL&#39;, &#39;ldl&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">HDL Cholesterol (mg/dL)</label>
+                    <label class="form-label" for="lipidHDL">HDL Cholesterol (mg/dL)</label>
                     <input type="number" id="lipidHDL" class="form-input" placeholder="مثال: 50" oninput="updateBadge(&#39;lipidHDL&#39;, &#39;hdl&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Triglycerides (mg/dL)</label>
+                    <label class="form-label" for="lipidTG">Triglycerides (mg/dL)</label>
                     <input type="number" id="lipidTG" class="form-input" placeholder="مثال: 150" oninput="updateBadge(&#39;lipidTG&#39;, &#39;tg&#39;)">
                 </div>
                 <button class="btn btn-primary" onclick="guardedAnalyze(analyzeLipids)" data-ar="🔬 تحليل النتائج" data-en="🔬 Analyze Results">🔬 تحليل النتائج</button>
@@ -2615,15 +2709,15 @@
                 <div id="diabetes-ocr-mount"></div>
 
                 <div class="form-group">
-                    <label class="form-label">Fasting Blood Sugar (mg/dL)</label>
+                    <label class="form-label" for="diabetesFBS">Fasting Blood Sugar (mg/dL)</label>
                     <input type="number" id="diabetesFBS" class="form-input" placeholder="مثال: 110" oninput="updateBadge(&#39;diabetesFBS&#39;, &#39;fbs&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">HbA1c (%)</label>
+                    <label class="form-label" for="diabetesHbA1c">HbA1c (%)</label>
                     <input type="number" id="diabetesHbA1c" class="form-input" step="0.1" placeholder="مثال: 6.5" oninput="updateBadge(&#39;diabetesHbA1c&#39;, &#39;hba1c&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Random Blood Sugar (mg/dL)</label>
+                    <label class="form-label" for="diabetesRBS">Random Blood Sugar (mg/dL)</label>
                     <input type="number" id="diabetesRBS" class="form-input" placeholder="مثال: 180" oninput="updateBadge(&#39;diabetesRBS&#39;, &#39;rbs&#39;)">
                 </div>
                 <button class="btn btn-primary" onclick="guardedAnalyze(analyzeDiabetes)" data-ar="🔬 تحليل النتائج" data-en="🔬 Analyze Results">🔬 تحليل النتائج</button>
@@ -2646,37 +2740,37 @@
                     data-ar="🩸 كريات الدم الحمراء ومؤشرات الأنيميا" data-en="🩸 Red Blood Cell Panel &amp; Indices">🩸 كريات الدم الحمراء ومؤشرات الأنيميا</div>
 
                 <div class="form-group">
-                    <label class="form-label">Hemoglobin (g/dL)</label>
+                    <label class="form-label" for="anemiaHb">Hemoglobin (g/dL)</label>
                     <div class="cbc-layman-hint" data-for="anemiaHb" data-ar="نسبة الهيموجلوبين / قوة الدم ونقل الأكسجين" data-en="Blood oxygen-carrying protein (anemia check)">نسبة الهيموجلوبين / قوة الدم ونقل الأكسجين</div>
                     <input type="number" id="anemiaHb" class="form-input" step="0.1" placeholder="مثال: 13.5" oninput="updateBadge(&#39;anemiaHb&#39;, &#39;hb&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Hematocrit (%)</label>
+                    <label class="form-label" for="anemiaHct">Hematocrit (%)</label>
                     <div class="cbc-layman-hint" data-for="anemiaHct" data-ar="نسبة حجم كرات الدم الحمراء في الدم" data-en="Percentage of red blood cells in blood">نسبة حجم كرات الدم الحمراء في الدم</div>
                     <input type="number" id="anemiaHct" class="form-input" step="0.1" placeholder="مثال: 40" oninput="updateBadge(&#39;anemiaHct&#39;, &#39;hct&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">RBC (×10⁶/µL)</label>
+                    <label class="form-label" for="anemiaRBC">RBC (×10⁶/µL)</label>
                     <div class="cbc-layman-hint" data-for="anemiaRBC" data-ar="عدد كرات الدم الحمراء" data-en="Red blood cell count">عدد كرات الدم الحمراء</div>
                     <input type="number" id="anemiaRBC" class="form-input" step="0.01" placeholder="مثال: 4.8" oninput="updateBadge(&#39;anemiaRBC&#39;, &#39;rbc&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">MCV (fL)</label>
+                    <label class="form-label" for="anemiaMCV">MCV (fL)</label>
                     <div class="cbc-layman-hint" data-for="anemiaMCV" data-ar="متوسط حجم كرية الدم الحمراء (يحدد نوع الأنيميا)" data-en="Average red blood cell size (anemia type)">متوسط حجم كرية الدم الحمراء (يحدد نوع الأنيميا)</div>
                     <input type="number" id="anemiaMCV" class="form-input" step="0.1" placeholder="مثال: 85" oninput="updateBadge(&#39;anemiaMCV&#39;, &#39;mcv&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">MCH (pg)</label>
+                    <label class="form-label" for="anemiaMCH">MCH (pg)</label>
                     <div class="cbc-layman-hint" data-for="anemiaMCH" data-ar="متوسط كمية الهيموجلوبين داخل الكرية" data-en="Average hemoglobin amount per red cell">متوسط كمية الهيموجلوبين داخل الكرية</div>
                     <input type="number" id="anemiaMCH" class="form-input" step="0.1" placeholder="مثال: 29.5" oninput="updateBadge(&#39;anemiaMCH&#39;, &#39;mch&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">MCHC (g/dL)</label>
+                    <label class="form-label" for="anemiaMCHC">MCHC (g/dL)</label>
                     <div class="cbc-layman-hint" data-for="anemiaMCHC" data-ar="تركيز الهيموجلوبين داخل كرات الدم الحمراء" data-en="Hemoglobin concentration inside red cells">تركيز الهيموجلوبين داخل كرات الدم الحمراء</div>
                     <input type="number" id="anemiaMCHC" class="form-input" step="0.1" placeholder="مثال: 34.0" oninput="updateBadge(&#39;anemiaMCHC&#39;, &#39;mchc&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">RDW-CV (%)</label>
+                    <label class="form-label" for="anemiaRDW">RDW-CV (%)</label>
                     <div class="cbc-layman-hint" data-for="anemiaRDW" data-ar="مدى تفاوت أحجام كرات الدم الحمراء" data-en="Variation in red blood cell sizes">مدى تفاوت أحجام كرات الدم الحمراء</div>
                     <input type="number" id="anemiaRDW" class="form-input" step="0.1" placeholder="مثال: 13.0" oninput="updateBadge(&#39;anemiaRDW&#39;, &#39;rdw&#39;)">
                 </div>
@@ -2685,12 +2779,12 @@
                     data-ar="⚪ كريات الدم البيضاء والصفائح الدموية" data-en="⚪ White Blood Cells &amp; Platelets">⚪ كريات الدم البيضاء والصفائح الدموية</div>
 
                 <div class="form-group">
-                    <label class="form-label">WBC (×10³/µL)</label>
+                    <label class="form-label" for="anemiaWBC">WBC (×10³/µL)</label>
                     <div class="cbc-layman-hint" data-for="anemiaWBC" data-ar="كرات الدم البيضاء (المناعة ومقاومة العدوى)" data-en="White blood cells (immunity &amp; infection)">كرات الدم البيضاء (المناعة ومقاومة العدوى)</div>
                     <input type="number" id="anemiaWBC" class="form-input" step="0.1" placeholder="مثال: 7.2" oninput="updateBadge(&#39;anemiaWBC&#39;, &#39;wbc&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Platelets (×10³/µL)</label>
+                    <label class="form-label" for="anemiaPLT">Platelets (×10³/µL)</label>
                     <div class="cbc-layman-hint" data-for="anemiaPLT" data-ar="الصفائح الدموية (تجلط الدم ووقف النزيف)" data-en="Blood platelets (clotting &amp; bleeding control)">الصفائح الدموية (تجلط الدم ووقف النزيف)</div>
                     <input type="number" id="anemiaPLT" class="form-input" step="1" placeholder="مثال: 250" oninput="updateBadge(&#39;anemiaPLT&#39;, &#39;plt&#39;)">
                 </div>
@@ -2699,12 +2793,12 @@
                     data-ar="🧲 مخزون الحديد" data-en="🧲 Iron Stores">🧲 مخزون الحديد</div>
 
                 <div class="form-group">
-                    <label class="form-label">Ferritin (ng/mL)</label>
+                    <label class="form-label" for="anemiaFerritin">Ferritin (ng/mL)</label>
                     <div class="cbc-layman-hint" data-for="anemiaFerritin" data-ar="مخزون الحديد الأساسي في الجسم" data-en="Stored iron reserves in the body">مخزون الحديد الأساسي في الجسم</div>
                     <input type="number" id="anemiaFerritin" class="form-input" placeholder="مثال: 50" oninput="updateBadge(&#39;anemiaFerritin&#39;, &#39;ferritin&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Serum Iron (µg/dL)</label>
+                    <label class="form-label" for="anemiaIron">Serum Iron (µg/dL)</label>
                     <div class="cbc-layman-hint" data-for="anemiaIron" data-ar="نسبة الحديد الحر المتداول في الدم حالياً" data-en="Circulating iron level in blood">نسبة الحديد الحر المتداول في الدم حالياً</div>
                     <input type="number" id="anemiaIron" class="form-input" step="0.1" placeholder="مثال: 95" oninput="updateBadge(&#39;anemiaIron&#39;, &#39;serumIron&#39;)">
                 </div>
@@ -2725,7 +2819,7 @@
                 <div id="uric-ocr-mount"></div>
 
                 <div class="form-group">
-                    <label class="form-label">Uric Acid (mg/dL)</label>
+                    <label class="form-label" for="uricValue">Uric Acid (mg/dL)</label>
                     <input type="number" id="uricValue" class="form-input" step="0.1" placeholder="مثال: 7.5" oninput="updateBadge(&#39;uricValue&#39;, &#39;uric&#39;)">
                 </div>
                 <div class="form-group" id="uricGenderGroup">
@@ -2753,11 +2847,11 @@
                 <div id="thyroid-ocr-mount"></div>
 
                 <div class="form-group">
-                    <label class="form-label">TSH (mIU/L)</label>
+                    <label class="form-label" for="thyroidTSH">TSH (mIU/L)</label>
                     <input type="number" id="thyroidTSH" class="form-input" step="0.01" placeholder="مثال: 2.5" oninput="updateBadge(&#39;thyroidTSH&#39;, &#39;tsh&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Free T4 (ng/dL)</label>
+                    <label class="form-label" for="thyroidT4">Free T4 (ng/dL)</label>
                     <input type="number" id="thyroidT4" class="form-input" step="0.1" placeholder="مثال: 1.2" oninput="updateBadge(&#39;thyroidT4&#39;, &#39;ft4&#39;)">
                 </div>
                 <button class="btn btn-primary" onclick="guardedAnalyze(analyzeThyroid)" data-ar="🔬 تحليل النتائج" data-en="🔬 Analyze Results">🔬 تحليل النتائج</button>
@@ -2777,15 +2871,15 @@
                 <div id="vitamin-ocr-mount"></div>
 
                 <div class="form-group">
-                    <label class="form-label">Vitamin D (ng/mL)</label>
+                    <label class="form-label" for="vitaminD">Vitamin D (ng/mL)</label>
                     <input type="number" id="vitaminD" class="form-input" step="0.1" placeholder="مثال: 25" oninput="updateBadge(&#39;vitaminD&#39;, &#39;vitaminD&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Vitamin B12 (pg/mL)</label>
+                    <label class="form-label" for="vitaminB12">Vitamin B12 (pg/mL)</label>
                     <input type="number" id="vitaminB12" class="form-input" step="1" placeholder="مثال: 420" oninput="updateBadge(&#39;vitaminB12&#39;, &#39;vitaminB12&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Magnesium (mg/dL)</label>
+                    <label class="form-label" for="mineralMg">Magnesium (mg/dL)</label>
                     <input type="number" id="mineralMg" class="form-input" step="0.1" placeholder="مثال: 2.1" oninput="updateBadge(&#39;mineralMg&#39;, &#39;magnesium&#39;)">
                 </div>
                 <button class="btn btn-primary" onclick="guardedAnalyze(analyzeVitaminD)" data-ar="🔬 تحليل النتائج" data-en="🔬 Analyze Results">🔬 تحليل النتائج</button>
@@ -2808,19 +2902,19 @@
                     data-ar="⚡ الشوارد ووظائف الكلى" data-en="⚡ Electrolytes &amp; Renal Markers">⚡ الشوارد ووظائف الكلى</div>
 
                 <div class="form-group">
-                    <label class="form-label">Sodium (Na⁺) (mmol/L)</label>
+                    <label class="form-label" for="chemSodium">Sodium (Na⁺) (mmol/L)</label>
                     <input type="number" id="chemSodium" class="form-input" step="0.1" placeholder="مثال: 140" oninput="updateBadge(&#39;chemSodium&#39;, &#39;sodium&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Potassium (K⁺) (mmol/L)</label>
+                    <label class="form-label" for="chemPotassium">Potassium (K⁺) (mmol/L)</label>
                     <input type="number" id="chemPotassium" class="form-input" step="0.1" placeholder="مثال: 4.2" oninput="updateBadge(&#39;chemPotassium&#39;, &#39;potassium&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">BUN — Blood Urea Nitrogen (mg/dL)</label>
+                    <label class="form-label" for="chemBUN">BUN — Blood Urea Nitrogen (mg/dL)</label>
                     <input type="number" id="chemBUN" class="form-input" step="0.1" placeholder="مثال: 14" oninput="updateBadge(&#39;chemBUN&#39;, &#39;bun&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" data-ar="الكرياتينين في المصل — Serum Creatinine (mg/dL)" data-en="Serum Creatinine (mg/dL)">الكرياتينين في المصل — Serum Creatinine (mg/dL)</label>
+                    <label class="form-label" for="chemCreatinine" data-ar="الكرياتينين في المصل — Serum Creatinine (mg/dL)" data-en="Serum Creatinine (mg/dL)">الكرياتينين في المصل — Serum Creatinine (mg/dL)</label>
                     <input type="number" id="chemCreatinine" class="form-input" step="0.01" placeholder="مثال: 1.0" oninput="updateBadge(&#39;chemCreatinine&#39;, &#39;creatinine&#39;)">
                 </div>
 
@@ -2828,15 +2922,15 @@
                     data-ar="🫁 إنزيمات وبروتينات الكبد" data-en="🫁 Liver Enzymes &amp; Proteins">🫁 إنزيمات وبروتينات الكبد</div>
 
                 <div class="form-group">
-                    <label class="form-label">ALT (SGPT) (U/L)</label>
+                    <label class="form-label" for="chemALT">ALT (SGPT) (U/L)</label>
                     <input type="number" id="chemALT" class="form-input" step="1" placeholder="مثال: 28" oninput="updateBadge(&#39;chemALT&#39;, &#39;alt&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">AST (SGOT) (U/L)</label>
+                    <label class="form-label" for="chemAST">AST (SGOT) (U/L)</label>
                     <input type="number" id="chemAST" class="form-input" step="1" placeholder="مثال: 24" oninput="updateBadge(&#39;chemAST&#39;, &#39;ast&#39;)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" data-ar="الألبومين في المصل — Serum Albumin (g/dL)" data-en="Serum Albumin (g/dL)">الألبومين في المصل — Serum Albumin (g/dL)</label>
+                    <label class="form-label" for="chemAlbumin" data-ar="الألبومين في المصل — Serum Albumin (g/dL)" data-en="Serum Albumin (g/dL)">الألبومين في المصل — Serum Albumin (g/dL)</label>
                     <input type="number" id="chemAlbumin" class="form-input" step="0.1" placeholder="مثال: 4.2" oninput="updateBadge(&#39;chemAlbumin&#39;, &#39;albumin&#39;)">
                 </div>
 
@@ -2844,7 +2938,7 @@
                     data-ar="🔥 مؤشرات الالتهاب" data-en="🔥 Inflammatory Markers">🔥 مؤشرات الالتهاب</div>
 
                 <div class="form-group">
-                    <label class="form-label" data-ar="بروتين سي التفاعلي — CRP (C-Reactive Protein) (mg/L)" data-en="CRP (C-Reactive Protein) (mg/L)">بروتين سي التفاعلي — CRP (C-Reactive Protein) (mg/L)</label>
+                    <label class="form-label" for="chemCRP" data-ar="بروتين سي التفاعلي — CRP (C-Reactive Protein) (mg/L)" data-en="CRP (C-Reactive Protein) (mg/L)">بروتين سي التفاعلي — CRP (C-Reactive Protein) (mg/L)</label>
                     <input type="number" id="chemCRP" class="form-input" step="0.1" placeholder="مثال: 3.2" oninput="updateBadge(&#39;chemCRP&#39;, &#39;crp&#39;)">
                 </div>
 
@@ -2865,11 +2959,11 @@
                 <div class="card-title"><span class="icon">📅</span><span data-ar="حاسبة الدورة الشهرية" data-en="Menstrual Cycle Calculator">حاسبة الدورة الشهرية</span></div>
 
                 <div class="form-group">
-                    <label class="form-label" data-ar="تاريخ آخر دورة" data-en="Last Period Date">تاريخ آخر دورة</label>
+                    <label class="form-label" for="cycleLastDate" data-ar="تاريخ آخر دورة" data-en="Last Period Date">تاريخ آخر دورة</label>
                     <input type="date" id="cycleLastDate" class="form-input">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" data-ar="متوسط طول الدورة (يوم)" data-en="Average Cycle Length (days)">متوسط طول الدورة (يوم)</label>
+                    <label class="form-label" for="cycleLength" data-ar="متوسط طول الدورة (يوم)" data-en="Average Cycle Length (days)">متوسط طول الدورة (يوم)</label>
                     <input type="number" id="cycleLength" class="form-input" value="28" min="21" max="35">
                 </div>
                 <button class="btn btn-primary" onclick="guardedAnalyze(calculateCycle)" data-ar="📊 حساب الدورة" data-en="📊 Calculate Cycle">📊 حساب الدورة</button>
@@ -2900,16 +2994,16 @@
                 <div class="card-title"><span class="icon">💊</span><span data-ar="إدارة الأدوية" data-en="Medication Manager">إدارة الأدوية</span></div>
 
                 <div class="toggle-group">
-                    <label class="form-label" style="margin:0;" data-ar="هل تستخدم أدوية حالياً؟" data-en="Currently taking medications?">هل تستخدم أدوية حالياً؟</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="medToggle" onchange="toggleMedication()">
+                    <label class="form-label" for="medToggle" style="margin:0;" data-ar="هل تستخدم أدوية حالياً؟" data-en="Currently taking medications?">هل تستخدم أدوية حالياً؟</label>
+                    <label class="toggle-switch" for="medToggle">
+                        <input type="checkbox" id="medToggle" onchange="toggleMedication()" aria-label="هل تستخدم أدوية حالياً؟" data-aria-ar="هل تستخدم أدوية حالياً؟" data-aria-en="Currently taking medications?">
                         <span class="toggle-slider"></span>
                     </label>
                 </div>
 
                 <div id="medicationPanel" style="display:none;">
                     <div class="form-group">
-                        <label class="form-label" data-ar="اختر التخصص" data-en="Select Specialty">اختر التخصص</label>
+                        <label class="form-label" for="medSpecialty" data-ar="اختر التخصص" data-en="Select Specialty">اختر التخصص</label>
                         <select id="medSpecialty" class="form-select" onchange="loadMedications()">
                             <option value="" data-ar="-- اختر التخصص --" data-en="-- Select Specialty --">-- اختر التخصص --</option>
                             <option value="diabetes">سكري / Diabetes</option>
@@ -2926,7 +3020,7 @@
                     </div>
 
                     <div class="form-group" id="medDrugGroup" style="display:none;">
-                        <label class="form-label" data-ar="اختر الدواء" data-en="Select Medication">اختر الدواء</label>
+                        <label class="form-label" for="medDrug" data-ar="اختر الدواء" data-en="Select Medication">اختر الدواء</label>
                         <select id="medDrug" class="form-select" onchange="showDrugInfo()">
                             <option value="">-- اختر الدواء --</option>
                         </select>
@@ -2949,15 +3043,15 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" data-ar="اسم المريض / الدواء" data-en="Patient Name / Medication">اسم المريض / الدواء</label>
+                    <label class="form-label" for="reminderName" data-ar="اسم المريض / الدواء" data-en="Patient Name / Medication">اسم المريض / الدواء</label>
                     <input type="text" id="reminderName" class="form-input" placeholder="مثال: أحمد - Metformin" data-ph-ar="مثال: أحمد - Metformin" data-ph-en="e.g., Metformin 500 mg">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" data-ar="وقت التنبيه" data-en="Reminder Time">وقت التنبيه</label>
+                    <label class="form-label" for="reminderTime" data-ar="وقت التنبيه" data-en="Reminder Time">وقت التنبيه</label>
                     <input type="time" id="reminderTime" class="form-input">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" data-ar="ملاحظات" data-en="Notes">ملاحظات</label>
+                    <label class="form-label" for="reminderNotes" data-ar="ملاحظات" data-en="Notes">ملاحظات</label>
                     <input type="text" id="reminderNotes" class="form-input" placeholder="مثال: بعد الأكل" data-ph-ar="مثال: بعد الأكل" data-ph-en="e.g., After meals">
                 </div>
                 <div class="reminder-actions-row">
@@ -3025,7 +3119,7 @@
                         <label class="form-label" for="calcLiquidStrength" data-ar="تركيز الزجاجة (Strength)" data-en="Bottle Concentration (Strength)">تركيز الزجاجة (Strength)</label>
                         <div class="calc-input-with-unit">
                             <input type="number" id="calcLiquidStrength" class="form-input" min="0.1" max="5000" step="0.1" dir="ltr" style="unicode-bidi:isolate;" placeholder="120" data-ph-ar="مثال: 120" data-ph-en="e.g., 120">
-                            <select id="calcLiquidStrengthUnit" class="form-select" dir="ltr">
+                            <select id="calcLiquidStrengthUnit" class="form-select" dir="ltr" aria-label="وحدة تركيز الزجاجة" data-aria-ar="وحدة تركيز الزجاجة" data-aria-en="Bottle concentration unit">
                                 <option value="mg/5mL">mg/5 mL</option>
                                 <option value="mg/mL">mg/mL</option>
                             </select>
@@ -3064,7 +3158,7 @@
                         <label class="form-label" for="calcBmiHeight" data-ar="الطول" data-en="Height">الطول</label>
                         <div class="calc-input-with-unit">
                             <input type="number" id="calcBmiHeight" class="form-input" min="0.5" max="260" step="0.01" dir="ltr" style="unicode-bidi:isolate;" placeholder="175" data-ph-ar="مثال: 175" data-ph-en="e.g., 175">
-                            <select id="calcBmiHeightUnit" class="form-select" dir="ltr">
+                            <select id="calcBmiHeightUnit" class="form-select" dir="ltr" aria-label="وحدة الطول" data-aria-ar="وحدة الطول" data-aria-en="Height unit">
                                 <option value="cm">cm</option>
                                 <option value="m">m</option>
                             </select>
@@ -3105,7 +3199,7 @@
                         <label class="form-label" for="calcRenalScr" data-ar="كرياتينين المصل (Serum Creatinine)" data-en="Serum Creatinine (SCr)">كرياتينين المصل (Serum Creatinine)</label>
                         <div class="calc-input-with-unit">
                             <input type="number" id="calcRenalScr" class="form-input" min="0.1" step="0.01" dir="ltr" style="unicode-bidi:isolate;" placeholder="1.1" data-ph-ar="مثال: 1.1" data-ph-en="e.g., 1.1">
-                            <select id="calcRenalScrUnit" class="form-select" dir="ltr">
+                            <select id="calcRenalScrUnit" class="form-select" dir="ltr" aria-label="وحدة الكرياتينين" data-aria-ar="وحدة الكرياتينين" data-aria-en="Serum creatinine unit">
                                 <option value="mg/dL">mg/dL</option>
                                 <option value="umol/L">µmol/L</option>
                             </select>
@@ -3142,7 +3236,7 @@
                         <label class="form-label" for="calcAlbumin" data-ar="الألبومين (Serum Albumin)" data-en="Serum Albumin">الألبومين (Serum Albumin)</label>
                         <div class="calc-input-with-unit">
                             <input type="number" id="calcAlbumin" class="form-input" min="0.5" max="80" step="0.1" dir="ltr" style="unicode-bidi:isolate;" placeholder="2.8" data-ph-ar="مثال: 2.8" data-ph-en="e.g., 2.8">
-                            <select id="calcAlbuminUnit" class="form-select" dir="ltr">
+                            <select id="calcAlbuminUnit" class="form-select" dir="ltr" aria-label="وحدة الألبومين" data-aria-ar="وحدة الألبومين" data-aria-en="Albumin unit">
                                 <option value="g/dL">g/dL</option>
                                 <option value="g/L">g/L</option>
                             </select>
@@ -3171,7 +3265,7 @@
         <div class="modal-box">
             <div class="modal-header">
                 <h3>📋 تقرير الحالة</h3>
-                <button class="modal-close" onclick="closeReportModal()">×</button>
+                <button type="button" class="modal-close" onclick="closeReportModal()" aria-label="إغلاق" data-aria-ar="إغلاق" data-aria-en="Close">×</button>
             </div>
             <div style="padding:10px 20px 0;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <label for="reportModalPatientName" style="font-size:0.82rem;font-weight:700;color:#475569;white-space:nowrap;" data-ar="👤 اسم المريض (اختياري):" data-en="👤 Patient Name (Optional):">👤 اسم المريض (اختياري):</label>
@@ -3198,6 +3292,14 @@
         <p class="disclaimer">هذا التطبيق للأغراض التعليمية فقط. لا يغني عن استشارة الطبيب أو الصيدلي.</p>
         <p class="disclaimer">This app is for educational purposes only. Always consult your physician.</p>
         <p class="disclaimer" style="margin-top:4px; opacity:0.5;">MR.Pharma v18 © 2026 | Free OCR (Tesseract.js) &amp; Offline PDF.js | Offline Ready</p>
+        <div class="footer-privacy-actions">
+            <span class="disclaimer" data-ar="🔒 البيانات محفوظة محلياً على جهازك فقط" data-en="🔒 Data stored locally on your device only">🔒 البيانات محفوظة محلياً على جهازك فقط</span>
+            <button type="button" id="footerEraseAllDataBtn" class="footer-erase-btn"
+                    onclick="eraseAllLocalData()"
+                    data-ar="🗑️ مسح كل بياناتي" data-en="🗑️ Erase All My Data"
+                    aria-label="مسح كل بياناتي المحلية"
+                    data-aria-ar="مسح كل بياناتي المحلية" data-aria-en="Erase all my local data">🗑️ مسح كل بياناتي</button>
+        </div>
     </footer>
 
     <div class="alert-overlay" id="alertOverlay">
@@ -4378,8 +4480,8 @@
                             <button class="ocr-btn" onclick="triggerOCR('${module}OcrInput')"><span data-ar="📁 اختيار صورة أو PDF" data-en="📁 Choose Image / PDF">📁 اختيار صورة أو PDF</span></button>
                             <button class="ocr-btn" onclick="triggerOCR('${module}OcrCamera')"><span data-ar="📷 الكاميرا" data-en="📷 Camera">📷 الكاميرا</span></button>
                         </div>
-                        <input type="file" id="${module}OcrInput" accept=".pdf,application/pdf,image/*" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;" onchange="handleOCR(this, '${module}')">
-                        <input type="file" id="${module}OcrCamera" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;" onchange="handleOCR(this, '${module}')">
+                        <input type="file" id="${module}OcrInput" accept=".pdf,application/pdf,image/*" aria-label="اختيار صورة أو PDF للتحليل" data-aria-ar="اختيار صورة أو PDF للتحليل" data-aria-en="Choose lab image or PDF" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;" onchange="handleOCR(this, '${module}')">
+                        <input type="file" id="${module}OcrCamera" accept="image/*" capture="environment" aria-label="تصوير التحليل بالكاميرا" data-aria-ar="تصوير التحليل بالكاميرا" data-aria-en="Capture lab image with camera" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;" onchange="handleOCR(this, '${module}')">
                         <img id="${module}OcrPreview" class="ocr-preview" alt="Preview">
                         <div id="${module}OcrStatus" class="ocr-status"><span data-ar="جاري المعالجة..." data-en="Processing...">جاري المعالجة...</span></div>
                         <div id="${module}OcrVerify" class="ocr-verify-banner" role="status" aria-live="polite"></div>
@@ -10814,7 +10916,7 @@
             const msg = previewPatientDosingTemplate(false);
             if (!msg) return;
             const patientName = (typeof getReportPatientName === 'function') ? getReportPatientName() : '';
-            if (!confirmWhatsAppPatientPrivacy(patientName, currentLang === 'en')) return;
+            if (!confirmWhatsAppPatientPrivacy(patientName, currentLang === 'en', { alwaysConfirm: true })) return;
             window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
         }
 
@@ -12348,12 +12450,17 @@
             }
         }
 
-        function confirmWhatsAppPatientPrivacy(patientName, isEn) {
+        function confirmWhatsAppPatientPrivacy(patientName, isEn, options) {
             const cleanName = String(patientName || '').trim();
-            if (!cleanName) return true;
-            const promptMsg = isEn
-                ? `Privacy Notice: This WhatsApp message includes the patient name ("${cleanName}"). Confirm you want to share it via WhatsApp?`
-                : `تنبيه خصوصية: تحتوي رسالة واتساب على اسم المريض ("${cleanName}"). هل تؤكد رغبتك في مشاركتها عبر واتساب؟`;
+            const alwaysConfirm = Boolean(options && options.alwaysConfirm);
+            if (!cleanName && !alwaysConfirm) return true;
+            const promptMsg = cleanName
+                ? (isEn
+                    ? `⚠️ Privacy Warning: This WhatsApp message includes health summary details and the patient name ("${cleanName}") and will be shared externally via WhatsApp. Confirm you want to open WhatsApp?`
+                    : `⚠️ تنبيه خصوصية: تحتوي رسالة واتساب على ملخص بيانات صحية واسم المريض ("${cleanName}") وسيتم مشاركتها خارج التطبيق عبر واتساب. هل تؤكد رغبتك في فتح واتساب؟`)
+                : (isEn
+                    ? '⚠️ Privacy Warning: You are about to share health/medication summary text externally via WhatsApp. Confirm you want to open WhatsApp?'
+                    : '⚠️ تنبيه خصوصية: أنت على وشك مشاركة ملخص بيانات صحية/دوائية خارج التطبيق عبر واتساب. هل تؤكد رغبتك في فتح واتساب؟');
             if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
                 return Boolean(window.confirm(promptMsg));
             }
@@ -12366,7 +12473,7 @@
             const patientEl = reportBody && reportBody.querySelector('.report-patient-name');
             const identifiedName = (typeof getReportPatientName === 'function' && getReportPatientName())
                 || (patientEl && patientEl.textContent ? patientEl.textContent.replace(/👤|Patient:|المريض:/g, '').trim() : '');
-            if (!confirmWhatsAppPatientPrivacy(identifiedName, isEn)) return;
+            if (!confirmWhatsAppPatientPrivacy(identifiedName, isEn, { alwaysConfirm: true })) return;
             const reportText = extractTextFromReport(reportBody);
             const encoded = encodeURIComponent(reportText);
             window.open('https://wa.me/?text=' + encoded, '_blank');
@@ -12378,7 +12485,7 @@
             const patientEl = reportBody && reportBody.querySelector('.report-patient-name');
             const identifiedName = (typeof getReportPatientName === 'function' && getReportPatientName())
                 || (patientEl && patientEl.textContent ? patientEl.textContent.replace(/👤|Patient:|المريض:/g, '').trim() : '');
-            if (!confirmWhatsAppPatientPrivacy(identifiedName, isEn)) return;
+            if (!confirmWhatsAppPatientPrivacy(identifiedName, isEn, { alwaysConfirm: true })) return;
 
             const reportData = collectReportData();
             const responses = getClinicalResponses(reportData);
@@ -13720,6 +13827,9 @@
             document.querySelectorAll('[data-ph-ar][data-ph-en]').forEach(el => {
                 el.placeholder = isEn ? el.dataset.phEn : el.dataset.phAr;
             });
+            document.querySelectorAll('[data-aria-ar][data-aria-en]').forEach(el => {
+                el.setAttribute('aria-label', isEn ? el.dataset.ariaEn : el.dataset.ariaAr);
+            });
 
             // ── Gender modal
             const gTitle = document.querySelector('.gender-box h2');
@@ -14025,6 +14135,35 @@
                 isEn
                     ? '✅ New patient session ready'
                     : '✅ تم تجهيز جلسة مريض جديد'
+            );
+            return true;
+        }
+
+        function eraseAllLocalData() {
+            const wasEn = currentLang === 'en';
+            const confirmMsg = wasEn
+                ? '⚠️ Erase All Local Data?\n\nThis will permanently delete all saved medications, medication reminders, theme/language preferences, and active session inputs stored on this device. This cannot be undone.\n\nContinue?'
+                : '⚠️ مسح كل بياناتي المحلية؟\n\nسيؤدي هذا إلى حذف جميع الأدوية المحفوظة، ومنبهات الأدوية، وتفضيلات اللغة والمظهر، وبيانات الجلسة الحالية المخزّنة على هذا الجهاز نهائياً ولا يمكن التراجع عنه.\n\nهل تريد المتابعة؟';
+            if (typeof window !== 'undefined' && typeof window.confirm === 'function' && !window.confirm(confirmMsg)) {
+                return false;
+            }
+
+            savedMeds = [];
+            Object.keys(_reminderLastTriggered).forEach(k => delete _reminderLastTriggered[k]);
+            ['savedMeds', 'reminders', 'pharmd_lang', 'pharmdDarkMode'].forEach(k => _safeStorageRemove('local', k));
+            _safeStorageRemove('session', 'pharmGender');
+
+            if (typeof applyDarkMode === 'function') applyDarkMode(false, false);
+            if (typeof renderSavedMeds === 'function') renderSavedMeds();
+            if (typeof renderReminders === 'function') renderReminders();
+            if (typeof renderMedInteractionSummary === 'function') renderMedInteractionSummary();
+
+            resetApp();
+            showStatusToast(
+                wasEn
+                    ? '🗑️ All local data erased from this device'
+                    : '🗑️ تم مسح جميع بياناتك المحلية من هذا الجهاز بنجاح',
+                3500
             );
             return true;
         }
@@ -15764,6 +15903,40 @@
                 return {
                     pass: typeof pairSplitCbcColumnsFallback === 'function' && allNineOk && noOverwriteOk,
                     detail: `all9=${allNineOk}(WBC=${v.anemiaWBC},RBC=${v.anemiaRBC},HGB=${v.anemiaHb},HCT=${v.anemiaHct},MCV=${v.anemiaMCV},MCH=${v.anemiaMCH},MCHC=${v.anemiaMCHC},RDW=${v.anemiaRDW},PLT=${v.anemiaPLT}), noOverwrite=${noOverwriteOk}`
+                };
+            });
+
+            runSafe('v18_privacy_a11y_version_hardening', 'contracts', () => {
+                const eraseBtn = document.getElementById('eraseAllDataBtn');
+                const privacyNotice = document.getElementById('localPrivacyNotice');
+                const versionBadge = document.getElementById('appVersionBadge');
+                const viewportMeta = document.querySelector('meta[name="viewport"]');
+                const vpContent = viewportMeta ? (viewportMeta.getAttribute('content') || '') : '';
+                const zoomOk = Boolean(viewportMeta)
+                    && !/user-scalable\s*=\s*no/i.test(vpContent)
+                    && !/maximum-scale\s*=/i.test(vpContent);
+
+                const formLabels = Array.from(document.querySelectorAll('label.form-label'));
+                const unboundLabels = formLabels.filter(lbl => {
+                    const forId = lbl.getAttribute('for');
+                    return !forId || !document.getElementById(forId);
+                });
+                const unitSelectsOk = ['calcLiquidStrengthUnit', 'calcBmiHeightUnit', 'calcRenalScrUnit', 'calcAlbuminUnit']
+                    .every(id => {
+                        const el = document.getElementById(id);
+                        return Boolean(el && String(el.getAttribute('aria-label') || '').trim().length > 0);
+                    });
+
+                const waConfirmOk = [shareWhatsApp, shareReportPdfWhatsApp, sharePatientDosingWhatsApp]
+                    .every(fn => typeof fn === 'function' && fn.toString().includes('alwaysConfirm: true'));
+                const eraseReadyOk = typeof eraseAllLocalData === 'function'
+                    && Boolean(eraseBtn && eraseBtn.dataset.ar && eraseBtn.dataset.en)
+                    && Boolean(privacyNotice && privacyNotice.dataset.ar && privacyNotice.dataset.en);
+                const badgeOk = Boolean(versionBadge && versionBadge.textContent.trim() === 'v18');
+
+                return {
+                    pass: eraseReadyOk && waConfirmOk && zoomOk && unboundLabels.length === 0 && unitSelectsOk && badgeOk,
+                    detail: `erase=${eraseReadyOk}, waConfirm=${waConfirmOk}, zoom=${zoomOk}, unboundLabels=${unboundLabels.length}, unitA11y=${unitSelectsOk}, badge=${badgeOk}`
                 };
             });
 
