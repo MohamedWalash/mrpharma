@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PharmD Smart Hub v13 — bilingual RTL/LTR clinical pharmacy assistant, OCR normalization, 32-med interaction check, PWA & consistent PDF/print exports -->
+<!-- PharmD Smart Hub (MR.Pharma) v18 — bilingual RTL/LTR clinical pharmacy assistant, 32-lab OCR & offline PDF.js, 54-med interaction engine, PWA & consistent PDF/print exports -->
 <html lang="ar" dir="rtl"><head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -73,6 +73,18 @@
         }
 
         .header h1 { font-size: 1.1rem; font-weight: 700; margin: 0; }
+        .version-badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            margin-inline-start: 4px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            vertical-align: middle;
+            letter-spacing: 0.02em;
+        }
         .header p { font-size: 0.7rem; opacity: 0.85; margin: 0; }
         .header-icon { font-size: 1.6rem; flex-shrink: 0; }
         .header { cursor: pointer; }
@@ -2411,7 +2423,7 @@
     <header class="header" onclick="resetApp()" title="اضغط للعودة للرئيسية ومسح البيانات">
         <div class="header-icon">💊</div>
         <div class="header-brand">
-            <h1>MR.Pharma</h1>
+            <h1>MR.Pharma <span class="version-badge" id="appVersionBadge">v18</span></h1>
             <p id="headerSubtitle">اضغط للعودة للرئيسية ومسح البيانات</p>
         </div>
         <div class="header-actions">
@@ -3185,7 +3197,7 @@
         <p>⚠️ إخلاء مسؤولية طبي | Medical Disclaimer</p>
         <p class="disclaimer">هذا التطبيق للأغراض التعليمية فقط. لا يغني عن استشارة الطبيب أو الصيدلي.</p>
         <p class="disclaimer">This app is for educational purposes only. Always consult your physician.</p>
-        <p class="disclaimer" style="margin-top:4px; opacity:0.5;">MR.Pharma © 2026 | Free OCR (Tesseract.js) | Offline Ready</p>
+        <p class="disclaimer" style="margin-top:4px; opacity:0.5;">MR.Pharma v18 © 2026 | Free OCR (Tesseract.js) &amp; Offline PDF.js | Offline Ready</p>
     </footer>
 
     <div class="alert-overlay" id="alertOverlay">
@@ -15832,9 +15844,10 @@
                     id: './',
                     name: 'MR.Pharma',
                     short_name: 'MR.Pharma',
+                    version: '18.0.0',
                     description: savedLang === 'en'
-                        ? 'Bilingual Clinical Pharmacy Assistant'
-                        : 'منصة الصيدلي الذكية — مساعد الصيدلة الإكلينيكية',
+                        ? 'Bilingual Clinical Pharmacy Assistant (v18)'
+                        : 'منصة الصيدلي الذكية (v18) — مساعد الصيدلة الإكلينيكية',
                     lang: savedLang,
                     dir: savedLang === 'en' ? 'ltr' : 'rtl',
                     start_url: fileStartUrl,
