@@ -18,13 +18,13 @@ const CORE_ASSETS = [
 const LOCAL_VENDOR_ASSETS = [
   './vendor/jspdf.umd.min.js',
   './vendor/html2canvas.min.js',
-  './vendor/tesseract.min.js'
+  './vendor/tesseract.min.js',
+  './vendor/pdf.min.js',
+  './vendor/pdf.worker.min.js'
 ];
 
 const OPTIONAL_LOCAL_VENDORS = [
-  ...LOCAL_VENDOR_ASSETS,
-  './vendor/pdf.min.js',
-  './vendor/pdf.worker.min.js'
+  ...LOCAL_VENDOR_ASSETS
 ];
 
 const CACHEABLE_CDN_HOSTS = [
