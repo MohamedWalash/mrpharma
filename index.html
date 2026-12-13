@@ -72,7 +72,14 @@
             gap: 10px;
         }
 
-        .header h1 { font-size: 1.1rem; font-weight: 700; margin: 0; }
+        .header h1 { font-size: 1.1rem; font-weight: 700; margin: 0; white-space: nowrap; }
+        .header-brand-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: nowrap;
+            min-width: 0;
+        }
         .version-badge {
             display: inline-block;
             font-size: 0.65rem;
@@ -84,6 +91,7 @@
             border: 1px solid rgba(255, 255, 255, 0.38);
             vertical-align: middle;
             letter-spacing: 0.02em;
+            flex-shrink: 0;
         }
         .header p { font-size: 0.7rem; opacity: 0.85; margin: 0; }
         .header-icon { font-size: 1.6rem; flex-shrink: 0; }
@@ -114,6 +122,9 @@
             justify-content: center;
             gap: 4px;
         }
+        .header-action-btn.lang-toggle-btn {
+            min-width: 68px;
+        }
         .header-action-btn:hover {
             background: rgba(255, 255, 255, 0.28);
             border-color: rgba(255, 255, 255, 0.72);
@@ -126,16 +137,32 @@
             background: rgba(255, 255, 255, 0.24);
             border-color: rgba(255, 255, 255, 0.65);
         }
-        @media (max-width: 480px) {
+        @media (max-width: 640px) {
             .header {
-                padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 10px 10px;
-                gap: 8px;
+                padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 8px 8px;
+                gap: 6px;
             }
-            .header h1 { font-size: 0.98rem; }
-            .header p { font-size: 0.64rem; }
+            .header-icon { font-size: 1.25rem; }
+            .header h1 { font-size: 0.92rem; }
+            .version-badge {
+                font-size: 0.62rem;
+                padding: 1px 5px;
+                margin-inline-start: 0;
+            }
+            #headerSubtitle { display: none; }
+            .header-actions { gap: 5px; }
             .header-action-btn {
-                padding: 5px 9px;
+                padding: 5px 8px;
                 font-size: 0.72rem;
+            }
+            .header-action-btn.icon-compact-btn {
+                min-width: 30px;
+                min-height: 30px;
+                padding: 4px 7px;
+                gap: 0;
+            }
+            .header-action-btn.icon-compact-btn .header-btn-label {
+                display: none;
             }
         }
 
@@ -1401,7 +1428,6 @@
         .alert-box p { color: var(--gray); margin-bottom: 20px; }
 
         @media (max-width: 480px) {
-            .header h1 { font-size: 1.3rem; }
             .card { padding: 16px; }
             .nav-tab { padding: 8px 14px; font-size: 0.8rem; }
             .countdown-box .big-number { font-size: 2.2rem; }
@@ -2499,7 +2525,7 @@
     <header class="header" onclick="resetApp()" title="اضغط للعودة للرئيسية ومسح البيانات">
         <div class="header-icon">💊</div>
         <div class="header-brand">
-            <div class="header-brand-row" style="display:flex;align-items:center;gap:4px;">
+            <div class="header-brand-row">
                 <h1>MR.Pharma</h1>
                 <span class="version-badge" id="appVersionBadge">v18</span>
             </div>
@@ -2512,16 +2538,16 @@
                 aria-label="مريض جديد" title="بدء جلسة مريض جديد ومسح التحاليل والأدوية">
                 🔄 مريض جديد
             </button>
-            <button type="button" id="darkModeToggle" class="header-action-btn"
+            <button type="button" id="darkModeToggle" class="header-action-btn icon-compact-btn"
                 onclick="event.stopPropagation(); toggleDarkMode();"
-                aria-pressed="false" aria-label="وضع ليلي" title="تبديل الوضع الليلي / النهاري">
-                🌙 وضع ليلي
+                aria-pressed="false" aria-label="التبديل إلى الوضع الليلي" title="تبديل الوضع الليلي / النهاري">
+                <span class="header-btn-icon" aria-hidden="true">🌙</span><span class="header-btn-label">وضع ليلي</span>
             </button>
-            <button type="button" id="langToggleBtn" class="header-action-btn"
+            <button type="button" id="langToggleBtn" class="header-action-btn lang-toggle-btn icon-compact-btn"
                 onclick="event.stopPropagation(); toggleLanguage();"
-                style="min-width:68px;" title="Switch Language"
+                title="Switch to English"
                 aria-label="التبديل إلى الإنجليزية" data-aria-ar="التبديل إلى الإنجليزية" data-aria-en="Switch to Arabic">
-                🌐 EN
+                <span class="header-btn-icon" aria-hidden="true">🌐</span><span class="header-btn-label">EN</span>
             </button>
         </div>
     </header>
@@ -4326,13 +4352,21 @@
             if (!btn) return;
             const dark = typeof isDark === 'boolean' ? isDark : isDarkModeEnabled();
             const isEn = typeof currentLang !== 'undefined' && currentLang === 'en';
-            const label = dark
-                ? (isEn ? '☀️ Light Mode' : '☀️ وضع نهاري')
-                : (isEn ? '🌙 Dark Mode' : '🌙 وضع ليلي');
+            const iconChar = dark ? '☀️' : '🌙';
+            const textOnly = dark
+                ? (isEn ? 'Light Mode' : 'وضع نهاري')
+                : (isEn ? 'Dark Mode' : 'وضع ليلي');
             const aria = dark
                 ? (isEn ? 'Switch to Light Mode' : 'التبديل إلى الوضع النهاري')
                 : (isEn ? 'Switch to Dark Mode' : 'التبديل إلى الوضع الليلي');
-            btn.textContent = label;
+            const iconEl = btn.querySelector('.header-btn-icon');
+            const labelEl = btn.querySelector('.header-btn-label');
+            if (iconEl && labelEl) {
+                iconEl.textContent = iconChar;
+                labelEl.textContent = textOnly;
+            } else {
+                btn.textContent = `${iconChar} ${textOnly}`;
+            }
             btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
             btn.setAttribute('aria-label', aria);
             btn.title = aria;
@@ -13805,7 +13839,12 @@
             // ── Language toggle button, New Patient button & header tooltip
             const btn = document.getElementById('langToggleBtn');
             if (btn) {
-                btn.textContent = L.langBtnLabel;
+                const langLabelEl = btn.querySelector('.header-btn-label');
+                if (langLabelEl) {
+                    langLabelEl.textContent = isEn ? 'عربي' : 'EN';
+                } else {
+                    btn.textContent = L.langBtnLabel;
+                }
                 btn.title = isEn ? 'التبديل إلى العربية' : 'Switch to English';
             }
             const newPatientBtn = document.getElementById('newPatientBtn');
@@ -13906,6 +13945,7 @@
 
             // ── Recalculate nav position (header width may change with lang)
             if (typeof syncChemCalcTransferBar === 'function') syncChemCalcTransferBar();
+            fixNavTop();
             setTimeout(fixNavTop, 50);
         }
 
