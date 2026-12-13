@@ -15,6 +15,7 @@ All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this f
   - Removed `user-scalable=no` and `maximum-scale=1.0` from `<meta name="viewport">` to restore mobile pinch-to-zoom.
   - Bound all 41 previously unlinked `<label>` elements via `for="..."` / `id="..."` across Lipids, Diabetes, CBC, Uric Acid, Thyroid, Vitamins & Minerals, Renal/Liver/Electrolytes, Cycle, and Medications/Reminders.
   - Added bilingual `aria-label` attributes (`data-aria-ar` / `data-aria-en` synced in `applyLanguage()`) for unit selects, file/camera inputs, language toggle, and modal close buttons.
+  - Refined mobile header layout (`<= 640px`) into a single non-overlapping row by hiding `#headerSubtitle` on small screens, switching theme and language toggles to compact icon-only controls (preserving `aria-label`s), keeping `#appVersionBadge` beside `<h1>MR.Pharma</h1>`, and preserving sticky `.nav-tabs` top offset across AR/EN viewports (`360–430px`).
 - **OCR, CBC & Diagnostic Enhancements:**
   - Multi-image batch lab report upload (up to 6 photos) and global PDF parsing.
   - Canvas-based `preprocessImageForOcr()` preprocessing pipeline for improved Tesseract.js recognition.
