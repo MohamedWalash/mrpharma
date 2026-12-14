@@ -2,6 +2,11 @@
 
 All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this file.
 
+## [Unreleased] — 2026-12-14
+
+### Branding & PWA Icons
+- **New MR.Pharma App Icon (M Capsule with Blood Drop):** Added PNG icon assets under `./icons/` (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`), replaced the base64-embedded icon in `manifest.json` and `index.html` (`favicon` and `apple-touch-icon`), precached all icon assets in `sw.js` (bumping cache keys to `v18.1`), and updated `security_pwa_icon_hygiene` in `runPharmDSmokeChecks()`.
+
 ## [v18] — 2026-12-12
 
 ### Stabilization, Privacy & Accessibility Hardening (51 Updates Baseline)

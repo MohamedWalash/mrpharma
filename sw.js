@@ -5,14 +5,17 @@
  * - Local ./vendor/ & same-origin static assets: Stale-While-Revalidate (instant offline load, no CDN wait)
  * - Approved CDN libraries (Tesseract.js, jsPDF, html2canvas, PDF.js): Cache-first fallback with runtime caching
  */
-const CORE_CACHE = 'pharmd-smart-hub-v18';
-const RUNTIME_CACHE = 'pharmd-smart-hub-runtime-v18';
+const CORE_CACHE = 'pharmd-smart-hub-v18.1';
+const RUNTIME_CACHE = 'pharmd-smart-hub-runtime-v18.1';
 const ALLOWED_CACHES = [CORE_CACHE, RUNTIME_CACHE];
 
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png'
 ];
 
 const LOCAL_VENDOR_ASSETS = [
@@ -51,7 +54,7 @@ async function isValidResponseForUrl(assetUrl, response) {
     pathname = String(assetUrl || '').toLowerCase();
   }
   // Prevent SPA HTML fallbacks from poisoning cached .js or .json entries
-  if ((pathname.endsWith('.js') || pathname.endsWith('.json')) && ct.includes('text/html')) {
+  if ((pathname.endsWith('.js') || pathname.endsWith('.json') || pathname.endsWith('.png')) && ct.includes('text/html')) {
     return false;
   }
   // Prevent auto-generated directory listings from poisoning cached app-shell HTML
