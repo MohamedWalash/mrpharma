@@ -2,6 +2,11 @@
 
 All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this file.
 
+## [Unreleased] — 2026-12-15
+
+### Branding & PWA Icons
+- **Full-Bleed App Icon Fix:** Replaced `icons/icon-192.png`, `icons/icon-512.png`, and `icons/icon-maskable-512.png` with full-bleed versions to remove white corners on Android home-screen icons, and bumped `sw.js` cache keys to `v18.2`.
+
 ## [Unreleased] — 2026-12-14
 
 ### Branding & PWA Icons
