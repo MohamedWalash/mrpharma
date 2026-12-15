@@ -5,8 +5,8 @@
  * - Local ./vendor/ & same-origin static assets: Stale-While-Revalidate (instant offline load, no CDN wait)
  * - Approved CDN libraries (Tesseract.js, jsPDF, html2canvas, PDF.js): Cache-first fallback with runtime caching
  */
-const CORE_CACHE = 'pharmd-smart-hub-v18.1';
-const RUNTIME_CACHE = 'pharmd-smart-hub-runtime-v18.1';
+const CORE_CACHE = 'pharmd-smart-hub-v18.2';
+const RUNTIME_CACHE = 'pharmd-smart-hub-runtime-v18.2';
 const ALLOWED_CACHES = [CORE_CACHE, RUNTIME_CACHE];
 
 const CORE_ASSETS = [
