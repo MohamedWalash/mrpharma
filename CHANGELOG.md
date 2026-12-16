@@ -4,6 +4,10 @@ All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this f
 
 ## [Unreleased] — 2026-12-16
 
+### Testing & CI Automation (Audit Batch 2)
+- **Externalized Smoke Suite (`tests/smoke-checks.js`):** Extracted the 50-check `runPharmDSmokeChecks()` suite out of production `index.html` into `./tests/smoke-checks.js` (`window.runPharmDSmokeChecks`) loaded on demand only when `?debug=1` is present, reducing `index.html` by `121,997` bytes (`1,020,504` → `898,507` bytes) while excluding test code from `sw.js` precaching.
+- **GitHub Actions CI (`.github/workflows/smoke-tests.yml`):** Added automated headless Chromium verification on pushes to `dev` and PRs targeting `main`, verifying both clean production loads (`0` `pageerror`s, `typeof window.runPharmDSmokeChecks === 'undefined'`) and `?debug=1` smoke checks (`50/50` passing).
+
 ### Security & Cleanliness Hardening (Audit Batch 1)
 - **WhatsApp Share Hardening:** Consolidated all 5 `wa.me` share calls into `_openWhatsAppUrl()` passing `'noopener,noreferrer'` while preserving `confirmWhatsAppPatientPrivacy()` gating on every share flow.
 - **CDN Fallback SRI:** Added verified `SHA-384` `integrity` hashes and `crossOrigin="anonymous"` to `EXTERNAL_LIB_CONFIG` and `_loadScriptOnce()` for all 4 `cdnjs.cloudflare.com` `<script>` fallback bundles (`tesseract.js`, `pdf.js`, `jspdf`, `html2canvas`).

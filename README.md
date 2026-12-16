@@ -35,11 +35,13 @@ Because Service Workers (`sw.js`), Web Workers (`pdf.worker.min.js`), and `manif
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:8765/index.html` in Chrome/Edge and run the built-in non-intrusive diagnostic suite in DevTools Console:
+Then open `http://127.0.0.1:8765/index.html?debug=1` in Chrome/Edge to load `./tests/smoke-checks.js` on demand (skipped on normal production loads) and run the built-in non-intrusive 50-check diagnostic suite in DevTools Console:
 
 ```js
 runPharmDSmokeChecks();
 ```
+
+GitHub Actions ([`.github/workflows/smoke-tests.yml`](.github/workflows/smoke-tests.yml)) also runs this full 50-check suite automatically in headless Chromium on every push to `dev` and pull request targeting `main`.
 
 To verify offline PDF parsing:
 1. Open DevTools **Network** tab and switch throttling to **Offline** (after initial page load or with `./vendor/` served locally).
