@@ -4499,7 +4499,6 @@
 
         function selectGender(gender)       { GenderModule.select(gender); }
         function checkGenderOnLoad(force)   { GenderModule.init(force); }
-        function applyGenderTheme(g)        { /* kept for compatibility — handled inside GenderModule */ }
 
         // ===== NAVIGATION =====
         // ===== OCR TOGGLE =====
@@ -5823,7 +5822,7 @@
                     const lblObj = OCR_FIELD_LABELS[s.fieldId];
                     const name = lblObj ? (isEn ? lblObj.en : lblObj.ar) : s.fieldId;
                     const btnTxt = isEn ? `Apply OCR: ${name} (${s.value})` : `تطبيق قراءة OCR: ${name} (${s.value})`;
-                    return `<button type="button" class="ocr-apply-btn" onclick="applyPendingOcrValue('${module}','${s.fieldId}')">${_escHtml(btnTxt)}</button>`;
+                    return `<button type="button" class="ocr-apply-btn" data-ocr-module="${_escHtml(module)}" data-ocr-field="${_escHtml(s.fieldId)}" onclick="applyPendingOcrValue(this.dataset.ocrModule, this.dataset.ocrField)">${_escHtml(btnTxt)}</button>`;
                 }).join('')}</div>`
                 : '';
 
@@ -6013,7 +6012,7 @@
                     : '';
 
                 const applySkipBtn = skip
-                    ? `<button type="button" class="ocr-apply-btn" onclick="applyPendingOcrValue('${_escHtml(fieldMod)}','${_escHtml(fid)}')">${isEn ? `Apply OCR (${_escHtml(skip.value)})` : `تطبيق OCR (${_escHtml(skip.value)})`}</button>`
+                    ? `<button type="button" class="ocr-apply-btn" data-ocr-module="${_escHtml(fieldMod)}" data-ocr-field="${_escHtml(fid)}" onclick="applyPendingOcrValue(this.dataset.ocrModule, this.dataset.ocrField)">${isEn ? `Apply OCR (${_escHtml(skip.value)})` : `تطبيق OCR (${_escHtml(skip.value)})`}</button>`
                     : '';
 
                 const rowHtml = `<div class="ocr-split-row${rowClass}" data-ocr-review-field="${_escHtml(fid)}">
@@ -6026,8 +6025,9 @@
                             value="${_escHtml(liveVal)}"
                             aria-label="${_escHtml(label)}"
                             placeholder="${isEn ? 'Enter value' : 'أدخل القيمة'}"
-                            oninput="updateFieldFromOcrSplitReview('${_escHtml(fid)}', this.value)">
-                        <button type="button" class="ocr-split-clear-btn" onclick="clearFieldFromOcrSplitReview('${_escHtml(fid)}')" title="${isEn ? 'Clear field' : 'مسح الحقل'}">✕</button>
+                            data-ocr-field="${_escHtml(fid)}"
+                            oninput="updateFieldFromOcrSplitReview(this.dataset.ocrField, this.value)">
+                        <button type="button" class="ocr-split-clear-btn" data-ocr-field="${_escHtml(fid)}" onclick="clearFieldFromOcrSplitReview(this.dataset.ocrField)" title="${isEn ? 'Clear field' : 'مسح الحقل'}">✕</button>
                         ${applySkipBtn}
                     </div>
                     ${reasonsHtml}
@@ -7019,7 +7019,7 @@
                     const navId = PDF_MODULE_NAV_MAP[mod] || mod;
                     const titleObj = OCR_MODULE_TITLES[mod];
                     const lbl = titleObj ? (isEn ? titleObj.en : titleObj.ar) : mod;
-                    return `<button type="button" class="global-lab-mod-chip" onclick="switchModule('${_escHtml(navId)}')">${_escHtml(lbl)} (${s.byModuleCounts[mod]})</button>`;
+                    return `<button type="button" class="global-lab-mod-chip" data-module="${_escHtml(navId)}" onclick="switchModule(this.dataset.module)">${_escHtml(lbl)} (${s.byModuleCounts[mod]})</button>`;
                 }).join('')}</div>`
                 : '';
 
@@ -9645,7 +9645,7 @@
             html += `<div class="drug-detail"><strong>${isEn?'⏰ Best Time:':'⏰ أفضل وقت للأخذ:'}</strong> ${_escHtml(_timing)}</div>`;
             html += `<div class="drug-detail"><strong>${isEn?'⚠️ Side Effects:':'⚠️ الأعراض الجانبية:'}</strong> ${_escHtml(_sideEffects)}</div>`;
             html += `<div class="drug-detail"><strong>${isEn?'📝 Notes:':'📝 ملاحظات:'}</strong> ${_escHtml(_notes)}</div>`;
-            html += `<button class="btn btn-secondary mt-2" onclick="saveMedication('${_escHtml(specialty)}', ${parseInt(drugIndex, 10)})">${currentLang==='en'?'💾 Save Medication':'💾 حفظ الدواء'}</button>`;
+            html += `<button class="btn btn-secondary mt-2" data-specialty="${_escHtml(specialty)}" data-drug-index="${parseInt(drugIndex, 10)}" onclick="saveMedication(this.dataset.specialty, parseInt(this.dataset.drugIndex, 10))">${currentLang==='en'?'💾 Save Medication':'💾 حفظ الدواء'}</button>`;
 
             // Add predefined response for Metformin or Levothyroxine
             if (drug.name === 'Metformin') {
@@ -10955,7 +10955,7 @@
             if (!msg) return;
             const patientName = (typeof getReportPatientName === 'function') ? getReportPatientName() : '';
             if (!confirmWhatsAppPatientPrivacy(patientName, currentLang === 'en', { alwaysConfirm: true })) return;
-            window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+            _openWhatsAppUrl(msg);
         }
 
         // ===== REMINDER SYSTEM =====
@@ -11154,7 +11154,7 @@
                 return false;
             }
             Object.keys(_reminderLastTriggered).forEach(k => delete _reminderLastTriggered[k]);
-            _safeWriteJson('local', 'reminders', []);
+            _safeStorageRemove('local', 'reminders');
             renderReminders();
             showStatusToast(
                 isEn ? '🗑️ All local reminders cleared' : '🗑️ تم مسح جميع التنبيهات المحلية',
@@ -11492,10 +11492,6 @@
                 fileBase,
                 filename: `${fileBase}.pdf`
             };
-        }
-
-        function buildReportFilename(reportData, medEval, isEn, nowDate) {
-            return getReportExportMetadata(reportData, medEval, isEn, nowDate).filename;
         }
 
         function buildReportMedicationSectionHtml(medEval, isEn, forPrint, isPrimarySection) {
@@ -12470,24 +12466,6 @@
             return responses;
         }
 
-        async function shareReport() {
-            const reportBody = document.getElementById('reportBody');
-            const reportText = extractTextFromReport(reportBody);
-            const isEn = currentLang === 'en';
-            const shareTitle = isEn ? 'Clinical Report - MR.Pharma' : 'تقرير الحالة - MR.Pharma';
-            if (navigator.share) {
-                try { await navigator.share({ title: shareTitle, text: reportText }); }
-                catch (err) { console.log('Share cancelled'); }
-            } else {
-                try {
-                    await navigator.clipboard.writeText(reportText);
-                    showAlert(isEn ? '✅ Copied' : '✅ تم النسخ', isEn ? 'Report copied to clipboard.' : 'تم نسخ التقرير للحافظة.');
-                } catch (err) {
-                    showAlert(T('alert_warn'), isEn ? 'Sharing is not supported on this device.' : 'ميزة المشاركة غير مدعومة على هذا الجهاز.');
-                }
-            }
-        }
-
         function confirmWhatsAppPatientPrivacy(patientName, isEn, options) {
             const cleanName = String(patientName || '').trim();
             const alwaysConfirm = Boolean(options && options.alwaysConfirm);
@@ -12505,6 +12483,10 @@
             return true;
         }
 
+        function _openWhatsAppUrl(text) {
+            return window.open('https://wa.me/?text=' + encodeURIComponent(String(text == null ? '' : text)), '_blank', 'noopener,noreferrer');
+        }
+
         function shareWhatsApp() {
             const reportBody = document.getElementById('reportBody');
             const isEn = currentLang === 'en';
@@ -12513,8 +12495,7 @@
                 || (patientEl && patientEl.textContent ? patientEl.textContent.replace(/👤|Patient:|المريض:/g, '').trim() : '');
             if (!confirmWhatsAppPatientPrivacy(identifiedName, isEn, { alwaysConfirm: true })) return;
             const reportText = extractTextFromReport(reportBody);
-            const encoded = encodeURIComponent(reportText);
-            window.open('https://wa.me/?text=' + encoded, '_blank');
+            _openWhatsAppUrl(reportText);
         }
 
         async function shareReportPdfWhatsApp() {
@@ -12548,7 +12529,7 @@
                     showStatusToast(isEn
                         ? '⚠️ PDF generator is unavailable offline — opening formatted WhatsApp summary instead.'
                         : '⚠️ محرك PDF غير متاح حالياً — سيتم فتح ملخص واتساب المنسق.', 4000);
-                    window.open('https://wa.me/?text=' + encodeURIComponent(shortSummary), '_blank');
+                    _openWhatsAppUrl(shortSummary);
                     return;
                 }
 
@@ -12582,13 +12563,13 @@
                 showStatusToast(isEn
                     ? `✅ Downloaded ${meta.filename} — attach it directly inside the WhatsApp chat.`
                     : `✅ تم تحميل الملف (${meta.filename}) — يمكنك إرفاقه مباشرة داخل محادثة واتساب.`, 5500);
-                window.open('https://wa.me/?text=' + encodeURIComponent(shortSummary), '_blank');
+                _openWhatsAppUrl(shortSummary);
             } catch (err) {
                 console.error('WhatsApp PDF share error:', err);
                 showStatusToast(isEn
                     ? '⚠️ Could not build PDF file — opening formatted WhatsApp message instead.'
                     : '⚠️ تعذّر إنشاء ملف PDF — تم فتح رسالة واتساب المنسقة.', 4000);
-                window.open('https://wa.me/?text=' + encodeURIComponent(shortSummary), '_blank');
+                _openWhatsAppUrl(shortSummary);
             } finally {
                 if (pdfBtn) {
                     pdfBtn.disabled = false;
@@ -12747,11 +12728,13 @@
             tesseract: {
                 local: ['./vendor/tesseract.min.js', './tesseract.min.js'],
                 cdn: 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js',
+                cdnIntegrity: 'sha384-Ptw8HCYAWF6vIop6WuGxfSCiDCIzUWqjrHYfx8Vd0S4CMBaicAdBh2y+Ufle664A',
                 isLoaded: () => Boolean(window.Tesseract)
             },
             pdfjs: {
                 local: ['./vendor/pdf.min.js', './pdf.min.js'],
                 cdn: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+                cdnIntegrity: 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e',
                 workerLocal: ['./vendor/pdf.worker.min.js', './pdf.worker.min.js'],
                 workerCdn: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
                 isLoaded: () => Boolean(window.pdfjsLib && typeof window.pdfjsLib.getDocument === 'function')
@@ -12759,17 +12742,19 @@
             jspdf: {
                 local: ['./vendor/jspdf.umd.min.js', './jspdf.umd.min.js'],
                 cdn: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+                cdnIntegrity: 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk',
                 isLoaded: () => Boolean(window.jspdf && window.jspdf.jsPDF)
             },
             html2canvas: {
                 local: ['./vendor/html2canvas.min.js', './html2canvas.min.js'],
                 cdn: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+                cdnIntegrity: 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H',
                 isLoaded: () => typeof window.html2canvas === 'function'
             }
         };
         const _externalLibLoadedFrom = {};
 
-        function _loadScriptOnce(src, isLoaded, timeoutMs) {
+        function _loadScriptOnce(src, isLoaded, timeoutMs, integrity) {
             return new Promise((resolve) => {
                 if (isLoaded()) { resolve(true); return; }
                 const effectiveTimeout = timeoutMs || 8000;
@@ -12799,6 +12784,10 @@
                 const script = document.createElement('script');
                 script.src = src;
                 script.async = true;
+                if (integrity) {
+                    script.integrity = integrity;
+                    script.crossOrigin = 'anonymous';
+                }
                 script.dataset.loadState = 'loading';
                 const finish = (ok) => {
                     if (settled) return;
@@ -12838,7 +12827,7 @@
 
             // 2. Fallback to CDN (if offline without a controlling SW, skip network wait and fail gracefully so manual entry stays responsive)
             if (cfg.cdn && (!isOffline || hasSwController)) {
-                const ok = await _loadScriptOnce(cfg.cdn, cfg.isLoaded, isOffline ? 3500 : 8000);
+                const ok = await _loadScriptOnce(cfg.cdn, cfg.isLoaded, isOffline ? 3500 : 8000, cfg.cdnIntegrity);
                 if (ok) {
                     _externalLibLoadedFrom[libKey] = cfg.cdn;
                     return true;
