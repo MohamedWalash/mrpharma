@@ -1775,14 +1775,19 @@ function runPharmDSmokeChecks(options) {
 
     const passed = checks.filter(c => c.pass).length;
     const failed = checks.length - passed;
+    const goldenCases = (!(options && options.skipGolden) && typeof window !== 'undefined' && typeof window.runClinicalGoldenCases === 'function')
+        ? window.runClinicalGoldenCases({ silent })
+        : null;
+    const baseSummary = `${passed}/${checks.length} checks passed${failed ? ` (${failed} failed)` : ''}`;
     const report = {
-        ok: failed === 0,
+        ok: failed === 0 && (!goldenCases || goldenCases.ok),
         passed,
         failed,
         total: checks.length,
         timestamp: new Date().toISOString(),
-        summary: `${passed}/${checks.length} checks passed${failed ? ` (${failed} failed)` : ''}`,
-        checks
+        summary: goldenCases ? `${baseSummary} | Golden: ${goldenCases.summary}` : baseSummary,
+        checks,
+        ...(goldenCases ? { goldenCases } : {})
     };
 
     if (!silent && typeof console !== 'undefined') {

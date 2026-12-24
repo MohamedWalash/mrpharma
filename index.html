@@ -9001,6 +9001,27 @@
                 }
             }
 
+            const warningsAr = [];
+            const warningsEn = [];
+            const possibleUnitMismatch = (scrUnit === 'mg/dL' && rawScr > 20);
+
+            if (possibleUnitMismatch) {
+                warningsAr.push(`تنبيه وحدة الكرياتينين (${rawScr} mg/dL): القيمة تتجاوز 20 mg/dL وقد تكون بوحدة µmol/L — يرجى التحقق من وحدة المختبر قبل اعتماد النتيجة.`);
+                warningsEn.push(`Creatinine unit alert (${rawScr} mg/dL): value exceeds 20 mg/dL and may actually be in µmol/L — please check the lab unit before relying on this result.`);
+            }
+            if (Number.isFinite(weightKg) && weightKg > 0 && (weightKg < 30 || weightKg > 250)) {
+                warningsAr.push(`تنبيه وزن خارج النطاق المعتاد للبالغين (${weightKg} kg): النطاق المرجعي للحاسبة هو 30–250 kg — يرجى التأكد من دقة الوزن والوحدة (kg).`);
+                warningsEn.push(`Weight sanity alert (${weightKg} kg): outside the typical adult range (30–250 kg) — please verify weight accuracy and unit (kg).`);
+            }
+            if (Number.isFinite(heightCm) && heightCm > 0 && (heightCm < 100 || heightCm > 240)) {
+                warningsAr.push(`تنبيه طول خارج النطاق المعتاد للبالغين (${heightCm} cm): النطاق المرجعي هو 100–240 cm — يرجى التأكد من إدخال الطول بالسنتيمتر (cm).`);
+                warningsEn.push(`Height sanity alert (${heightCm} cm): outside the typical adult range (100–240 cm) — please verify height was entered in centimeters (cm).`);
+            }
+            if (age > 100) {
+                warningsAr.push(`تنبيه فئة كبار السن جداً (${age} سنة): معادلتا CKD-EPI 2021 وCockcroft-Gault تقديريتان في الأعمار فوق 100 سنة وتتطلبان تفسيراً سريرياً حذراً.`);
+                warningsEn.push(`Very elderly age alert (${age} y): CKD-EPI 2021 and Cockcroft-Gault are approximate estimates above 100 years and require careful clinical correlation.`);
+            }
+
             return {
                 age,
                 sex,
@@ -9020,7 +9041,10 @@
                 ibwKg,
                 adjBwKg,
                 crclIbw,
-                crclAdj
+                crclAdj,
+                possibleUnitMismatch,
+                warningsAr,
+                warningsEn
             };
         }
 
@@ -9055,6 +9079,13 @@
             const crclStatus = res.crclActual === null ? '' : (res.crclActual < 30 ? 'danger' : (res.crclActual < 60 ? 'warning' : 'normal'));
 
             let html = usedDefaultSex ? buildDefaultGenderNoticeHtml(isEn, false, true) : '';
+            const renalWarns = isEn ? (res.warningsEn || []) : (res.warningsAr || []);
+            if (renalWarns.length > 0) {
+                html += `<div class="recommendation-box calc-guard-warning" style="border-inline-start:4px solid #d97706;background:rgba(245,158,11,0.10);margin-bottom:12px;">
+                    <h4>${isEn ? '⚠️ Unit & Input Sanity Alerts — Verify Before Relying on Result' : '⚠️ تنبيهات التحقق من الوحدات والمدخلات — يرجى المراجعة قبل اعتماد النتيجة'}</h4>
+                    <ul>${renalWarns.map(w => `<li><strong>⚠️ ${_escHtml(w)}</strong></li>`).join('')}</ul>
+                </div>`;
+            }
             html += `<div class="calc-kpi-grid">
                 <div class="calc-kpi-card ${res.status}">
                     <div class="calc-kpi-label">${isEn ? 'CKD-EPI 2021 eGFR' : 'معدل الترشيح eGFR'}</div>
@@ -9111,6 +9142,9 @@
                     <li>${_escHtml(isEn
                         ? 'Cockcroft-Gault weight tip: use Actual Body Weight if underweight (< IBW), Ideal Body Weight (IBW) if normal weight, or Adjusted Body Weight (AdjBW = IBW + 0.4 × [ABW − IBW]) if weight > 120% IBW for most renally adjusted medications.'
                         : 'إرشاد الوزن في كوكروفت-غولت: يُستخدم الوزن الفعلي عند نقص الوزن (< IBW)، والوزن المثالي (IBW) في الوزن الطبيعي، والوزن المعدّل (AdjBW = IBW + 0.4 × [الفعلي − المثالي]) عند السمنة (> 120% من IBW) لمعظم الأدوية.')}</li>
+                    <li>${_escHtml(isEn
+                        ? 'Special populations: Adult reference equations only — pregnancy and pediatric patients require specialist equations and reference ranges.'
+                        : 'الفئات الخاصة: هذه المعادلات والنطاقات المرجعية للبالغين فقط — تتطلب حالات الحمل والأطفال معادلات ونطاقات مرجعية متخصصة.')}</li>
                 </ul>
             </div>`;
 
@@ -9298,6 +9332,18 @@
             }
 
             const possibleUnitMismatch = (albuminUnit === 'g/dL' && rawAlb >= 15);
+            const totalCaUnitWarning = totalCa > 20;
+            const warningsAr = [];
+            const warningsEn = [];
+
+            if (totalCaUnitWarning) {
+                warningsAr.push(`تنبيه وحدة الكالسيوم الكلي (${totalCa} mg/dL): القيمة تتجاوز 20 mg/dL وقد تكون خطأ إدخال أو بوحدة mmol/L — يرجى التحقق من وحدة المختبر قبل اعتماد النتيجة.`);
+                warningsEn.push(`Total calcium unit alert (${totalCa} mg/dL): value exceeds 20 mg/dL and likely reflects a unit error (e.g., mmol/L) — please verify the lab unit before relying on this result.`);
+            }
+            if (possibleUnitMismatch) {
+                warningsAr.push(`تنبيه وحدة الألبومين (${rawAlb} g/dL): القيمة تبدو مرتفعة لوحدة g/dL — إذا كان المختبر يستخدم g/L يرجى اختيار وحدة g/L أعلاه.`);
+                warningsEn.push(`Albumin unit alert (${rawAlb} g/dL): value looks high for g/dL — if your lab reports albumin in g/L, switch the unit selector to g/L.`);
+            }
             return {
                 totalCa,
                 albuminInput: rawAlb,
@@ -9310,7 +9356,10 @@
                 labelEn,
                 noteAr,
                 noteEn,
-                possibleUnitMismatch
+                possibleUnitMismatch,
+                totalCaUnitWarning,
+                warningsAr,
+                warningsEn
             };
         }
 
@@ -9330,7 +9379,15 @@
             }
 
             const sign = res.adjustment >= 0 ? '+' : '';
-            let html = `<div class="calc-kpi-grid">
+            const caWarns = isEn ? (res.warningsEn || []) : (res.warningsAr || []);
+            let html = '';
+            if (caWarns.length > 0) {
+                html += `<div class="recommendation-box calc-guard-warning" style="border-inline-start:4px solid #d97706;background:rgba(245,158,11,0.10);margin-bottom:12px;">
+                    <h4>${isEn ? '⚠️ Unit & Input Sanity Alerts — Verify Before Relying on Result' : '⚠️ تنبيهات التحقق من الوحدات والمدخلات — يرجى المراجعة قبل اعتماد النتيجة'}</h4>
+                    <ul>${caWarns.map(w => `<li><strong>⚠️ ${_escHtml(w)}</strong></li>`).join('')}</ul>
+                </div>`;
+            }
+            html += `<div class="calc-kpi-grid">
                 <div class="calc-kpi-card ${res.status}">
                     <div class="calc-kpi-label">${isEn ? 'Corrected Calcium' : 'الكالسيوم المصحّح'}</div>
                     <div class="calc-kpi-value" dir="ltr" style="unicode-bidi:isolate;">${res.correctedCa}</div>
@@ -9362,9 +9419,9 @@
                     <li>${_escHtml(isEn
                         ? 'Clinical caveat: Albumin correction is most useful in hypoalbuminemia (albumin < 4.0 g/dL). In critical illness, severe acid–base disturbances, or advanced CKD, direct ionized calcium is preferred.'
                         : 'ملاحظة سريرية: يفيد تصحيح الكالسيوم بشكل أساسي عند انخفاض الألبومين (< 4.0 g/dL). وفي الحالات الحرجة أو اضطرابات الحموضة والقلوية يُفضّل قياس الكالسيوم المتأين (Ionized Calcium) مباشرة.')}</li>
-                    ${res.possibleUnitMismatch ? `<li>⚠️ ${_escHtml(isEn
-                        ? `Notice: Albumin (${res.albuminInput}) looks high for g/dL — if your lab reports albumin in g/L, switch the unit selector to g/L.`
-                        : `تنبيه وحدة: قيمة الألبومين (${res.albuminInput}) تبدو مرتفعة لوحدة g/dL — إذا كان المختبر يستخدم g/L يرجى اختيار وحدة g/L أعلاه.`)}</li>` : ''}
+                    <li>${_escHtml(isEn
+                        ? 'Special populations: Adult reference ranges and equations only — pregnancy and pediatric patients require specialist ranges.'
+                        : 'الفئات الخاصة: هذه المعادلة والنطاقات المرجعية للبالغين فقط — تتطلب حالات الحمل والأطفال نطاقات مرجعية متخصصة.')}</li>
                 </ul>
             </div>`;
 
@@ -9469,6 +9526,12 @@
                 warningsAr.push('تنبيه عمري: لا يُستخدم الإيبوبروفين عادةً للرضّع دون 6 أشهر إلا بتوجيه طبي مباشر.');
                 warningsEn.push('Age precaution: Ibuprofen is generally avoided in infants under 6 months unless specifically directed by a physician.');
             }
+            const weightUnitWarning = weightKg > 80 || weightKg < 2;
+            if (weightUnitWarning) {
+                if (status === 'normal') status = 'warning';
+                warningsAr.push(`تنبيه وزن غير معتاد (${weightKg} kg): يرجى التأكد أن الوزن مُدخل بالكيلوجرام (kg) وليس بالباوند (lb) قبل اعتماد الجرعة.`);
+                warningsEn.push(`Unusual weight alert (${weightKg} kg): please confirm the weight was entered in kilograms (kg), not pounds (lb), before relying on this dose.`);
+            }
 
             return {
                 presetKey,
@@ -9489,6 +9552,7 @@
                 rangeMinMl,
                 rangeMaxMl,
                 status,
+                weightUnitWarning,
                 warningsAr,
                 warningsEn
             };
@@ -14201,13 +14265,15 @@
             return true;
         }
 
-        // On-demand smoke checks loader (loaded only when ?debug=1 is present)
+        // On-demand test suites loader (loaded only when ?debug=1 is present)
         try {
             if (typeof URLSearchParams !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === '1') {
-                const smokeScript = document.createElement('script');
-                smokeScript.src = './tests/smoke-checks.js';
-                smokeScript.async = false;
-                document.head.appendChild(smokeScript);
+                ['./tests/smoke-checks.js', './tests/golden-cases.js'].forEach((src) => {
+                    const testScript = document.createElement('script');
+                    testScript.src = src;
+                    testScript.async = false;
+                    document.head.appendChild(testScript);
+                });
             }
         } catch (e) {}
     </script>
