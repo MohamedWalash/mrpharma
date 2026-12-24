@@ -14201,13 +14201,15 @@
             return true;
         }
 
-        // On-demand smoke checks loader (loaded only when ?debug=1 is present)
+        // On-demand test suites loader (loaded only when ?debug=1 is present)
         try {
             if (typeof URLSearchParams !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === '1') {
-                const smokeScript = document.createElement('script');
-                smokeScript.src = './tests/smoke-checks.js';
-                smokeScript.async = false;
-                document.head.appendChild(smokeScript);
+                ['./tests/smoke-checks.js', './tests/golden-cases.js'].forEach((src) => {
+                    const testScript = document.createElement('script');
+                    testScript.src = src;
+                    testScript.async = false;
+                    document.head.appendChild(testScript);
+                });
             }
         } catch (e) {}
     </script>

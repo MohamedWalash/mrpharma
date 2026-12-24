@@ -2,6 +2,13 @@
 
 All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this file.
 
+## [Unreleased] — 2026-12-24
+
+### Clinical Calculator Golden Cases & CI Coverage
+- **Golden Test Suite (`tests/golden-cases.js`):** Added 23 known-value clinical golden cases covering `calculateLiquidDoseMetrics()` (+ `LIQUID_DOSE_PRESETS`, 8 cases), `calculateRenalFunction()` (CKD-EPI 2021, Cockcroft-Gault 1976, SI `µmol/L` parity, age 17/18 boundaries, Devine IBW/AdjBW, and invalid inputs — 9 cases), and `calculateCorrectedCalciumMetrics()` (Payne 1973, `g/L` parity, unit-mismatch flag, and invalid inputs — 6 cases). Each case carries `name`, `inputs`, `expected`, float `tolerance`, and a one-line clinical reference.
+- **Debug-Only Loading:** Extended the `?debug=1` loader in `index.html` and `runPharmDSmokeChecks()` in `tests/smoke-checks.js` to load and execute `runClinicalGoldenCases()` alongside the 50 smoke checks without affecting production loads or `sw.js` precaching.
+- **CI Workflow (`.github/workflows/smoke-tests.yml`):** Extended the headless Chromium workflow to assert `tests/golden-cases.js` is never fetched or defined in production and that all **50 smoke checks + 23 clinical golden cases** pass on `dev` pushes and PRs to `main`.
+
 ## [Unreleased] — 2026-12-16
 
 ### Testing & CI Automation (Audit Batch 2)

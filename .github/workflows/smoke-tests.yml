@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   smoke-checks:
-    name: Run 50-check PWA smoke suite
+    name: Run PWA smoke & clinical golden suites
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -66,20 +66,25 @@ jobs:
             const browser = await chromium.launch(launchOpts);
 
             try {
-              // 1. Verify production load (no ?debug=1): 0 pageerrors, smoke script NOT requested, function undefined
+              // 1. Verify production load (no ?debug=1): 0 pageerrors, test scripts NOT requested, functions undefined
               const prodContext = await browser.newContext();
               const prodPage = await prodContext.newPage();
               const prodErrors = [];
               let prodRequestedSmoke = false;
+              let prodRequestedGolden = false;
               prodPage.on('pageerror', (err) => prodErrors.push(String(err && err.stack ? err.stack : err)));
               prodPage.on('request', (req) => {
                 if (req.url().includes('smoke-checks.js')) prodRequestedSmoke = true;
+                if (req.url().includes('golden-cases.js')) prodRequestedGolden = true;
               });
 
               await prodPage.goto('http://127.0.0.1:8765/index.html', { waitUntil: 'load' });
               await prodPage.waitForTimeout(500);
-              const prodSmokeType = await prodPage.evaluate(() => typeof window.runPharmDSmokeChecks);
-              console.log(`Production check: typeof runPharmDSmokeChecks=${prodSmokeType}, requestedSmoke=${prodRequestedSmoke}, pageErrors=${prodErrors.length}`);
+              const prodTypes = await prodPage.evaluate(() => ({
+                smoke: typeof window.runPharmDSmokeChecks,
+                golden: typeof window.runClinicalGoldenCases
+              }));
+              console.log(`Production check: typeof runPharmDSmokeChecks=${prodTypes.smoke}, typeof runClinicalGoldenCases=${prodTypes.golden}, requestedSmoke=${prodRequestedSmoke}, requestedGolden=${prodRequestedGolden}, pageErrors=${prodErrors.length}`);
 
               if (prodErrors.length > 0) {
                 throw new Error(`Production load had pageerror(s):\n${prodErrors.join('\n')}`);
@@ -87,29 +92,48 @@ jobs:
               if (prodRequestedSmoke) {
                 throw new Error('Production load requested tests/smoke-checks.js without ?debug=1');
               }
-              if (prodSmokeType !== 'undefined') {
-                throw new Error(`Expected window.runPharmDSmokeChecks to be undefined in production, got ${prodSmokeType}`);
+              if (prodRequestedGolden) {
+                throw new Error('Production load requested tests/golden-cases.js without ?debug=1');
+              }
+              if (prodTypes.smoke !== 'undefined') {
+                throw new Error(`Expected window.runPharmDSmokeChecks to be undefined in production, got ${prodTypes.smoke}`);
+              }
+              if (prodTypes.golden !== 'undefined') {
+                throw new Error(`Expected window.runClinicalGoldenCases to be undefined in production, got ${prodTypes.golden}`);
               }
               await prodContext.close();
 
-              // 2. Verify debug load (?debug=1): smoke script loads cleanly, 0 pageerrors, 50/50 pass
+              // 2. Verify debug load (?debug=1): smoke & golden scripts load cleanly, 0 pageerrors, 50/50 + >=23/23 pass
               const debugContext = await browser.newContext();
               const debugPage = await debugContext.newPage();
               const debugErrors = [];
               debugPage.on('pageerror', (err) => debugErrors.push(String(err && err.stack ? err.stack : err)));
 
               await debugPage.goto('http://127.0.0.1:8765/index.html?debug=1', { waitUntil: 'load' });
-              await debugPage.waitForFunction(() => typeof window.runPharmDSmokeChecks === 'function', { timeout: 15000 });
+              await debugPage.waitForFunction(
+                () => typeof window.runPharmDSmokeChecks === 'function' && typeof window.runClinicalGoldenCases === 'function',
+                { timeout: 15000 }
+              );
               const res = await debugPage.evaluate(async () => await window.runPharmDSmokeChecks({ silent: true }));
-              console.log(`Smoke suite summary: ${res.summary} (ok=${res.ok}, passed=${res.passed}, failed=${res.failed}, total=${res.total})`);
+              const golden = res && res.goldenCases ? res.goldenCases : null;
+              console.log(`Smoke suite summary: ${res.passed}/${res.total} passed (failed=${res.failed})`);
+              console.log(`Golden cases summary: ${golden ? golden.summary : 'missing'}`);
 
               if (debugErrors.length > 0) {
                 throw new Error(`Debug load had pageerror(s):\n${debugErrors.join('\n')}`);
               }
-              if (!res || !res.ok || res.failed > 0 || res.total < 50) {
+              if (!res || res.failed > 0 || res.total !== 50) {
                 const failedChecks = (res && Array.isArray(res.checks)) ? res.checks.filter((c) => !c.pass) : [];
                 console.error('Failed checks:', JSON.stringify(failedChecks, null, 2));
                 throw new Error(`Smoke checks failed: ${res ? res.summary : 'no result'}`);
+              }
+              if (!golden || !golden.ok || golden.failed > 0 || golden.total < 23) {
+                const failedGolden = (golden && Array.isArray(golden.cases)) ? golden.cases.filter((c) => !c.pass) : [];
+                console.error('Failed golden cases:', JSON.stringify(failedGolden, null, 2));
+                throw new Error(`Golden cases failed: ${golden ? golden.summary : 'missing goldenCases report'}`);
+              }
+              if (!res.ok) {
+                throw new Error(`Combined suite failed: ${res.summary}`);
               }
               await debugContext.close();
             } finally {
