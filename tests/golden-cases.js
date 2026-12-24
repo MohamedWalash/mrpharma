@@ -201,6 +201,93 @@ const CLINICAL_GOLDEN_CASES = [
         tolerance: 0,
         reference: 'Input validation guard — calculateLiquidDoseMetrics rejects NaN strengthMg.'
     },
+    {
+        id: 'liquid_weight_over_80kg_unit_guard',
+        name: 'Liquid dose — weight > 80 kg triggers kg vs lb unit warning',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'paracetamol_120',
+            weightKg: 85,
+            doseMgPerKg: 10,
+            strengthMg: 120,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 4
+        },
+        expected: {
+            singleDoseMg: 850,
+            singleDoseMl: 35.4,
+            dailyDoseMg: 3400,
+            dailyDoseMl: 141.7,
+            dailyMgPerKg: 40,
+            status: 'warning',
+            weightUnitWarning: true
+        },
+        tolerance: 0.1,
+        assertions: {
+            minWarnings: 1,
+            warningContainsEn: 'not pounds (lb)',
+            warningContainsAr: 'باوند (lb)'
+        },
+        reference: 'Step 2 unit guard — weight > 80 kg prompts user to confirm kg vs lb without silent conversion.'
+    },
+    {
+        id: 'liquid_weight_under_2kg_unit_guard',
+        name: 'Liquid dose — weight < 2 kg triggers kg vs lb unit warning',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'paracetamol_drops',
+            weightKg: 1.5,
+            doseMgPerKg: 10,
+            strengthMg: 100,
+            strengthUnit: 'mg/mL',
+            dosesPerDay: 4
+        },
+        expected: {
+            singleDoseMg: 15,
+            singleDoseMl: 0.15,
+            dailyDoseMg: 60,
+            dailyDoseMl: 0.6,
+            dailyMgPerKg: 40,
+            status: 'warning',
+            weightUnitWarning: true
+        },
+        tolerance: 0.05,
+        assertions: {
+            minWarnings: 1,
+            warningContainsEn: 'not pounds (lb)',
+            warningContainsAr: 'باوند (lb)'
+        },
+        reference: 'Step 2 unit guard — weight < 2 kg prompts user to confirm kg vs lb without silent conversion.'
+    },
+    {
+        id: 'liquid_ibuprofen_under_2kg_both_guards',
+        name: 'Ibuprofen — weight < 2 kg preserves <7 kg age warning AND triggers unit warning',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'ibuprofen_100',
+            weightKg: 1.5,
+            doseMgPerKg: 10,
+            strengthMg: 100,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 3
+        },
+        expected: {
+            singleDoseMg: 15,
+            singleDoseMl: 0.75,
+            dailyDoseMg: 45,
+            dailyDoseMl: 2.3,
+            dailyMgPerKg: 30,
+            status: 'warning',
+            weightUnitWarning: true
+        },
+        tolerance: 0.05,
+        assertions: {
+            minWarnings: 2,
+            warningContainsEn: 'under 6 months',
+            warningContainsAr: 'باوند (lb)'
+        },
+        reference: 'Step 2 guard preservation — ibuprofen < 7 kg age precaution and weight < 2 kg unit warning both fire.'
+    },
 
     // -------------------------------------------------------------------------
     // 2. Adult Renal Function (CKD-EPI 2021 eGFR + Cockcroft-Gault CrCl + IBW/AdjBW)
@@ -386,6 +473,164 @@ const CLINICAL_GOLDEN_CASES = [
         tolerance: 0,
         reference: 'Input validation guard — calculateRenalFunction rejects NaN age/SCr.'
     },
+    {
+        id: 'renal_weight_under_30kg_guard',
+        name: 'Renal — weight < 30 kg warns while still returning calculation',
+        calculator: 'renal',
+        inputs: {
+            age: 60,
+            sex: 'male',
+            scr: 1.0,
+            scrUnit: 'mg/dL',
+            weightKg: 25
+        },
+        expected: {
+            egfr: 86.2,
+            crclActual: 27.8,
+            stage: 'G2',
+            status: 'normal',
+            possibleUnitMismatch: false
+        },
+        tolerance: 0.1,
+        assertions: {
+            minWarnings: 1,
+            warningContainsEn: '30–250 kg',
+            warningContainsAr: '30–250 kg'
+        },
+        reference: 'Step 2 adult sanity guard — weight < 30 kg flagged as warning without suppressing CrCl/eGFR.'
+    },
+    {
+        id: 'renal_weight_over_250kg_guard',
+        name: 'Renal — weight > 250 kg warns while still returning calculation',
+        calculator: 'renal',
+        inputs: {
+            age: 60,
+            sex: 'male',
+            scr: 1.0,
+            scrUnit: 'mg/dL',
+            weightKg: 260
+        },
+        expected: {
+            egfr: 86.2,
+            crclActual: 288.9,
+            stage: 'G2',
+            status: 'normal',
+            possibleUnitMismatch: false
+        },
+        tolerance: 0.1,
+        assertions: {
+            minWarnings: 1,
+            warningContainsEn: '30–250 kg',
+            warningContainsAr: '30–250 kg'
+        },
+        reference: 'Step 2 adult sanity guard — weight > 250 kg flagged as warning without suppressing CrCl/eGFR.'
+    },
+    {
+        id: 'renal_height_under_100cm_guard',
+        name: 'Renal — height < 100 cm warns while still returning eGFR/CrCl',
+        calculator: 'renal',
+        inputs: {
+            age: 60,
+            sex: 'male',
+            scr: 1.0,
+            scrUnit: 'mg/dL',
+            weightKg: 70,
+            heightCm: 90
+        },
+        expected: {
+            egfr: 86.2,
+            crclActual: 77.8,
+            ibwKg: null,
+            adjBwKg: null
+        },
+        tolerance: 0.1,
+        assertions: {
+            minWarnings: 1,
+            warningContainsEn: '100–240 cm',
+            warningContainsAr: '100–240 cm'
+        },
+        reference: 'Step 2 adult sanity guard — height < 100 cm flagged as warning while keeping eGFR/CrCl visible.'
+    },
+    {
+        id: 'renal_height_over_240cm_guard',
+        name: 'Renal — height > 240 cm warns while still returning eGFR/CrCl',
+        calculator: 'renal',
+        inputs: {
+            age: 60,
+            sex: 'male',
+            scr: 1.0,
+            scrUnit: 'mg/dL',
+            weightKg: 70,
+            heightCm: 260
+        },
+        expected: {
+            egfr: 86.2,
+            crclActual: 77.8,
+            ibwKg: null,
+            adjBwKg: null
+        },
+        tolerance: 0.1,
+        assertions: {
+            minWarnings: 1,
+            warningContainsEn: '100–240 cm',
+            warningContainsAr: '100–240 cm'
+        },
+        reference: 'Step 2 adult sanity guard — height > 240 cm flagged as warning while keeping eGFR/CrCl visible.'
+    },
+    {
+        id: 'renal_scr_mgdl_over_20_unit_guard',
+        name: 'Renal — SCr > 20 entered as mg/dL warns of likely µmol/L unit mismatch',
+        calculator: 'renal',
+        inputs: {
+            age: 60,
+            sex: 'male',
+            scr: 88.4,
+            scrUnit: 'mg/dL',
+            weightKg: 70
+        },
+        expected: {
+            scrMgDl: 88.4,
+            egfr: 0.4,
+            crclActual: 0.9,
+            stage: 'G5',
+            status: 'danger',
+            possibleUnitMismatch: true
+        },
+        tolerance: 0.1,
+        assertions: {
+            minWarnings: 1,
+            warningContainsEn: 'µmol/L',
+            warningContainsAr: 'µmol/L'
+        },
+        reference: 'Step 2 unit guard — SCr > 20 mg/dL flags possible µmol/L mismatch without silent conversion.'
+    },
+    {
+        id: 'renal_age_over_100_elderly_guard',
+        name: 'Renal — age > 100 warns that equations are approximate estimates',
+        calculator: 'renal',
+        inputs: {
+            age: 105,
+            sex: 'male',
+            scr: 1.0,
+            scrUnit: 'mg/dL',
+            weightKg: 65
+        },
+        expected: {
+            scrMgDl: 1.0,
+            egfr: 65.1,
+            crclActual: 31.6,
+            stage: 'G2',
+            status: 'normal',
+            possibleUnitMismatch: false
+        },
+        tolerance: 0.1,
+        assertions: {
+            minWarnings: 1,
+            warningContainsEn: 'above 100 years',
+            warningContainsAr: 'فوق 100 سنة'
+        },
+        reference: 'Step 2 special-population guard — CKD-EPI 2021 & Cockcroft-Gault are approximate above 100 y.'
+    },
 
     // -------------------------------------------------------------------------
     // 3. Albumin-Corrected Calcium (Payne Formula)
@@ -493,6 +738,56 @@ const CLINICAL_GOLDEN_CASES = [
         expected: null,
         tolerance: 0,
         reference: 'Input validation guard — calculateCorrectedCalciumMetrics rejects NaN inputs.'
+    },
+    {
+        id: 'calcium_total_over_20_unit_guard',
+        name: 'Corrected calcium — total Ca > 20 mg/dL warns of likely unit error',
+        calculator: 'correctedCalcium',
+        inputs: {
+            totalCa: 25,
+            albumin: 4.0,
+            albuminUnit: 'g/dL'
+        },
+        expected: {
+            albuminGdL: 4.0,
+            correctedCa: 25,
+            adjustment: 0,
+            status: 'danger',
+            totalCaUnitWarning: true,
+            possibleUnitMismatch: false
+        },
+        tolerance: 0.01,
+        assertions: {
+            minWarnings: 1,
+            warningContainsEn: 'exceeds 20 mg/dL',
+            warningContainsAr: 'تتجاوز 20 mg/dL'
+        },
+        reference: 'Step 2 unit guard — total Ca > 20 mg/dL warns of likely mmol/L or unit error without silent conversion.'
+    },
+    {
+        id: 'calcium_dual_unit_mismatch_guards',
+        name: 'Corrected calcium — total Ca > 20 AND albumin 40 g/dL trigger both warnings',
+        calculator: 'correctedCalcium',
+        inputs: {
+            totalCa: 24,
+            albumin: 40,
+            albuminUnit: 'g/dL'
+        },
+        expected: {
+            albuminGdL: 40,
+            correctedCa: -4.8,
+            adjustment: -28.8,
+            status: 'danger',
+            totalCaUnitWarning: true,
+            possibleUnitMismatch: true
+        },
+        tolerance: 0.01,
+        assertions: {
+            minWarnings: 2,
+            warningContainsEn: 'mmol/L',
+            warningContainsAr: 'g/L'
+        },
+        reference: 'Step 2 unit guards — total Ca > 20 mg/dL and albumin >= 15 g/dL both surface cleanly.'
     }
 ];
 

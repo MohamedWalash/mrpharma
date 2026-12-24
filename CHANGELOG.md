@@ -4,8 +4,15 @@ All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this f
 
 ## [Unreleased] — 2026-12-24
 
+### Unit & Special-Population Calculator Guards (Step 2)
+- **Liquid Dose (`calculateLiquidDoseMetrics`):** Added an implausible weight guard (`weight < 2 kg` or `> 80 kg`) emitting a bilingual AR/EN warning asking to confirm `kg` (not `lb`) without silent conversion, while preserving the existing ibuprofen `< 7 kg` age precaution.
+- **Renal Function (`calculateRenalFunction` + `runRenalCalculator`):** Added non-blocking bilingual sanity warnings for weight outside `30–250 kg`, height outside `100–240 cm`, `SCr > 20 mg/dL` (possible `µmol/L` unit mismatch), and age `> 100` (approximate estimate warning), rendered in a prominent `.calc-guard-warning` banner above KPI results while keeping `age < 18` blocked (`null`).
+- **Corrected Calcium (`calculateCorrectedCalciumMetrics` + `runCorrectedCalciumCalculator`):** Added a bilingual warning for `total Ca > 20 mg/dL` (possible `mmol/L` or unit error) and surfaced both total-Ca and albumin `possibleUnitMismatch` warnings prominently in a top `.calc-guard-warning` banner without duplicating them below.
+- **Special Populations Notice:** Added one concise bilingual line to both renal and corrected-calcium result cards noting that equations and reference ranges are adult-based and pregnancy/children require specialist ranges.
+- **Expanded Golden Suite & CI (`tests/golden-cases.js`, `.github/workflows/smoke-tests.yml`):** Added 11 new guard golden cases (**23 → 34 total**) and raised the CI minimum golden-case assertion to `34`.
+
 ### Clinical Calculator Golden Cases & CI Coverage
-- **Golden Test Suite (`tests/golden-cases.js`):** Added 23 known-value clinical golden cases covering `calculateLiquidDoseMetrics()` (+ `LIQUID_DOSE_PRESETS`, 8 cases), `calculateRenalFunction()` (CKD-EPI 2021, Cockcroft-Gault 1976, SI `µmol/L` parity, age 17/18 boundaries, Devine IBW/AdjBW, and invalid inputs — 9 cases), and `calculateCorrectedCalciumMetrics()` (Payne 1973, `g/L` parity, unit-mismatch flag, and invalid inputs — 6 cases). Each case carries `name`, `inputs`, `expected`, float `tolerance`, and a one-line clinical reference.
+- **Golden Test Suite (`tests/golden-cases.js`):** Added 23 baseline known-value clinical golden cases covering `calculateLiquidDoseMetrics()` (+ `LIQUID_DOSE_PRESETS`, 8 cases), `calculateRenalFunction()` (CKD-EPI 2021, Cockcroft-Gault 1976, SI `µmol/L` parity, age 17/18 boundaries, Devine IBW/AdjBW, and invalid inputs — 9 cases), and `calculateCorrectedCalciumMetrics()` (Payne 1973, `g/L` parity, unit-mismatch flag, and invalid inputs — 6 cases). Each case carries `name`, `inputs`, `expected`, float `tolerance`, and a one-line clinical reference.
 - **Debug-Only Loading:** Extended the `?debug=1` loader in `index.html` and `runPharmDSmokeChecks()` in `tests/smoke-checks.js` to load and execute `runClinicalGoldenCases()` alongside the 50 smoke checks without affecting production loads or `sw.js` precaching.
 - **CI Workflow (`.github/workflows/smoke-tests.yml`):** Extended the headless Chromium workflow to assert `tests/golden-cases.js` is never fetched or defined in production and that all **50 smoke checks + 23 clinical golden cases** pass on `dev` pushes and PRs to `main`.
 

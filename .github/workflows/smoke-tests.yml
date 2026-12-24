@@ -103,7 +103,7 @@ jobs:
               }
               await prodContext.close();
 
-              // 2. Verify debug load (?debug=1): smoke & golden scripts load cleanly, 0 pageerrors, 50/50 + >=23/23 pass
+              // 2. Verify debug load (?debug=1): smoke & golden scripts load cleanly, 0 pageerrors, 50/50 + >=34/34 pass
               const debugContext = await browser.newContext();
               const debugPage = await debugContext.newPage();
               const debugErrors = [];
@@ -127,7 +127,7 @@ jobs:
                 console.error('Failed checks:', JSON.stringify(failedChecks, null, 2));
                 throw new Error(`Smoke checks failed: ${res ? res.summary : 'no result'}`);
               }
-              if (!golden || !golden.ok || golden.failed > 0 || golden.total < 23) {
+              if (!golden || !golden.ok || golden.failed > 0 || golden.total < 34) {
                 const failedGolden = (golden && Array.isArray(golden.cases)) ? golden.cases.filter((c) => !c.pass) : [];
                 console.error('Failed golden cases:', JSON.stringify(failedGolden, null, 2));
                 throw new Error(`Golden cases failed: ${golden ? golden.summary : 'missing goldenCases report'}`);
