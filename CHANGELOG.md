@@ -2,6 +2,14 @@
 
 All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this file.
 
+## [Unreleased] — 2026-12-27
+
+### Multi-Page Lab PDF Extraction & `Hb`/`HbA1c` Fix (Step 3)
+- **PDF Page Deduplication Before Cap (`index.html`):** Added `normalizePdfPageTextForDedup()`, `computePdfPageTextSignature()`, and `createPdfPageDeduplicator()` to normalize selectable-text pages (stripping variable page counters and print timestamps) and skip duplicate section pages before applying the page cap. Empty/image-only scanned pages (`< 30` alphanumeric chars) are never deduplicated against each other prior to OCR fallback.
+- **Unique-Page Cap & Honest UI Reporting (`index.html`):** Raised `MAX_PDF_PAGES` from `6` to `20` unique pages (with a `MAX_PDF_SCAN_PAGES = 100` safety ceiling for pathological duplicates), updated `extractLabTextFromPdf()` and `renderGlobalLabUploadSummary()` / `handleOCR()` to report unique pages processed, duplicate pages skipped, and honest unique-page truncation notices (`truncatedPages`), while keeping `sw.js`, calculators, and clinical thresholds untouched.
+- **`Hb` vs `HbA1c` Disambiguation (`index.html`):** Added `maskHbA1cTokensForHb()`, cleaned up `OCR_KEYWORDS.anemia` (`hb`), tightened `OCR_FIELD_EXCLUSIONS.anemiaHb`, and updated `extractOcrLocalLabelContext()` so `Hb` lines are never falsely excluded as near-misses against `HbA1c` (both extract cleanly on separate lines, multi-page reports, or same-line PDF-reconstructed rows).
+- **Synthetic Regression Tests & CI (`tests/smoke-checks.js`, `.github/workflows/smoke-tests.yml`):** Added 2 synthetic regression checks (`ocr_multipage_pdf_dedup_and_cap` and `ocr_hb_vs_hba1c_distinction`, zero real patient data) bringing the suite to **52 smoke checks + 34 golden cases**, and raised the CI minimum smoke-check assertion to `52`.
+
 ## [Unreleased] — 2026-12-24
 
 ### Unit & Special-Population Calculator Guards (Step 2)

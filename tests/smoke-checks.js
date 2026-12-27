@@ -1773,6 +1773,219 @@ function runPharmDSmokeChecks(options) {
         };
     });
 
+    runSafe('ocr_multipage_pdf_dedup_and_cap', 'ocr', () => {
+        const helpersOk = typeof normalizePdfPageTextForDedup === 'function'
+            && typeof computePdfPageTextSignature === 'function'
+            && typeof createPdfPageDeduplicator === 'function'
+            && typeof MAX_PDF_PAGES === 'number' && MAX_PDF_PAGES === 20;
+
+        // Strictly synthetic 15-page lab report fixture (zero real patient data) covering 19 fields
+        const buildHormonePage = (n) => [
+            `Synthetic Lab Report — Hormones & Glycemic`,
+            `Page ${n} of 15`,
+            `Printed: 2026-12-27 09:0${n % 10}`,
+            'TSH 2.4 mIU/L',
+            'Free T4 1.18 ng/dL',
+            'Vitamin D 32 ng/mL',
+            'Vitamin B12 420 pg/mL',
+            'Hemoglobin A1c (HbA1c) 5%'
+        ].join('\n');
+        const buildLipidsPage = (n) => [
+            `Synthetic Lab Report — Lipids & Glucose`,
+            `Page ${n} of 15`,
+            `Printed: 2026-12-27 09:1${n % 10}`,
+            'Total Cholesterol 198 mg/dL',
+            'LDL Cholesterol 118 mg/dL',
+            'HDL Cholesterol 54 mg/dL',
+            'Triglycerides 132 mg/dL',
+            'Fasting Glucose 92 mg/dL'
+        ].join('\n');
+        const buildChemPage = (n) => [
+            `Synthetic Lab Report — Chemistry Panel`,
+            `Page ${n} of 15`,
+            `Printed: 2026-12-27 09:2${n % 10}`,
+            'Serum Creatinine 0.95 mg/dL',
+            'ALT (SGPT) 26 U/L',
+            'AST (SGOT) 22 U/L',
+            'Uric Acid 5.4 mg/dL'
+        ].join('\n');
+        const buildCbcPage = (n) => [
+            `Synthetic Lab Report — Complete Blood Count`,
+            `Page ${n} of 15`,
+            `Printed: 2026-12-27 09:3${n % 10}`,
+            'Hb 16.6 g/dL',
+            'Hematocrit 48.2 %',
+            'MCV 88.4 fL',
+            'WBC 6.4 x10^3/uL',
+            'Platelets 245 x10^3/uL'
+        ].join('\n');
+
+        const synth15Pages = [
+            buildHormonePage(1), buildHormonePage(2), buildHormonePage(3),
+            buildHormonePage(4), buildHormonePage(5), buildHormonePage(6),
+            buildLipidsPage(7), buildLipidsPage(8),
+            buildChemPage(9), buildChemPage(10),
+            buildCbcPage(11), buildCbcPage(12),
+            buildLipidsPage(13), buildChemPage(14), buildCbcPage(15)
+        ];
+
+        const allKw = getAllLabOcrKeywords();
+
+        // Simulate legacy behavior (first 6 pages only, no deduplication)
+        const legacyFirst6Parsed = parseLabTextDetailed(synth15Pages.slice(0, 6).join('\n'), allKw, [], 95, { globalMode: true });
+        const beforeCount = Object.keys(legacyFirst6Parsed.values || {}).length;
+
+        // Deduplicate BEFORE page cap
+        const dedup = createPdfPageDeduplicator(MAX_PDF_PAGES);
+        const keptPages = [];
+        for (const pageText of synth15Pages) {
+            const dec = dedup.evaluatePage(pageText);
+            if (dec.action === 'stop_truncated') break;
+            if (dec.action === 'process_text') keptPages.push(pageText);
+        }
+        const dedupStats = dedup.getStats();
+        const afterParsed = parseLabTextDetailed(keptPages.join('\n'), allKw, [], 95, { globalMode: true });
+        const v = afterParsed.values || {};
+        const afterCount = Object.keys(v).length;
+
+        const expected19 = {
+            thyroidTSH: 2.4,
+            thyroidT4: 1.18,
+            vitaminD: 32,
+            vitaminB12: 420,
+            diabetesHbA1c: 5,
+            lipidTotal: 198,
+            lipidLDL: 118,
+            lipidHDL: 54,
+            lipidTG: 132,
+            diabetesFBS: 92,
+            chemCreatinine: 0.95,
+            chemALT: 26,
+            chemAST: 22,
+            uricValue: 5.4,
+            anemiaHb: 16.6,
+            anemiaHct: 48.2,
+            anemiaMCV: 88.4,
+            anemiaWBC: 6.4,
+            anemiaPLT: 245
+        };
+        const all19Exact = afterCount === 19 && Object.entries(expected19).every(([k, exp]) => v[k] === exp);
+        const noHbExcluded = !(afterParsed.excludedLines || []).some(x => x.fieldId === 'anemiaHb');
+        const dedupCountsOk = dedupStats.uniquePagesProcessed === 4
+            && dedupStats.duplicatePagesSkipped === 11
+            && dedupStats.truncatedPages === false
+            && keptPages.length === 4;
+
+        // Ensure empty / image-only scanned pages are NEVER deduplicated before OCR fallback
+        const scanDedup = createPdfPageDeduplicator(MAX_PDF_PAGES);
+        const scanDecisions = ['', 'Page 2 of 3', '   '].map(t => scanDedup.evaluatePage(t));
+        const scanStats = scanDedup.getStats();
+        const scannedNotDedupedOk = scanDecisions.every(d => d.action === 'process_ocr')
+            && scanStats.uniquePagesProcessed === 3
+            && scanStats.duplicatePagesSkipped === 0;
+
+        // Verify hard cap on unique non-empty pages (25 distinct -> 20 processed, truncatedPages=true)
+        const capDedup = createPdfPageDeduplicator(MAX_PDF_PAGES);
+        const capDecisions = [];
+        for (let i = 1; i <= 25; i++) {
+            const dec = capDedup.evaluatePage(`Synthetic unique clinical section number ${i} with distinct analytical content alpha beta gamma ${i * 17}`);
+            capDecisions.push(dec.action);
+            if (dec.action === 'stop_truncated') break;
+        }
+        const capStats = capDedup.getStats();
+        const capOk = capDecisions.length === 21
+            && capDecisions.slice(0, 20).every(a => a === 'process_text')
+            && capDecisions[20] === 'stop_truncated'
+            && capStats.uniquePagesProcessed === 20
+            && capStats.truncatedPages === true;
+
+        return {
+            pass: helpersOk && beforeCount === 5 && dedupCountsOk && all19Exact && noHbExcluded && scannedNotDedupedOk && capOk,
+            detail: `before=${beforeCount}/19, after=${afterCount}/19, unique=${dedupStats.uniquePagesProcessed}, dupSkipped=${dedupStats.duplicatePagesSkipped}, noHbExcl=${noHbExcluded}, scannedNotDeduped=${scannedNotDedupedOk}, cap20=${capOk}`
+        };
+    });
+
+    runSafe('ocr_hb_vs_hba1c_distinction', 'ocr_parser', () => {
+        const helperOk = typeof maskHbA1cTokensForHb === 'function';
+        const allKw = getAllLabOcrKeywords();
+
+        // 1. Separate lines + split-review UI must not flag anemiaHb as near-miss excluded
+        const sep = parseLabTextDetailed('HbA1c 5%\nHb 16.6 g/dL', allKw, [], 95, { globalMode: true });
+        const sepNoExcl = !(sep.excludedLines || []).some(x => x.fieldId === 'anemiaHb');
+        const splitHtmlEn = buildOcrSplitReviewHtml({
+            module: 'global',
+            rawText: 'HbA1c 5%\nHb 16.6 g/dL',
+            normalizedText: sep.normalizedText,
+            confidence: 95,
+            appliedFields: Object.keys(sep.values || {}),
+            rejectedFields: [],
+            skippedManual: [],
+            excludedLines: sep.excludedLines || [],
+            fieldValues: sep.values || {},
+            userEditedMap: {},
+            metaMap: sep.meta || {},
+            expanded: true
+        }, true);
+        const splitHtmlAr = buildOcrSplitReviewHtml({
+            module: 'global',
+            rawText: 'HbA1c 5%\nHb 16.6 g/dL',
+            normalizedText: sep.normalizedText,
+            confidence: 95,
+            appliedFields: Object.keys(sep.values || {}),
+            rejectedFields: [],
+            skippedManual: [],
+            excludedLines: sep.excludedLines || [],
+            fieldValues: sep.values || {},
+            userEditedMap: {},
+            metaMap: sep.meta || {},
+            expanded: true
+        }, false);
+        const sepOk = sep.values.diabetesHbA1c === 5
+            && sep.values.anemiaHb === 16.6
+            && sepNoExcl
+            && !splitHtmlEn.includes('Near-miss keyword line excluded')
+            && !splitHtmlAr.includes('تم استبعاد سطر مشابه');
+
+        // 2. Full-name & spaced HbA1c variants alongside Hb
+        const variantsText = [
+            'Hemoglobin A1c (HbA1c) 5.4%',
+            'Hb A1c 5.4%',
+            'Glycated Hemoglobin 5.4%',
+            'Hb 16.6 g/dL'
+        ].join('\n');
+        const varRes = parseLabTextDetailed(variantsText, allKw, [], 95, { globalMode: true });
+        const varOk = varRes.values.diabetesHbA1c === 5.4
+            && varRes.values.anemiaHb === 16.6
+            && !(varRes.excludedLines || []).some(x => x.fieldId === 'anemiaHb');
+
+        // 3. Same-line single-space PDF-reconstructed rows
+        const sameLineCases = [
+            'HbA1c 5% Hb 16.6 g/dL',
+            'Hb A1c 5% Hb 16.6 g/dL',
+            'Hb 16.6 g/dL HbA1c 5%',
+            'HbA1c (5%) Hb 16.6 g/dL'
+        ];
+        const sameLineOk = sameLineCases.every(line => {
+            const r = parseLabTextDetailed(line, allKw, [], 95, { globalMode: true });
+            return r.values.diabetesHbA1c === 5
+                && r.values.anemiaHb === 16.6
+                && !(r.excludedLines || []).some(x => x.fieldId === 'anemiaHb');
+        });
+
+        // 4. HbA1c-only must NOT populate anemiaHb
+        const a1cOnly = parseLabTextDetailed('Hemoglobin (HbA1c) 6.2%\nGlycated Hemoglobin 6.2%', allKw, [], 95, { globalMode: true });
+        const a1cOnlyOk = a1cOnly.values.diabetesHbA1c === 6.2 && a1cOnly.values.anemiaHb === undefined;
+
+        // 5. Hb-only must NOT populate diabetesHbA1c
+        const hbOnly = parseLabTextDetailed('Hb 16.6 g/dL', allKw, [], 95, { globalMode: true });
+        const hbOnlyOk = hbOnly.values.anemiaHb === 16.6 && hbOnly.values.diabetesHbA1c === undefined;
+
+        return {
+            pass: helperOk && sepOk && varOk && sameLineOk && a1cOnlyOk && hbOnlyOk,
+            detail: `helper=${helperOk}, separate=${sepOk}, variants=${varOk}, sameLine=${sameLineOk}, a1cOnly=${a1cOnlyOk}, hbOnly=${hbOnlyOk}`
+        };
+    });
+
     const passed = checks.filter(c => c.pass).length;
     const failed = checks.length - passed;
     const goldenCases = (!(options && options.skipGolden) && typeof window !== 'undefined' && typeof window.runClinicalGoldenCases === 'function')

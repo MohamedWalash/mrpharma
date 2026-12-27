@@ -4611,7 +4611,7 @@
                 { keys: ['random blood glucose','random glucose','random blood sugar','rbs','random sugar','glucose random'], field: 'diabetesRBS' },
             ],
             anemia: [
-                { keys: ['hemoglobin','haemoglobin','hgb','hb','hb ','hb:'], field: 'anemiaHb' },
+                { keys: ['hemoglobin','haemoglobin','hgb','hb'], field: 'anemiaHb' },
                 { keys: ['hematocrit','haematocrit','hct','pcv'], field: 'anemiaHct' },
                 { keys: ['rbc count','red blood cells','red blood cell','red cell count','erythrocytes','erythrocyte','rbcs','rbc'], field: 'anemiaRBC' },
                 { keys: ['mcv','mean corpuscular volume','mean cell volume'], field: 'anemiaMCV' },
@@ -5073,7 +5073,7 @@
             diabetesFBS:    /\b(?:hba1c|hb\s*a1c|a1c|random|rbs|post[-\s]?prandial|ppbs)\b/i,
             diabetesRBS:    /\b(?:hba1c|hb\s*a1c|a1c|fasting|fbs)\b/i,
             diabetesHbA1c:  /\b(?:fasting|fbs|random|rbs|estimated\s+average|eag)\b/i,
-            anemiaHb:       /\b(?:hba1c|hb\s*a1c|a1c|mch|mchc|glycated|glycosylated)\b/i,
+            anemiaHb:       /\b(?:hba1c|hb[\s._-]*a1c|a1c|mch|mchc|glycated|glycosylated|glycoh(?:ae|e)moglobin)\b/i,
             anemiaHct:      /\b(?:mcv|mch|mchc|rdw|rbc|wbc|plt|platelet)\b/i,
             anemiaRBC:      /\b(?:wbc|rdw|mcv|mch|mchc|hgb|hb|hct|plt|platelet|nrbc|nucleated|histogram)\b/i,
             anemiaMCV:      /\b(?:mch|mchc|rdw|mpv)\b/i,
@@ -5110,6 +5110,18 @@
             const m = re.exec(lowerLine);
             if (!m) return -1;
             return m.index + m[0].indexOf(m[1]);
+        }
+
+        // Mask HbA1c / glycated hemoglobin compound phrases with equal-length spaces when matching Hemoglobin (anemiaHb)
+        // so HbA1c lines never trigger false near-miss exclusions for Hb and co-located Hb + HbA1c both extract cleanly.
+        function maskHbA1cTokensForHb(text) {
+            if (!text) return '';
+            const sp = m => ' '.repeat(m.length);
+            return String(text)
+                .replace(/\b(?:glycated|glycosylated)\s+(?:h(?:ae|e)moglobin|hb)(?:\s*\(\s*(?:hb[\s._-]*a1c|hba1c|a1c)\s*\))?/gi, sp)
+                .replace(/\b(?:hb[\s._-]*a1c|hba1c)\s*\([^)]*h(?:ae|e)moglobin[^)]*\)/gi, sp)
+                .replace(/\bh(?:ae|e)moglobin\s*(?:\(\s*(?:hb[\s._-]*a1c|hba1c|a1c|glycated|glycosylated)\s*\)|[\s._\/,-]+(?:hb[\s._-]*a1c|hba1c|a1c)\b)/gi, sp)
+                .replace(/\b(?:hb[\s._-]*a1c|hba1c|glycoh(?:ae|e)moglobin)\b/gi, sp);
         }
 
         // Detect clinically suspicious OCR values where a decimal point may have been dropped (e.g., WBC 58 vs 5.8)
@@ -5188,7 +5200,7 @@
                 const beforeKey = segment.slice(0, keyPos);
                 const maskedBefore = maskTestNameDigits(beforeKey);
                 let labelStart = 0;
-                const prevColEndRe = /(?:^|[\s([:,;])\d+(?:[.,]\d+)?(?:\s*-\s*\d+(?:[.,]\d+)?)?(?:\s*(?:×10[³⁶]\/µL|mg\/dL|mg\/L|mmol\/mol|mmol\/L|mEq\/L|mIU\/L|µIU\/mL|µg\/dL|µg\/L|ng\/mL|ng\/dL|pg\/mL|g\/dL|g\/L|U\/L|fL|pg|%))?(?:\s+[HL*#!])?(?=\s|$)/gi;
+                const prevColEndRe = /(?:^|[\s([:,;])\d+(?:[.,]\d+)?(?:\s*-\s*\d+(?:[.,]\d+)?)?(?:\s*(?:×10[³⁶]\/µL|mg\/dL|mg\/L|mmol\/mol|mmol\/L|mEq\/L|mIU\/L|µIU\/mL|µg\/dL|µg\/L|ng\/mL|ng\/dL|pg\/mL|g\/dL|g\/L|U\/L|fL|pg|%))?(?:\s+[HL*#!])?[)\]]?(?=\s|$)/gi;
                 let pm;
                 while ((pm = prevColEndRe.exec(maskedBefore)) !== null) {
                     labelStart = pm.index + pm[0].length;
@@ -5414,8 +5426,9 @@
 
                     let matchedKey = null;
                     let keyPos = -1;
+                    const searchLower = (field === 'anemiaHb') ? maskHbA1cTokensForHb(lower) : lower;
                     for (const k of sortedKeys) {
-                        const pos = findOcrKeywordMatch(lower, k);
+                        const pos = findOcrKeywordMatch(searchLower, k);
                         if (pos !== -1) { matchedKey = k; keyPos = pos; break; }
                     }
                     if (!matchedKey) continue;
@@ -6364,7 +6377,9 @@
             vitamin: 'vitamin',
             chemistry: 'chemistry'
         };
-        const MAX_PDF_PAGES = 6;
+        const MAX_PDF_PAGES = 20; // Hard cap on unique PDF pages processed for mobile performance
+        const MAX_PDF_SCAN_PAGES = 100; // Safety scan ceiling for pathological PDFs with excessive duplicate pages
+        const PDF_TEXT_MIN_ALPHANUM = 30; // Minimum alphanumeric chars for selectable-text page (below => image/scanned OCR fallback)
         const MAX_LAB_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB safe cap before arrayBuffer() / OCR
         const LAB_IMAGE_EXT_RE = /\.(?:png|jpe?g|webp|bmp|gif|tiff?|heic|heif)$/i;
         let _pdfJsReady = false;
@@ -6682,6 +6697,82 @@
             }).filter(Boolean).join('\n');
         }
 
+        // Normalize selectable PDF page text (stripping variable page counters & print timestamps) for deduplication
+        function normalizePdfPageTextForDedup(rawPageText) {
+            if (!rawPageText) return '';
+            return normalizeOcrDigits(String(rawPageText))
+                .toLowerCase()
+                .replace(/\b(?:page|pg\.?)\s*[:#-]?\s*\d+(?:\s*(?:of|\/)\s*\d+)?\b/gi, ' ')
+                .replace(/صفحة\s*[:#-]?\s*\d+(?:\s*(?:من|\/)\s*\d+)?/g, ' ')
+                .replace(/(?:^|\n)\s*\d{1,3}\s*(?:\/|of)\s*\d{1,3}\s*(?=\n|$)/gi, '\n')
+                .replace(/\bprinted(?:\s+(?:on|at|date|time))?\s*[:\-]?[^\n]*/gi, ' ')
+                .replace(/تاريخ\s+الطباعة\s*[:\-]?[^\n]*/g, ' ')
+                .replace(/[\r\n\t]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Lightweight deterministic dual 32-bit signature for deduplicating repeated non-empty PDF section pages
+        function computePdfPageTextSignature(rawPageText) {
+            const normalized = normalizePdfPageTextForDedup(rawPageText);
+            if (!normalized) return '';
+            let h1 = 0x811c9dc5;
+            let h2 = 0x9e3779b9;
+            for (let i = 0; i < normalized.length; i++) {
+                const code = normalized.charCodeAt(i);
+                h1 ^= code;
+                h1 = Math.imul(h1, 0x01000193);
+                h2 ^= code + i;
+                h2 = Math.imul(h2, 0x85ebca6b);
+            }
+            return `${normalized.length}:${(h1 >>> 0).toString(36)}:${(h2 >>> 0).toString(36)}`;
+        }
+
+        // Deduplicates repeated selectable-text pages BEFORE applying maxUniquePages; never deduplicates empty/scanned pages
+        function createPdfPageDeduplicator(maxUniquePages) {
+            const limit = (typeof maxUniquePages === 'number' && maxUniquePages > 0) ? Math.floor(maxUniquePages) : MAX_PDF_PAGES;
+            const seenSignatures = new Set();
+            let uniquePagesProcessed = 0;
+            let duplicatePagesSkipped = 0;
+            let truncatedPages = false;
+
+            return {
+                evaluatePage(extractedText) {
+                    const text = typeof extractedText === 'string' ? extractedText : '';
+                    const alphaNumLen = text.replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '').length;
+                    if (alphaNumLen >= PDF_TEXT_MIN_ALPHANUM) {
+                        const signature = computePdfPageTextSignature(text);
+                        if (signature && seenSignatures.has(signature)) {
+                            duplicatePagesSkipped++;
+                            return { action: 'skip_duplicate', isTextPage: true, signature };
+                        }
+                        if (uniquePagesProcessed >= limit) {
+                            truncatedPages = true;
+                            return { action: 'stop_truncated', isTextPage: true, signature };
+                        }
+                        if (signature) seenSignatures.add(signature);
+                        uniquePagesProcessed++;
+                        return { action: 'process_text', isTextPage: true, signature };
+                    }
+                    // Empty / image-only scanned page: never deduplicate against other blank pages before OCR fallback
+                    if (uniquePagesProcessed >= limit) {
+                        truncatedPages = true;
+                        return { action: 'stop_truncated', isTextPage: false, signature: '' };
+                    }
+                    uniquePagesProcessed++;
+                    return { action: 'process_ocr', isTextPage: false, signature: '' };
+                },
+                getStats() {
+                    return {
+                        maxUniquePages: limit,
+                        uniquePagesProcessed,
+                        duplicatePagesSkipped,
+                        truncatedPages
+                    };
+                }
+            };
+        }
+
         async function extractLabTextFromPdf(file, onProgress) {
             const notify = typeof onProgress === 'function' ? onProgress : () => {};
             notify({ stage: 'loading_pdfjs' });
@@ -6719,7 +6810,9 @@
             }
 
             const totalPages = pdfDoc.numPages || 0;
-            const pagesToProcess = Math.min(totalPages, MAX_PDF_PAGES);
+            const scanLimit = Math.min(totalPages, MAX_PDF_SCAN_PAGES);
+            const truncatedByScanLimit = totalPages > MAX_PDF_SCAN_PAGES;
+            const dedup = createPdfPageDeduplicator(MAX_PDF_PAGES);
             const pageTexts = [];
             const allOcrLines = [];
             const pageConfidences = [];
@@ -6728,8 +6821,8 @@
             let ocrUnavailablePages = 0;
 
             try {
-                for (let pageNum = 1; pageNum <= pagesToProcess; pageNum++) {
-                    notify({ stage: 'pdf_page', page: pageNum, total: pagesToProcess, totalInDoc: totalPages });
+                for (let pageNum = 1; pageNum <= scanLimit; pageNum++) {
+                    notify({ stage: 'pdf_page', page: pageNum, total: totalPages, totalInDoc: totalPages });
                     const page = await pdfDoc.getPage(pageNum);
                     let extractedText = '';
                     try {
@@ -6739,13 +6832,26 @@
                         extractedText = '';
                     }
 
-                    const alphaNumLen = extractedText.replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '').length;
-                    if (alphaNumLen >= 30) {
+                    const decision = dedup.evaluatePage(extractedText);
+                    if (decision.action === 'skip_duplicate') {
+                        if (typeof page.cleanup === 'function') {
+                            try { page.cleanup(); } catch (e) {}
+                        }
+                        continue;
+                    }
+                    if (decision.action === 'stop_truncated') {
+                        if (typeof page.cleanup === 'function') {
+                            try { page.cleanup(); } catch (e) {}
+                        }
+                        break;
+                    }
+
+                    if (decision.action === 'process_text') {
                         textPagesCount++;
                         pageTexts.push(extractedText);
                     } else {
                         // Scanned / image-only PDF page -> render to canvas (~1.8x) and run Tesseract OCR
-                        notify({ stage: 'pdf_ocr', page: pageNum, total: pagesToProcess, totalInDoc: totalPages });
+                        notify({ stage: 'pdf_ocr', page: pageNum, total: totalPages, totalInDoc: totalPages });
                         const tessOk = await loadTesseract();
                         if (!tessOk) {
                             ocrUnavailablePages++;
@@ -6796,13 +6902,16 @@
                 ? Math.round(pageConfidences.reduce((a, b) => a + b, 0) / pageConfidences.length)
                 : null;
 
+            const stats = dedup.getStats();
             return {
                 rawText: pageTexts.join('\n'),
                 ocrLines: allOcrLines,
                 confidence: avgConfidence,
-                pagesProcessed: pagesToProcess,
+                pagesProcessed: stats.uniquePagesProcessed,
+                uniquePagesProcessed: stats.uniquePagesProcessed,
+                duplicatePagesSkipped: stats.duplicatePagesSkipped,
                 totalPages,
-                truncatedPages: totalPages > MAX_PDF_PAGES,
+                truncatedPages: stats.truncatedPages || truncatedByScanLimit,
                 textPagesCount,
                 ocrPagesCount,
                 ocrUnavailablePages
@@ -6930,6 +7039,8 @@
                 ocrLines,
                 confidence,
                 pagesProcessed: 1,
+                uniquePagesProcessed: 1,
+                duplicatePagesSkipped: 0,
                 totalPages: 1,
                 truncatedPages: false,
                 textPagesCount: 0,
@@ -6993,13 +7104,26 @@
             }
             if (s.fileName) metaParts.push(s.fileName);
             if (s.isPdf) {
+                const dupCount = s.duplicatePagesSkipped || 0;
+                const detailPartsEn = [];
+                const detailPartsAr = [];
+                if (dupCount > 0) {
+                    detailPartsEn.push(`${dupCount} duplicate skipped`);
+                    detailPartsAr.push(`تخطي ${dupCount} مكررة`);
+                }
+                if (s.ocrPagesCount > 0) {
+                    detailPartsEn.push(`${s.ocrPagesCount} OCR`);
+                    detailPartsAr.push(`${s.ocrPagesCount} مسح ضوئي`);
+                }
+                const detailSuffixEn = detailPartsEn.length ? ` (${detailPartsEn.join(', ')})` : '';
+                const detailSuffixAr = detailPartsAr.length ? ` (${detailPartsAr.join('، ')})` : '';
                 metaParts.push(isEn
-                    ? `${s.pagesProcessed}/${s.totalPages} page(s)${s.ocrPagesCount > 0 ? ` (${s.ocrPagesCount} OCR)` : ''}`
-                    : `${s.pagesProcessed}/${s.totalPages} صفحة${s.ocrPagesCount > 0 ? ` (${s.ocrPagesCount} مسح ضوئي)` : ''}`);
+                    ? `${s.pagesProcessed} unique / ${s.totalPages} total page(s)${detailSuffixEn}`
+                    : `${s.pagesProcessed} صفحة فريدة من أصل ${s.totalPages}${detailSuffixAr}`);
                 if (s.truncatedPages) {
                     metaParts.push(isEn
-                        ? `capped at first ${MAX_PDF_PAGES} pages`
-                        : `تمت قراءة أول ${MAX_PDF_PAGES} صفحات حفاظاً على سرعة الجهاز`);
+                        ? `capped at first ${MAX_PDF_PAGES} unique pages for device performance`
+                        : `تمت قراءة أول ${MAX_PDF_PAGES} صفحة فريدة حفاظاً على سرعة الجهاز`);
                 }
             }
             if (totalRejected > 0) {
@@ -7121,6 +7245,7 @@
                 const confidences = [];
                 const processedNames = [];
                 let totalPagesProcessed = 0;
+                let totalDuplicatePagesSkipped = 0;
                 let totalPagesAll = 0;
                 let anyTruncatedPages = false;
                 let totalTextPages = 0;
@@ -7183,6 +7308,7 @@
                             confidences.push(extracted.confidence);
                         }
                         totalPagesProcessed += (extracted && extracted.pagesProcessed) ? extracted.pagesProcessed : 1;
+                        totalDuplicatePagesSkipped += (extracted && extracted.duplicatePagesSkipped) ? extracted.duplicatePagesSkipped : 0;
                         totalPagesAll += (extracted && extracted.totalPages) ? extracted.totalPages : 1;
                         if (extracted && extracted.truncatedPages) anyTruncatedPages = true;
                         totalTextPages += (extracted && extracted.textPagesCount) ? extracted.textPagesCount : 0;
@@ -7319,6 +7445,7 @@
                     failedFilesCount,
                     isPdf: anyPdf,
                     pagesProcessed: totalPagesProcessed,
+                    duplicatePagesSkipped: totalDuplicatePagesSkipped,
                     totalPages: totalPagesAll,
                     truncatedPages: anyTruncatedPages,
                     textPagesCount: totalTextPages,
@@ -7447,6 +7574,7 @@
                 let rawText = '';
                 let overallConfidence = null;
                 let ocrLines = [];
+                let pdfTruncated = false;
 
                 if (isPdf) {
                     const pdfRes = await extractLabTextFromPdf(file, (p) => {
@@ -7458,6 +7586,7 @@
                     rawText = pdfRes.rawText || '';
                     overallConfidence = pdfRes.confidence;
                     ocrLines = pdfRes.ocrLines || [];
+                    pdfTruncated = Boolean(pdfRes.truncatedPages);
                 } else {
                     // Load Tesseract.js lazily (prefers ./vendor/, then SW-cached CDN)
                     const loaded = await loadTesseract();
@@ -7584,7 +7713,12 @@
                 ocrSplitReviewState.expanded = false;
                 renderOcrSplitReview(module);
 
-                status.textContent = rejected > 0 ? t('rejected', rejected) : t('success');
+                const truncNote = pdfTruncated
+                    ? (currentLang === 'en'
+                        ? ` (capped at first ${MAX_PDF_PAGES} unique pages)`
+                        : ` (تمت قراءة أول ${MAX_PDF_PAGES} صفحة فريدة)`)
+                    : '';
+                status.textContent = (rejected > 0 ? t('rejected', rejected) : t('success')) + truncNote;
                 status.classList.remove('processing');
                 setTimeout(() => { status.style.display = 'none'; }, 5000);
 
