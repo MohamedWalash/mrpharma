@@ -3120,18 +3120,33 @@
             <div class="card" id="calcLiquidDoseCard">
                 <div class="card-title"><span class="icon">🧴</span><span data-ar="حاسبة جرعات الشراب بالوزن" data-en="Weight-Based Liquid Dose Calculator">حاسبة جرعات الشراب بالوزن</span></div>
                 <p style="font-size:0.82rem;color:var(--gray);margin-bottom:12px;"
-                   data-ar="مصمّمة للأدوية السائلة والشرابات الحادة/غير المزمنة (مثل شراب الباراسيتامول 10–15 mg/kg للجرعة) مع التحقق من تركيز الزجاجة والحد اليومي الأقصى."
-                   data-en="Tailored for acute/non-chronic liquid &amp; suspension dosing (e.g., Paracetamol 10–15 mg/kg/dose) with bottle concentration check and daily max safety guard.">مصمّمة للأدوية السائلة والشرابات الحادة/غير المزمنة (مثل شراب الباراسيتامول 10–15 mg/kg للجرعة) مع التحقق من تركيز الزجاجة والحد اليومي الأقصى.</p>
+                   data-ar="مصمّمة لخافضات الحرارة والمضادات الحيوية السائلة للأطفال مع التحقق من تركيز الزجاجة، الحد اليومي الأقصى، ونسبة الكلافولانات."
+                   data-en="Tailored for pediatric antipyretics &amp; antibiotic suspensions with bottle concentration verification, adult daily max ceilings, and clavulanate ratio guards.">مصمّمة لخافضات الحرارة والمضادات الحيوية السائلة للأطفال مع التحقق من تركيز الزجاجة، الحد اليومي الأقصى، ونسبة الكلافولانات.</p>
 
                 <div class="calc-grid-2">
                     <div class="form-group">
                         <label class="form-label" for="calcLiquidPreset" data-ar="الدواء / الإعداد السريع" data-en="Medication / Quick Preset">الدواء / الإعداد السريع</label>
                         <select id="calcLiquidPreset" class="form-select" onchange="applyLiquidDosePreset()">
-                            <option value="paracetamol_120" data-ar="باراسيتامول شراب (120 mg / 5 mL — 10–15 mg/kg)" data-en="Paracetamol Suspension (120 mg/5 mL — 10–15 mg/kg)">باراسيتامول شراب (120 mg / 5 mL — 10–15 mg/kg)</option>
-                            <option value="paracetamol_250" data-ar="باراسيتامول شراب (250 mg / 5 mL — 10–15 mg/kg)" data-en="Paracetamol Suspension (250 mg/5 mL — 10–15 mg/kg)">باراسيتامول شراب (250 mg / 5 mL — 10–15 mg/kg)</option>
-                            <option value="paracetamol_drops" data-ar="باراسيتامول نقط للرضّع (100 mg / 1 mL — 10–15 mg/kg)" data-en="Paracetamol Infant Drops (100 mg/mL — 10–15 mg/kg)">باراسيتامول نقط للرضّع (100 mg / 1 mL — 10–15 mg/kg)</option>
-                            <option value="ibuprofen_100" data-ar="إيبوبروفين شراب (100 mg / 5 mL — 5–10 mg/kg)" data-en="Ibuprofen Suspension (100 mg/5 mL — 5–10 mg/kg)">إيبوبروفين شراب (100 mg / 5 mL — 5–10 mg/kg)</option>
-                            <option value="custom" data-ar="شراب مخصّص (Custom Suspension)" data-en="Custom Liquid / Suspension">شراب مخصّص (Custom Suspension)</option>
+                            <optgroup label="خافضات الحرارة ومسكنات الأطفال" data-label-ar="خافضات الحرارة ومسكنات الأطفال" data-label-en="Pediatric Antipyretics &amp; Analgesics">
+                                <option value="paracetamol_120" data-ar="باراسيتامول شراب (120 mg / 5 mL — 10–15 mg/kg)" data-en="Paracetamol Suspension (120 mg/5 mL — 10–15 mg/kg)">باراسيتامول شراب (120 mg / 5 mL — 10–15 mg/kg)</option>
+                                <option value="paracetamol_250" data-ar="باراسيتامول شراب (250 mg / 5 mL — 10–15 mg/kg)" data-en="Paracetamol Suspension (250 mg/5 mL — 10–15 mg/kg)">باراسيتامول شراب (250 mg / 5 mL — 10–15 mg/kg)</option>
+                                <option value="paracetamol_drops" data-ar="باراسيتامول نقط للرضّع (100 mg / 1 mL — 10–15 mg/kg)" data-en="Paracetamol Infant Drops (100 mg/mL — 10–15 mg/kg)">باراسيتامول نقط للرضّع (100 mg / 1 mL — 10–15 mg/kg)</option>
+                                <option value="ibuprofen_100" data-ar="إيبوبروفين شراب (100 mg / 5 mL — 5–10 mg/kg)" data-en="Ibuprofen Suspension (100 mg/5 mL — 5–10 mg/kg)">إيبوبروفين شراب (100 mg / 5 mL — 5–10 mg/kg)</option>
+                            </optgroup>
+                            <optgroup label="المضادات الحيوية السائلة للأطفال" data-label-ar="المضادات الحيوية السائلة للأطفال" data-label-en="Pediatric Antibiotic Suspensions">
+                                <option value="amoxicillin_125_std" data-ar="أموكسيسيلين (125 mg/5 mL — قياسي 40–50 mg/kg/day)" data-en="Amoxicillin (125 mg/5 mL — Standard 40–50 mg/kg/day)">أموكسيسيلين (125 mg/5 mL — قياسي 40–50 mg/kg/day)</option>
+                                <option value="amoxicillin_250_std" data-ar="أموكسيسيلين (250 mg/5 mL — قياسي 40–50 mg/kg/day)" data-en="Amoxicillin (250 mg/5 mL — Standard 40–50 mg/kg/day)">أموكسيسيلين (250 mg/5 mL — قياسي 40–50 mg/kg/day)</option>
+                                <option value="amoxicillin_250_high" data-ar="أموكسيسيلين (250 mg/5 mL — جرعة عالية AOM 80–90 mg/kg/day)" data-en="Amoxicillin (250 mg/5 mL — High-Dose AOM 80–90 mg/kg/day)">أموكسيسيلين (250 mg/5 mL — جرعة عالية AOM 80–90 mg/kg/day)</option>
+                                <option value="coamoxiclav_156" data-ar="كو-أموكسيكلاف 156 mg/5 mL (125/31.25 — 4:1، q8h)" data-en="Co-amoxiclav 156 mg/5 mL (125/31.25 — 4:1, q8h)">كو-أموكسيكلاف 156 mg/5 mL (125/31.25 — 4:1، q8h)</option>
+                                <option value="coamoxiclav_228" data-ar="كو-أموكسيكلاف 228 mg/5 mL (200/28.5 — 7:1، q12h)" data-en="Co-amoxiclav 228 mg/5 mL (200/28.5 — 7:1, q12h)">كو-أموكسيكلاف 228 mg/5 mL (200/28.5 — 7:1، q12h)</option>
+                                <option value="coamoxiclav_457" data-ar="كو-أموكسيكلاف 457 mg/5 mL (400/57 — 7:1، q12h)" data-en="Co-amoxiclav 457 mg/5 mL (400/57 — 7:1, q12h)">كو-أموكسيكلاف 457 mg/5 mL (400/57 — 7:1، q12h)</option>
+                                <option value="coamoxiclav_600_es" data-ar="كو-أموكسيكلاف ES 600/42.9 mg/5 mL (14:1 — جرعة عالية q12h)" data-en="Co-amoxiclav ES 600/42.9 mg/5 mL (14:1 — High-Dose q12h)">كو-أموكسيكلاف ES 600/42.9 mg/5 mL (14:1 — جرعة عالية q12h)</option>
+                                <option value="azithromycin_200" data-ar="أزيثرومايسين (200 mg/5 mL — 10 mg/kg/day q24h)" data-en="Azithromycin (200 mg/5 mL — 10 mg/kg/day q24h)">أزيثرومايسين (200 mg/5 mL — 10 mg/kg/day q24h)</option>
+                                <option value="cefixime_100" data-ar="سيفيكسيم (100 mg/5 mL — 8 mg/kg/day q24h/q12h)" data-en="Cefixime (100 mg/5 mL — 8 mg/kg/day q24h/q12h)">سيفيكسيم (100 mg/5 mL — 8 mg/kg/day q24h/q12h)</option>
+                            </optgroup>
+                            <optgroup label="أخرى" data-label-ar="أخرى" data-label-en="Other">
+                                <option value="custom" data-ar="شراب مخصّص (Custom Suspension)" data-en="Custom Liquid / Suspension">شراب مخصّص (Custom Suspension)</option>
+                            </optgroup>
                         </select>
                     </div>
                     <div class="form-group">
@@ -3140,9 +3155,11 @@
                     </div>
                 </div>
 
+                <div id="calcLiquidPresetHint" style="display:none;margin:-4px 0 12px;padding:8px 12px;border-radius:8px;background:rgba(2,132,199,0.08);border-inline-start:3px solid #0284c7;font-size:0.8rem;line-height:1.5;"></div>
+
                 <div class="calc-grid-2">
                     <div class="form-group">
-                        <label class="form-label" for="calcLiquidDoseMgKg" data-ar="الجرعة بالوزن (mg/kg لكل جرعة)" data-en="Dose per Administration (mg/kg/dose)">الجرعة بالوزن (mg/kg لكل جرعة)</label>
+                        <label class="form-label" id="calcLiquidDoseLabel" for="calcLiquidDoseMgKg" data-ar="الجرعة بالوزن (mg/kg لكل جرعة)" data-en="Dose per Administration (mg/kg/dose)">الجرعة بالوزن (mg/kg لكل جرعة)</label>
                         <input type="number" id="calcLiquidDoseMgKg" class="form-input" min="0.1" max="200" step="0.5" dir="ltr" style="unicode-bidi:isolate;" placeholder="15" data-ph-ar="افتراضي: 15 (10–15 للباراسيتامول)" data-ph-en="Default: 15 (10–15 for Paracetamol)">
                     </div>
                     <div class="form-group">
@@ -3160,10 +3177,10 @@
                 <div class="form-group">
                     <label class="form-label" for="calcLiquidFreq" data-ar="عدد الجرعات يومياً (التكرار)" data-en="Dosing Frequency (doses/day)">عدد الجرعات يومياً (التكرار)</label>
                     <select id="calcLiquidFreq" class="form-select">
-                        <option value="4" data-ar="كل 6 ساعات (4 جرعات/يوم)" data-en="Every 6 hours (4 doses/day)">كل 6 ساعات (4 جرعات/يوم)</option>
-                        <option value="3" data-ar="كل 8 ساعات (3 جرعات/يوم)" data-en="Every 8 hours (3 doses/day)">كل 8 ساعات (3 جرعات/يوم)</option>
-                        <option value="2" data-ar="كل 12 ساعة (جرعتان/يوم)" data-en="Every 12 hours (2 doses/day)">كل 12 ساعة (جرعتان/يوم)</option>
-                        <option value="1" data-ar="مرة واحدة يومياً (1 جرعة/يوم)" data-en="Once daily (1 dose/day)">مرة واحدة يومياً (1 جرعة/يوم)</option>
+                        <option value="4" data-ar="كل 6 ساعات — q6h (4 جرعات/يوم)" data-en="Every 6 hours — q6h (4 doses/day)">كل 6 ساعات — q6h (4 جرعات/يوم)</option>
+                        <option value="3" data-ar="كل 8 ساعات — q8h (3 جرعات/يوم)" data-en="Every 8 hours — q8h (3 doses/day)">كل 8 ساعات — q8h (3 جرعات/يوم)</option>
+                        <option value="2" data-ar="كل 12 ساعة — q12h (جرعتان/يوم)" data-en="Every 12 hours — q12h (2 doses/day)">كل 12 ساعة — q12h (جرعتان/يوم)</option>
+                        <option value="1" data-ar="مرة واحدة يومياً — q24h (1 جرعة/يوم)" data-en="Once daily — q24h (1 dose/day)">مرة واحدة يومياً — q24h (1 جرعة/يوم)</option>
                     </select>
                 </div>
 
@@ -4463,6 +4480,7 @@
                     applyCycleVisibility(null);
                     syncUricGenderUI();
                     if (typeof syncCalculatorGenderNote === 'function') syncCalculatorGenderNote();
+            if (typeof syncLiquidDoseInputLabels === 'function') syncLiquidDoseInputLabels();
                 },
                 select: function(gender) {
                     const normalized = (gender === 'female') ? 'female' : 'male';
@@ -4472,6 +4490,7 @@
                     // Sync uricGender select & auto-applied banner with chosen profile gender
                     syncUricGenderUI();
                     if (typeof syncCalculatorGenderNote === 'function') syncCalculatorGenderNote();
+            if (typeof syncLiquidDoseInputLabels === 'function') syncLiquidDoseInputLabels();
                     // Refresh any active lab badges so gender-specific thresholds update immediately
                     if (typeof refreshAllBadges === 'function') refreshAllBadges();
                     // Persist for current session so reloads don't re-prompt unnecessarily
@@ -9010,6 +9029,192 @@
                 hardDailyMgKg: 40,
                 maxDailyMg: 1200
             },
+            amoxicillin_125_std: {
+                nameAr: 'أموكسيسيلين شراب 125 mg/5 mL — جرعة قياسية',
+                nameEn: 'Amoxicillin 125 mg/5 mL — Standard',
+                drugClass: 'amoxicillin',
+                isAntibiotic: true,
+                doseBasis: 'perDay',
+                regimenType: 'standard',
+                defaultDailyMgKg: 45,
+                rangeDailyMgKg: [40, 50],
+                strengthMg: 125,
+                strengthUnit: 'mg/5mL',
+                dosesPerDay: 3,
+                allowedFrequencies: [3, 2],
+                maxDailyMg: 1500,
+                adultWeightThresholdKg: 40,
+                clinicalNoteEn: 'Standard regimen: 40–50 mg/kg/day divided q8h (3 doses/day) or q12h (2 doses/day); typical adult max 1500 mg/day.',
+                clinicalNoteAr: 'النظام القياسي: 40–50 mg/kg/day مقسّمة كل 8 ساعات (q8h) أو كل 12 ساعة (q12h)؛ الحد الأقصى المعتاد للبالغين 1500 mg/day.'
+            },
+            amoxicillin_250_std: {
+                nameAr: 'أموكسيسيلين شراب 250 mg/5 mL — جرعة قياسية',
+                nameEn: 'Amoxicillin 250 mg/5 mL — Standard',
+                drugClass: 'amoxicillin',
+                isAntibiotic: true,
+                doseBasis: 'perDay',
+                regimenType: 'standard',
+                defaultDailyMgKg: 45,
+                rangeDailyMgKg: [40, 50],
+                strengthMg: 250,
+                strengthUnit: 'mg/5mL',
+                dosesPerDay: 3,
+                allowedFrequencies: [3, 2],
+                maxDailyMg: 1500,
+                adultWeightThresholdKg: 40,
+                clinicalNoteEn: 'Standard regimen: 40–50 mg/kg/day divided q8h (3 doses/day) or q12h (2 doses/day); typical adult max 1500 mg/day.',
+                clinicalNoteAr: 'النظام القياسي: 40–50 mg/kg/day مقسّمة كل 8 ساعات (q8h) أو كل 12 ساعة (q12h)؛ الحد الأقصى المعتاد للبالغين 1500 mg/day.'
+            },
+            amoxicillin_250_high: {
+                nameAr: 'أموكسيسيلين شراب 250 mg/5 mL — جرعة عالية (AOM)',
+                nameEn: 'Amoxicillin 250 mg/5 mL — High-Dose (AOM)',
+                drugClass: 'amoxicillin',
+                isAntibiotic: true,
+                doseBasis: 'perDay',
+                regimenType: 'high_dose',
+                defaultDailyMgKg: 90,
+                rangeDailyMgKg: [80, 90],
+                strengthMg: 250,
+                strengthUnit: 'mg/5mL',
+                dosesPerDay: 2,
+                allowedFrequencies: [2],
+                maxDailyMg: 3000,
+                adultWeightThresholdKg: 40,
+                clinicalNoteEn: 'High-dose regimen (e.g., acute otitis media / AOM): 80–90 mg/kg/day divided q12h (2 doses/day); typical adult max 3000 mg/day.',
+                clinicalNoteAr: 'الجرعة العالية (مثل التهاب الأذن الوسطى الحاد AOM): 80–90 mg/kg/day مقسّمة كل 12 ساعة (q12h)؛ الحد الأقصى المعتاد للبالغين 3000 mg/day.'
+            },
+            coamoxiclav_156: {
+                nameAr: 'كو-أموكسيكلاف 156 mg/5 mL (125/31.25 — نسبة 4:1)',
+                nameEn: 'Co-amoxiclav 156 mg/5 mL (125/31.25 — 4:1)',
+                drugClass: 'coamoxiclav',
+                isAntibiotic: true,
+                doseBasis: 'perDay',
+                regimenType: 'standard',
+                defaultDailyMgKg: 40,
+                rangeDailyMgKg: [25, 45],
+                strengthMg: 125,
+                strengthUnit: 'mg/5mL',
+                clavulanateMgPer5Ml: 31.25,
+                clavulanateRatio: 4,
+                clavulanateRatioLabel: '4:1',
+                totalLabelStrengthEn: '156 mg/5 mL (125 mg amoxicillin + 31.25 mg clavulanate — 4:1)',
+                totalLabelStrengthAr: '156 mg/5 mL (125 mg أموكسيسيلين + 31.25 mg كلافولانات — نسبة 4:1)',
+                dosesPerDay: 3,
+                allowedFrequencies: [3],
+                maxDailyMg: 1500,
+                adultWeightThresholdKg: 40,
+                clinicalNoteEn: 'Calculated strictly on the amoxicillin component (125 mg/5 mL). Standard 25–45 mg/kg/day divided q8h. For high-dose (80–90 mg/kg/day), switch to a 14:1 formulation (600/42.9 mg/5 mL, e.g., Augmentin ES).',
+                clinicalNoteAr: 'يُحسب حصرياً على مكوّن الأموكسيسيلين (125 mg/5 mL). الجرعة القياسية 25–45 mg/kg/day مقسّمة كل 8 ساعات (q8h). للجرعة العالية (80–90 mg/kg/day) يجب التحويل إلى تركيبة 14:1 (600/42.9 mg/5 mL مثل أوغمنتين ES).'
+            },
+            coamoxiclav_228: {
+                nameAr: 'كو-أموكسيكلاف 228 mg/5 mL (200/28.5 — نسبة 7:1)',
+                nameEn: 'Co-amoxiclav 228 mg/5 mL (200/28.5 — 7:1)',
+                drugClass: 'coamoxiclav',
+                isAntibiotic: true,
+                doseBasis: 'perDay',
+                regimenType: 'standard',
+                defaultDailyMgKg: 45,
+                rangeDailyMgKg: [25, 45],
+                strengthMg: 200,
+                strengthUnit: 'mg/5mL',
+                clavulanateMgPer5Ml: 28.5,
+                clavulanateRatio: 7,
+                clavulanateRatioLabel: '7:1',
+                totalLabelStrengthEn: '228 mg/5 mL (200 mg amoxicillin + 28.5 mg clavulanate — 7:1)',
+                totalLabelStrengthAr: '228 mg/5 mL (200 mg أموكسيسيلين + 28.5 mg كلافولانات — نسبة 7:1)',
+                dosesPerDay: 2,
+                allowedFrequencies: [2],
+                maxDailyMg: 1750,
+                adultWeightThresholdKg: 40,
+                clinicalNoteEn: 'Calculated strictly on the amoxicillin component (200 mg/5 mL). Standard 25–45 mg/kg/day divided q12h. For high-dose (80–90 mg/kg/day), switch to a 14:1 formulation (600/42.9 mg/5 mL, e.g., Augmentin ES).',
+                clinicalNoteAr: 'يُحسب حصرياً على مكوّن الأموكسيسيلين (200 mg/5 mL). الجرعة القياسية 25–45 mg/kg/day مقسّمة كل 12 ساعة (q12h). للجرعة العالية (80–90 mg/kg/day) يجب التحويل إلى تركيبة 14:1 (600/42.9 mg/5 mL مثل أوغمنتين ES).'
+            },
+            coamoxiclav_457: {
+                nameAr: 'كو-أموكسيكلاف 457 mg/5 mL (400/57 — نسبة 7:1)',
+                nameEn: 'Co-amoxiclav 457 mg/5 mL (400/57 — 7:1)',
+                drugClass: 'coamoxiclav',
+                isAntibiotic: true,
+                doseBasis: 'perDay',
+                regimenType: 'standard',
+                defaultDailyMgKg: 45,
+                rangeDailyMgKg: [25, 45],
+                strengthMg: 400,
+                strengthUnit: 'mg/5mL',
+                clavulanateMgPer5Ml: 57,
+                clavulanateRatio: 7,
+                clavulanateRatioLabel: '7:1',
+                totalLabelStrengthEn: '457 mg/5 mL (400 mg amoxicillin + 57 mg clavulanate — 7:1)',
+                totalLabelStrengthAr: '457 mg/5 mL (400 mg أموكسيسيلين + 57 mg كلافولانات — نسبة 7:1)',
+                dosesPerDay: 2,
+                allowedFrequencies: [2],
+                maxDailyMg: 1750,
+                adultWeightThresholdKg: 40,
+                clinicalNoteEn: 'Calculated strictly on the amoxicillin component (400 mg/5 mL). Standard 25–45 mg/kg/day divided q12h. For high-dose (80–90 mg/kg/day), switch to a 14:1 formulation (600/42.9 mg/5 mL, e.g., Augmentin ES).',
+                clinicalNoteAr: 'يُحسب حصرياً على مكوّن الأموكسيسيلين (400 mg/5 mL). الجرعة القياسية 25–45 mg/kg/day مقسّمة كل 12 ساعة (q12h). للجرعة العالية (80–90 mg/kg/day) يجب التحويل إلى تركيبة 14:1 (600/42.9 mg/5 mL مثل أوغمنتين ES).'
+            },
+            coamoxiclav_600_es: {
+                nameAr: 'كو-أموكسيكلاف ES 600/42.9 mg/5 mL — جرعة عالية (نسبة 14:1)',
+                nameEn: 'Co-amoxiclav ES 600/42.9 mg/5 mL — High-Dose (14:1)',
+                drugClass: 'coamoxiclav',
+                isAntibiotic: true,
+                doseBasis: 'perDay',
+                regimenType: 'high_dose',
+                defaultDailyMgKg: 90,
+                rangeDailyMgKg: [80, 90],
+                strengthMg: 600,
+                strengthUnit: 'mg/5mL',
+                clavulanateMgPer5Ml: 42.9,
+                clavulanateRatio: 14,
+                clavulanateRatioLabel: '14:1',
+                totalLabelStrengthEn: '642.9 mg/5 mL (600 mg amoxicillin + 42.9 mg clavulanate — 14:1 ES)',
+                totalLabelStrengthAr: '642.9 mg/5 mL (600 mg أموكسيسيلين + 42.9 mg كلافولانات — نسبة 14:1 ES)',
+                dosesPerDay: 2,
+                allowedFrequencies: [2],
+                maxDailyMg: 3000,
+                adultWeightThresholdKg: 40,
+                clinicalNoteEn: 'High-dose 14:1 formulation (e.g., Augmentin ES, 600/42.9 mg/5 mL): delivers 80–90 mg/kg/day amoxicillin q12h while keeping clavulanate ≤ 6.4 mg/kg/day (< 10 mg/kg/day). Indicated for pediatric patients < 40 kg.',
+                clinicalNoteAr: 'تركيبة الجرعة العالية بنسبة 14:1 (مثل أوغمنتين ES 600/42.9 mg/5 mL): توفّر 80–90 mg/kg/day أموكسيسيلين كل 12 ساعة مع إبقاء الكلافولانات ≤ 6.4 mg/kg/day (أقل من 10 mg/kg/day). مخصّصة للأطفال بوزن < 40 kg.'
+            },
+            azithromycin_200: {
+                nameAr: 'أزيثرومايسين شراب 200 mg/5 mL',
+                nameEn: 'Azithromycin Suspension 200 mg/5 mL',
+                drugClass: 'azithromycin',
+                isAntibiotic: true,
+                doseBasis: 'perDay',
+                regimenType: 'standard',
+                defaultDailyMgKg: 10,
+                rangeDailyMgKg: [10, 10],
+                strengthMg: 200,
+                strengthUnit: 'mg/5mL',
+                dosesPerDay: 1,
+                allowedFrequencies: [1],
+                maxDailyMg: 500,
+                adultWeightThresholdKg: null,
+                minAgeNoteEn: 'Minimum age: Typically for children ≥ 6 months; consult a physician for younger infants.',
+                minAgeNoteAr: 'العمر الأدنى: يُستخدم عادةً للأطفال بعمر ≥ 6 أشهر؛ يُرجى استشارة الطبيب للرضّع الأصغر سناً.',
+                clinicalNoteEn: 'Standard 3-day regimen: 10 mg/kg/day once daily (q24h) for 3 days (max 500 mg/day). Alternative 5-day regimen: 10 mg/kg on Day 1 (max 500 mg), then 5 mg/kg once daily on Days 2–5 (max 250 mg/day).',
+                clinicalNoteAr: 'النظام القياسي لمدة 3 أيام: 10 mg/kg/day مرة واحدة يومياً (q24h) لمدة 3 أيام (بحد أقصى 500 mg/day). البديل لمدة 5 أيام: 10 mg/kg في اليوم الأول (بحد أقصى 500 mg) ثم 5 mg/kg مرة يومياً في الأيام 2–5 (بحد أقصى 250 mg/day).'
+            },
+            cefixime_100: {
+                nameAr: 'سيفيكسيم شراب 100 mg/5 mL',
+                nameEn: 'Cefixime Suspension 100 mg/5 mL',
+                drugClass: 'cefixime',
+                isAntibiotic: true,
+                doseBasis: 'perDay',
+                regimenType: 'standard',
+                defaultDailyMgKg: 8,
+                rangeDailyMgKg: [8, 8],
+                strengthMg: 100,
+                strengthUnit: 'mg/5mL',
+                dosesPerDay: 1,
+                allowedFrequencies: [1, 2],
+                maxDailyMg: 400,
+                adultWeightThresholdKg: null,
+                minAgeNoteEn: 'Minimum age: Typically for children ≥ 6 months; consult a physician for younger infants.',
+                minAgeNoteAr: 'العمر الأدنى: يُستخدم عادةً للأطفال بعمر ≥ 6 أشهر؛ يُرجى استشارة الطبيب للرضّع الأصغر سناً.',
+                clinicalNoteEn: 'Standard regimen: 8 mg/kg/day once daily (q24h) or divided q12h (2 doses/day, 4 mg/kg/dose); max 400 mg/day.',
+                clinicalNoteAr: 'النظام القياسي: 8 mg/kg/day مرة واحدة يومياً (q24h) أو مقسّمة كل 12 ساعة (q12h بمعدل 4 mg/kg للجرعة)؛ بحد أقصى 400 mg/day.'
+            },
             custom: {
                 nameAr: 'شراب مخصّص',
                 nameEn: 'Custom Liquid / Suspension',
@@ -9570,6 +9775,66 @@
             box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
         }
 
+        function syncLiquidDoseInputLabels() {
+            const presetSel = document.getElementById('calcLiquidPreset');
+            if (!presetSel) return;
+            const isEn = typeof currentLang !== 'undefined' && currentLang === 'en';
+            const presetKey = presetSel.value || 'paracetamol_120';
+            const spec = LIQUID_DOSE_PRESETS[presetKey] || LIQUID_DOSE_PRESETS.custom;
+            const labelEl = document.getElementById('calcLiquidDoseLabel');
+            const doseEl = document.getElementById('calcLiquidDoseMgKg');
+            const hintEl = document.getElementById('calcLiquidPresetHint');
+
+            if (spec.doseBasis === 'perDay') {
+                if (labelEl) {
+                    labelEl.dataset.ar = 'الجرعة اليومية بالوزن (mg/kg/day)';
+                    labelEl.dataset.en = 'Total Daily Dose (mg/kg/day)';
+                    labelEl.textContent = isEn ? labelEl.dataset.en : labelEl.dataset.ar;
+                }
+                if (doseEl && spec.defaultDailyMgKg != null) {
+                    const rng = Array.isArray(spec.rangeDailyMgKg)
+                        ? (spec.rangeDailyMgKg[0] === spec.rangeDailyMgKg[1]
+                            ? `${spec.rangeDailyMgKg[0]}`
+                            : `${spec.rangeDailyMgKg[0]}–${spec.rangeDailyMgKg[1]}`)
+                        : `${spec.defaultDailyMgKg}`;
+                    doseEl.dataset.phAr = `افتراضي: ${spec.defaultDailyMgKg} (${rng} mg/kg/day)`;
+                    doseEl.dataset.phEn = `Default: ${spec.defaultDailyMgKg} (${rng} mg/kg/day)`;
+                    doseEl.placeholder = isEn ? doseEl.dataset.phEn : doseEl.dataset.phAr;
+                }
+                if (hintEl) {
+                    const parts = [];
+                    if (isEn ? spec.clinicalNoteEn : spec.clinicalNoteAr) {
+                        parts.push(`<div>💊 ${formatBidiSafeHtml(isEn ? spec.clinicalNoteEn : spec.clinicalNoteAr, isEn)}</div>`);
+                    }
+                    if (isEn ? spec.minAgeNoteEn : spec.minAgeNoteAr) {
+                        parts.push(`<div style="margin-top:4px;"><strong>👶 ${formatBidiSafeHtml(isEn ? spec.minAgeNoteEn : spec.minAgeNoteAr, isEn)}</strong></div>`);
+                    }
+                    if (parts.length > 0) {
+                        hintEl.innerHTML = parts.join('');
+                        hintEl.style.display = 'block';
+                    } else {
+                        hintEl.style.display = 'none';
+                        hintEl.innerHTML = '';
+                    }
+                }
+            } else {
+                if (labelEl) {
+                    labelEl.dataset.ar = 'الجرعة بالوزن (mg/kg لكل جرعة)';
+                    labelEl.dataset.en = 'Dose per Administration (mg/kg/dose)';
+                    labelEl.textContent = isEn ? labelEl.dataset.en : labelEl.dataset.ar;
+                }
+                if (doseEl) {
+                    doseEl.dataset.phAr = 'افتراضي: 15 (10–15 للباراسيتامول)';
+                    doseEl.dataset.phEn = 'Default: 15 (10–15 for Paracetamol)';
+                    doseEl.placeholder = isEn ? doseEl.dataset.phEn : doseEl.dataset.phAr;
+                }
+                if (hintEl) {
+                    hintEl.style.display = 'none';
+                    hintEl.innerHTML = '';
+                }
+            }
+        }
+
         function applyLiquidDosePreset() {
             const presetSel = document.getElementById('calcLiquidPreset');
             const presetKey = presetSel ? presetSel.value : 'paracetamol_120';
@@ -9580,7 +9845,8 @@
             const freqEl = document.getElementById('calcLiquidFreq');
 
             if (spec.drugClass !== 'custom') {
-                if (doseEl && spec.defaultMgKg != null) doseEl.value = String(spec.defaultMgKg);
+                const defaultDoseVal = spec.doseBasis === 'perDay' ? spec.defaultDailyMgKg : spec.defaultMgKg;
+                if (doseEl && defaultDoseVal != null) doseEl.value = String(defaultDoseVal);
                 if (strEl && spec.strengthMg != null) strEl.value = String(spec.strengthMg);
                 if (unitEl && spec.strengthUnit) unitEl.value = spec.strengthUnit;
                 if (freqEl && spec.dosesPerDay) freqEl.value = String(spec.dosesPerDay);
@@ -9588,6 +9854,7 @@
                 if (doseEl) doseEl.value = '';
                 if (strEl) strEl.value = '';
             }
+            syncLiquidDoseInputLabels();
         }
 
         // Pure calculation helper: Weight-Based Liquid / Suspension Dose (mL per dose & daily total + safety guards)
@@ -9595,19 +9862,41 @@
             const p = params || {};
             const presetKey = (p.preset && LIQUID_DOSE_PRESETS[p.preset]) ? p.preset : 'custom';
             const spec = LIQUID_DOSE_PRESETS[presetKey];
+            const isAntibiotic = Boolean(spec.isAntibiotic);
+            const isPerDay = spec.doseBasis === 'perDay';
 
             const weightKg = Number(p.weightKg);
-            const rawDose = (p.doseMgPerKg !== undefined && p.doseMgPerKg !== null && p.doseMgPerKg !== '')
-                ? Number(p.doseMgPerKg)
-                : (spec.defaultMgKg != null ? spec.defaultMgKg : NaN);
+            const hasDailyParam = p.dailyMgPerKg !== undefined && p.dailyMgPerKg !== null && p.dailyMgPerKg !== '';
+            const hasDoseParam = p.doseMgPerKg !== undefined && p.doseMgPerKg !== null && p.doseMgPerKg !== '';
             const rawStrength = (p.strengthMg !== undefined && p.strengthMg !== null && p.strengthMg !== '')
                 ? Number(p.strengthMg)
                 : (spec.strengthMg != null ? spec.strengthMg : NaN);
             const strengthUnit = p.strengthUnit === 'mg/mL' ? 'mg/mL' : 'mg/5mL';
             const dosesPerDay = Math.max(1, Math.min(8, parseInt(p.dosesPerDay, 10) || spec.dosesPerDay || 4));
 
+            let doseMgPerKgRaw;
+            let dailyMgPerKgRaw;
+            if (isPerDay) {
+                if (hasDailyParam) {
+                    dailyMgPerKgRaw = Number(p.dailyMgPerKg);
+                    doseMgPerKgRaw = dailyMgPerKgRaw / dosesPerDay;
+                } else if (hasDoseParam) {
+                    doseMgPerKgRaw = Number(p.doseMgPerKg);
+                    dailyMgPerKgRaw = doseMgPerKgRaw * dosesPerDay;
+                } else {
+                    dailyMgPerKgRaw = spec.defaultDailyMgKg != null ? spec.defaultDailyMgKg : NaN;
+                    doseMgPerKgRaw = dailyMgPerKgRaw / dosesPerDay;
+                }
+            } else {
+                doseMgPerKgRaw = hasDoseParam
+                    ? Number(p.doseMgPerKg)
+                    : (spec.defaultMgKg != null ? spec.defaultMgKg : NaN);
+                dailyMgPerKgRaw = doseMgPerKgRaw * dosesPerDay;
+            }
+
             if (!Number.isFinite(weightKg) || weightKg <= 0 ||
-                !Number.isFinite(rawDose) || rawDose <= 0 ||
+                !Number.isFinite(doseMgPerKgRaw) || doseMgPerKgRaw <= 0 ||
+                !Number.isFinite(dailyMgPerKgRaw) || dailyMgPerKgRaw <= 0 ||
                 !Number.isFinite(rawStrength) || rawStrength <= 0) {
                 return null;
             }
@@ -9615,51 +9904,121 @@
             const mgPerMl = strengthUnit === 'mg/5mL' ? (rawStrength / 5) : rawStrength;
             if (!Number.isFinite(mgPerMl) || mgPerMl <= 0) return null;
 
-            const singleDoseMgRaw = weightKg * rawDose;
+            const singleDoseMgRaw = weightKg * doseMgPerKgRaw;
+            const dailyDoseMgRaw = weightKg * dailyMgPerKgRaw;
             const singleDoseMlRaw = singleDoseMgRaw / mgPerMl;
+            const dailyDoseMlRaw = dailyDoseMgRaw / mgPerMl;
             const roundMl = (v) => v < 2 ? Math.round(v * 100) / 100 : Math.round(v * 10) / 10;
 
             const singleDoseMg = Math.round(singleDoseMgRaw * 10) / 10;
             const singleDoseMl = roundMl(singleDoseMlRaw);
-            const dailyDoseMg = Math.round((singleDoseMgRaw * dosesPerDay) * 10) / 10;
-            const dailyDoseMl = roundMl(singleDoseMlRaw * dosesPerDay);
-            const dailyMgPerKg = Math.round((rawDose * dosesPerDay) * 10) / 10;
+            const dailyDoseMg = Math.round(dailyDoseMgRaw * 10) / 10;
+            const dailyDoseMl = roundMl(dailyDoseMlRaw);
+            const doseMgPerKg = Math.round(doseMgPerKgRaw * 100) / 100;
+            const dailyMgPerKg = Math.round(dailyMgPerKgRaw * 10) / 10;
+            const frequencyCode = dosesPerDay === 1
+                ? 'q24h'
+                : (dosesPerDay === 2 ? 'q12h' : (dosesPerDay === 3 ? 'q8h' : (dosesPerDay === 4 ? 'q6h' : `q${Math.round(24 / dosesPerDay)}h`)));
 
             let rangeMinMl = null, rangeMaxMl = null;
             if (Array.isArray(spec.rangeMgKg) && spec.rangeMgKg.length === 2) {
                 rangeMinMl = roundMl((weightKg * spec.rangeMgKg[0]) / mgPerMl);
                 rangeMaxMl = roundMl((weightKg * spec.rangeMgKg[1]) / mgPerMl);
+            } else if (Array.isArray(spec.rangeDailyMgKg) && spec.rangeDailyMgKg.length === 2) {
+                rangeMinMl = roundMl((weightKg * (spec.rangeDailyMgKg[0] / dosesPerDay)) / mgPerMl);
+                rangeMaxMl = roundMl((weightKg * (spec.rangeDailyMgKg[1] / dosesPerDay)) / mgPerMl);
             }
 
             let status = 'normal';
             const warningsAr = [];
             const warningsEn = [];
+            let clavulanateDailyMgKg = null;
+            let clavulanateDailyMg = null;
+            let clavulanateRiskWarning = false;
+            let adultMaxCeilingWarning = false;
+            let adultWeightWarning = false;
 
-            if (spec.maxSingleMg && singleDoseMgRaw > spec.maxSingleMg) {
-                status = 'danger';
-                const cappedMl = roundMl(spec.maxSingleMg / mgPerMl);
-                warningsAr.push(`الجرعة المفردة المحسوبة (${singleDoseMg} mg) تتجاوز السقف المعتاد للجرعة الواحدة (${spec.maxSingleMg} mg ≈ ${cappedMl} mL) — لا تتجاوز الحد الأقصى للبالغين.`);
-                warningsEn.push(`Calculated single dose (${singleDoseMg} mg) exceeds the usual single-dose ceiling (${spec.maxSingleMg} mg ≈ ${cappedMl} mL) — cap at the adult maximum.`);
+            if (!isAntibiotic) {
+                if (spec.maxSingleMg && singleDoseMgRaw > spec.maxSingleMg) {
+                    status = 'danger';
+                    const cappedMl = roundMl(spec.maxSingleMg / mgPerMl);
+                    warningsAr.push(`الجرعة المفردة المحسوبة (${singleDoseMg} mg) تتجاوز السقف المعتاد للجرعة الواحدة (${spec.maxSingleMg} mg ≈ ${cappedMl} mL) — لا تتجاوز الحد الأقصى للبالغين.`);
+                    warningsEn.push(`Calculated single dose (${singleDoseMg} mg) exceeds the usual single-dose ceiling (${spec.maxSingleMg} mg ≈ ${cappedMl} mL) — cap at the adult maximum.`);
+                }
+                if (Array.isArray(spec.rangeMgKg) && (doseMgPerKgRaw < spec.rangeMgKg[0] || doseMgPerKgRaw > spec.rangeMgKg[1])) {
+                    if (status === 'normal') status = 'warning';
+                    warningsAr.push(`الجرعة المختارة (${doseMgPerKg} mg/kg) خارج النطاق المرجعي المعتاد (${spec.rangeMgKg[0]}–${spec.rangeMgKg[1]} mg/kg للجرعة).`);
+                    warningsEn.push(`Selected dose (${doseMgPerKg} mg/kg) is outside the typical reference range (${spec.rangeMgKg[0]}–${spec.rangeMgKg[1]} mg/kg/dose).`);
+                }
+                if ((spec.maxDailyMg && dailyDoseMg > spec.maxDailyMg) || (spec.hardDailyMgKg && dailyMgPerKg > spec.hardDailyMgKg)) {
+                    status = 'danger';
+                    warningsAr.push(`إجمالي الجرعة اليومية (${dailyDoseMg} mg/day = ${dailyMgPerKg} mg/kg/day) يتجاوز الحد اليومي الآمن (${spec.maxDailyMgKg}–${spec.hardDailyMgKg} mg/kg/day أو ${spec.maxDailyMg} mg/day).`);
+                    warningsEn.push(`Total daily dose (${dailyDoseMg} mg/day = ${dailyMgPerKg} mg/kg/day) exceeds the safe daily ceiling (${spec.maxDailyMgKg}–${spec.hardDailyMgKg} mg/kg/day or ${spec.maxDailyMg} mg/day).`);
+                } else if (spec.maxDailyMgKg && dailyMgPerKg > spec.maxDailyMgKg) {
+                    if (status === 'normal') status = 'warning';
+                    warningsAr.push(`إجمالي الجرعة اليومية (${dailyMgPerKg} mg/kg/day) يتجاوز السقف الوقائي المعتاد (${spec.maxDailyMgKg} mg/kg/day) — يُفضّل مراجعة الصيدلي أو الطبيب.`);
+                    warningsEn.push(`Total daily dose (${dailyMgPerKg} mg/kg/day) exceeds the conservative daily target (${spec.maxDailyMgKg} mg/kg/day) — verify with a clinician.`);
+                }
+                if (spec.drugClass === 'ibuprofen' && weightKg < 7) {
+                    if (status === 'normal') status = 'warning';
+                    warningsAr.push('تنبيه عمري: لا يُستخدم الإيبوبروفين عادةً للرضّع دون 6 أشهر إلا بتوجيه طبي مباشر.');
+                    warningsEn.push('Age precaution: Ibuprofen is generally avoided in infants under 6 months unless specifically directed by a physician.');
+                }
+            } else {
+                // Daily mg/kg/day range check (non-blocking warning, no silent capping)
+                if (Array.isArray(spec.rangeDailyMgKg) && spec.rangeDailyMgKg.length === 2) {
+                    const [minD, maxD] = spec.rangeDailyMgKg;
+                    if (dailyMgPerKgRaw < minD - 1e-6 || dailyMgPerKgRaw > maxD + 1e-6) {
+                        if (status === 'normal') status = 'warning';
+                        const rangeStr = minD === maxD ? `${minD}` : `${minD}–${maxD}`;
+                        warningsAr.push(`الجرعة اليومية المختارة (${dailyMgPerKg} mg/kg/day) خارج النطاق المرجعي المعتاد لهذا النظام (${rangeStr} mg/kg/day).`);
+                        warningsEn.push(`Selected daily dose (${dailyMgPerKg} mg/kg/day) is outside the typical reference range for this regimen (${rangeStr} mg/kg/day).`);
+                    }
+                }
+
+                // Recommended dosing interval check (q8h / q12h / q24h)
+                if (Array.isArray(spec.allowedFrequencies) && spec.allowedFrequencies.length > 0 && !spec.allowedFrequencies.includes(dosesPerDay)) {
+                    if (status === 'normal') status = 'warning';
+                    const recFreqLabels = spec.allowedFrequencies.map(f => f === 1 ? 'q24h' : (f === 2 ? 'q12h' : (f === 3 ? 'q8h' : `q${Math.round(24 / f)}h`))).join(' / ');
+                    warningsAr.push(`تنبيه تكرار الجرعة: التكرار المختار (${frequencyCode}) يختلف عن المعتاد لهذا التركيز (${recFreqLabels}).`);
+                    warningsEn.push(`Frequency alert: selected interval (${frequencyCode}) differs from the recommended interval for this formulation (${recFreqLabels}).`);
+                }
+
+                // Co-amoxiclav clavulanate exposure & ratio safety guard (strictly amoxicillin-component dosing)
+                if (spec.drugClass === 'coamoxiclav' && spec.clavulanateMgPer5Ml && spec.strengthMg) {
+                    const clavFactor = spec.clavulanateMgPer5Ml / spec.strengthMg;
+                    clavulanateDailyMgKg = Math.round((dailyMgPerKgRaw * clavFactor) * 10) / 10;
+                    clavulanateDailyMg = Math.round((dailyDoseMgRaw * clavFactor) * 10) / 10;
+                    const isLowRatioHighDose = (spec.clavulanateRatio === 4 || spec.clavulanateRatio === 7) && dailyMgPerKgRaw > 45;
+                    const isClavOver10 = clavulanateDailyMgKg > 10;
+                    if (isLowRatioHighDose || isClavOver10) {
+                        clavulanateRiskWarning = true;
+                        status = 'danger';
+                        const ratioTxt = spec.clavulanateRatioLabel || `${spec.clavulanateRatio}:1`;
+                        warningsAr.push(`تحذير أمان الكلافولانات (نسبة ${ratioTxt}): استخدام جرعة عالية (${dailyMgPerKg} mg/kg/day أموكسيسيلين) بهذه التركيبة يرفع الكلافولانات إلى ${clavulanateDailyMgKg} mg/kg/day (يتجاوز الحد الأقصى الآمن 10 mg/kg/day — خطر مرتفع للإسهال الشديد). يُوصى بالتحويل إلى تركيبة 14:1 (600/42.9 mg/5 mL مثل أوغمنتين ES).`);
+                        warningsEn.push(`Clavulanate safety alert (${ratioTxt} ratio): high-dose amoxicillin (${dailyMgPerKg} mg/kg/day) with this formulation delivers ${clavulanateDailyMgKg} mg/kg/day of clavulanate (exceeds 10 mg/kg/day — high risk of severe diarrhea). Switch to a 14:1 formulation (600/42.9 mg/5 mL, e.g., Augmentin ES).`);
+                    }
+                }
+
+                // Typical adult max daily ceiling check (warning only — never silently caps)
+                if (spec.maxDailyMg && dailyDoseMgRaw > spec.maxDailyMg) {
+                    adultMaxCeilingWarning = true;
+                    status = 'danger';
+                    const compEn = spec.drugClass === 'coamoxiclav' ? 'amoxicillin component ' : '';
+                    const compAr = spec.drugClass === 'coamoxiclav' ? 'لمكوّن الأموكسيسيلين ' : '';
+                    warningsAr.push(`تحذير تجاوز سقف الجرعة اليومية: الجرعة اليومية المحسوبة ${compAr}(${dailyDoseMg} mg/day) تتجاوز الحد الأقصى المعتاد للبالغين (${spec.maxDailyMg} mg/day) — يُرجى مراجعة الجرعة وعدم تجاوز السقف بدون توجيه طبي.`);
+                    warningsEn.push(`Adult daily ceiling alert: calculated ${compEn}daily dose (${dailyDoseMg} mg/day) exceeds the typical adult maximum (${spec.maxDailyMg} mg/day) — verify dosing and do not exceed adult max without clinician direction.`);
+                }
+
+                // Adult weight threshold check (>= 40 kg for Amoxicillin & Co-amoxiclav)
+                if (spec.adultWeightThresholdKg && weightKg >= spec.adultWeightThresholdKg) {
+                    adultWeightWarning = true;
+                    if (status === 'normal') status = 'warning';
+                    warningsAr.push(`تنبيه وزن المريض (≥ ${spec.adultWeightThresholdKg} kg): عند وزن ${weightKg} kg يُنصح بتقييم الجرعة على أساس البالغين وعدم تجاوز الحد الأقصى اليومي (${spec.maxDailyMg} mg/day).`);
+                    warningsEn.push(`Adult weight threshold alert (≥ ${spec.adultWeightThresholdKg} kg): at ${weightKg} kg, evaluate adult dosing rather than uncapped weight-based dosing (typical adult max ${spec.maxDailyMg} mg/day).`);
+                }
             }
-            if (Array.isArray(spec.rangeMgKg) && (rawDose < spec.rangeMgKg[0] || rawDose > spec.rangeMgKg[1])) {
-                if (status === 'normal') status = 'warning';
-                warningsAr.push(`الجرعة المختارة (${rawDose} mg/kg) خارج النطاق المرجعي المعتاد (${spec.rangeMgKg[0]}–${spec.rangeMgKg[1]} mg/kg للجرعة).`);
-                warningsEn.push(`Selected dose (${rawDose} mg/kg) is outside the typical reference range (${spec.rangeMgKg[0]}–${spec.rangeMgKg[1]} mg/kg/dose).`);
-            }
-            if ((spec.maxDailyMg && dailyDoseMg > spec.maxDailyMg) || (spec.hardDailyMgKg && dailyMgPerKg > spec.hardDailyMgKg)) {
-                status = 'danger';
-                warningsAr.push(`إجمالي الجرعة اليومية (${dailyDoseMg} mg/day = ${dailyMgPerKg} mg/kg/day) يتجاوز الحد اليومي الآمن (${spec.maxDailyMgKg}–${spec.hardDailyMgKg} mg/kg/day أو ${spec.maxDailyMg} mg/day).`);
-                warningsEn.push(`Total daily dose (${dailyDoseMg} mg/day = ${dailyMgPerKg} mg/kg/day) exceeds the safe daily ceiling (${spec.maxDailyMgKg}–${spec.hardDailyMgKg} mg/kg/day or ${spec.maxDailyMg} mg/day).`);
-            } else if (spec.maxDailyMgKg && dailyMgPerKg > spec.maxDailyMgKg) {
-                if (status === 'normal') status = 'warning';
-                warningsAr.push(`إجمالي الجرعة اليومية (${dailyMgPerKg} mg/kg/day) يتجاوز السقف الوقائي المعتاد (${spec.maxDailyMgKg} mg/kg/day) — يُفضّل مراجعة الصيدلي أو الطبيب.`);
-                warningsEn.push(`Total daily dose (${dailyMgPerKg} mg/kg/day) exceeds the conservative daily target (${spec.maxDailyMgKg} mg/kg/day) — verify with a clinician.`);
-            }
-            if (spec.drugClass === 'ibuprofen' && weightKg < 7) {
-                if (status === 'normal') status = 'warning';
-                warningsAr.push('تنبيه عمري: لا يُستخدم الإيبوبروفين عادةً للرضّع دون 6 أشهر إلا بتوجيه طبي مباشر.');
-                warningsEn.push('Age precaution: Ibuprofen is generally avoided in infants under 6 months unless specifically directed by a physician.');
-            }
+
             const weightUnitWarning = weightKg > 80 || weightKg < 2;
             if (weightUnitWarning) {
                 if (status === 'normal') status = 'warning';
@@ -9670,14 +10029,17 @@
             return {
                 presetKey,
                 drugClass: spec.drugClass,
+                isAntibiotic,
+                doseBasis: spec.doseBasis || 'perDose',
                 presetNameAr: spec.nameAr,
                 presetNameEn: spec.nameEn,
                 weightKg,
-                doseMgPerKg: rawDose,
+                doseMgPerKg,
                 strengthMg: rawStrength,
                 strengthUnit,
                 mgPerMl: Math.round(mgPerMl * 100) / 100,
                 dosesPerDay,
+                frequencyCode,
                 singleDoseMg,
                 singleDoseMl,
                 dailyDoseMg,
@@ -9685,6 +10047,17 @@
                 dailyMgPerKg,
                 rangeMinMl,
                 rangeMaxMl,
+                clavulanateRatio: spec.clavulanateRatio || null,
+                clavulanateRatioLabel: spec.clavulanateRatioLabel || null,
+                clavulanateDailyMgKg,
+                clavulanateDailyMg,
+                clavulanateRiskWarning,
+                adultMaxCeilingWarning,
+                adultWeightWarning,
+                minAgeNoteAr: spec.minAgeNoteAr || null,
+                minAgeNoteEn: spec.minAgeNoteEn || null,
+                clinicalNoteAr: spec.clinicalNoteAr || null,
+                clinicalNoteEn: spec.clinicalNoteEn || null,
                 status,
                 weightUnitWarning,
                 warningsAr,
@@ -9695,20 +10068,26 @@
         function runLiquidDoseCalculator() {
             const isEn = currentLang === 'en';
             const preset = document.getElementById('calcLiquidPreset').value;
+            const spec = LIQUID_DOSE_PRESETS[preset] || LIQUID_DOSE_PRESETS.custom;
             const weightKg = parseFloat(document.getElementById('calcLiquidWeight').value);
             const doseVal = document.getElementById('calcLiquidDoseMgKg').value;
             const strengthVal = document.getElementById('calcLiquidStrength').value;
             const strengthUnit = document.getElementById('calcLiquidStrengthUnit').value;
             const dosesPerDay = parseInt(document.getElementById('calcLiquidFreq').value, 10);
 
-            const res = calculateLiquidDoseMetrics({
+            const calcParams = {
                 preset,
                 weightKg,
-                doseMgPerKg: doseVal,
                 strengthMg: strengthVal,
                 strengthUnit,
                 dosesPerDay
-            });
+            };
+            if (spec.doseBasis === 'perDay') {
+                calcParams.dailyMgPerKg = doseVal;
+            } else {
+                calcParams.doseMgPerKg = doseVal;
+            }
+            const res = calculateLiquidDoseMetrics(calcParams);
 
             if (!res) {
                 showAlert(
@@ -9720,61 +10099,141 @@
                 return;
             }
 
-            const strengthLabel = res.strengthUnit === 'mg/5mL'
-                ? `${res.strengthMg} mg / 5 mL (${res.mgPerMl} mg/mL)`
-                : `${res.strengthMg} mg / mL`;
+            const strengthLabel = res.drugClass === 'coamoxiclav' && spec.totalLabelStrengthEn
+                ? (isEn ? spec.totalLabelStrengthEn : spec.totalLabelStrengthAr)
+                : (res.strengthUnit === 'mg/5mL'
+                    ? `${res.strengthMg} mg / 5 mL (${res.mgPerMl} mg/mL)`
+                    : `${res.strengthMg} mg / mL`);
 
-            let html = `<div class="calc-kpi-grid">
+            const warns = isEn ? res.warningsEn : res.warningsAr;
+            let html = '';
+
+            if (warns.length > 0) {
+                const isDanger = res.status === 'danger';
+                const borderColor = isDanger ? '#dc2626' : '#d97706';
+                const bgColor = isDanger ? 'rgba(220,38,38,0.10)' : 'rgba(245,158,11,0.10)';
+                html += `<div class="recommendation-box calc-guard-warning" style="border-inline-start:4px solid ${borderColor};background:${bgColor};margin-bottom:12px;">
+                    <h4>${isEn ? '⚠️ Safety Alerts — Verify Before Relying on Result' : '⚠️ تنبيهات السلامة — يرجى المراجعة قبل اعتماد الجرعة'}</h4>
+                    <ul>${warns.map(w => `<li><strong>⚠️ ${formatBidiSafeHtml(w, isEn)}</strong></li>`).join('')}</ul>
+                </div>`;
+            }
+
+            html += `<div class="calc-kpi-grid">
                 <div class="calc-kpi-card ${res.status}">
-                    <div class="calc-kpi-label">${isEn ? 'Volume per Dose' : 'الكمية لكل جرعة'}</div>
+                    <div class="calc-kpi-label">${isEn ? `Single Dose (${res.frequencyCode})` : `الجرعة المفردة (${res.frequencyCode})`}</div>
                     <div class="calc-kpi-value" dir="ltr" style="unicode-bidi:isolate;">${res.singleDoseMl} mL</div>
-                    <div class="calc-kpi-unit" dir="ltr" style="unicode-bidi:isolate;">${res.singleDoseMg} mg (${res.doseMgPerKg} mg/kg)</div>
+                    <div class="calc-kpi-unit" dir="ltr" style="unicode-bidi:isolate;">${res.singleDoseMg} mg (${res.doseMgPerKg} mg/kg/dose)</div>
                 </div>
                 <div class="calc-kpi-card ${res.status === 'danger' ? 'danger' : 'normal'}">
-                    <div class="calc-kpi-label">${isEn ? `Daily Total (${res.dosesPerDay}×/day)` : `الإجمالي اليومي (${res.dosesPerDay} جرعات)`}</div>
+                    <div class="calc-kpi-label">${isEn ? `Daily Total (${res.frequencyCode} · ${res.dosesPerDay}×/day)` : `الإجمالي اليومي (${res.frequencyCode} · ${res.dosesPerDay}×/يوم)`}</div>
                     <div class="calc-kpi-value" dir="ltr" style="unicode-bidi:isolate;font-size:1.22rem;">${res.dailyDoseMl} mL</div>
                     <div class="calc-kpi-unit" dir="ltr" style="unicode-bidi:isolate;">${res.dailyDoseMg} mg/day (${res.dailyMgPerKg} mg/kg/day)</div>
                 </div>
             </div>`;
 
-            if (res.rangeMinMl !== null && res.rangeMaxMl !== null) {
-                const rng = LIQUID_DOSE_PRESETS[res.presetKey].rangeMgKg;
+            html += `<div class="result-item">
+                <span class="result-label">${isEn ? 'Dosing Frequency' : 'تكرار الجرعات'}</span>
+                <span class="result-value" dir="ltr" style="unicode-bidi:isolate;">${_escHtml(res.frequencyCode)} (${res.dosesPerDay} ${isEn ? (res.dosesPerDay === 1 ? 'dose/day' : 'doses/day') : (res.dosesPerDay === 1 ? 'جرعة/يوم' : (res.dosesPerDay === 2 ? 'جرعتان/يوم' : 'جرعات/يوم'))})</span>
+            </div>`;
+
+            if (res.isAntibiotic) {
                 html += `<div class="result-item">
-                    <span class="result-label">${isEn ? `Standard Range (${rng[0]}–${rng[1]} mg/kg)` : `النطاق المعتاد (${rng[0]}–${rng[1]} mg/kg)`}</span>
-                    <span class="result-value normal" dir="ltr" style="unicode-bidi:isolate;">${res.rangeMinMl} – ${res.rangeMaxMl} mL / ${isEn ? 'dose' : 'جرعة'}</span>
+                    <span class="result-label">${isEn ? 'Weight-Based Summary' : 'ملخص الجرعة بالوزن'}</span>
+                    <span class="result-value" dir="ltr" style="unicode-bidi:isolate;">${res.dailyMgPerKg} mg/kg/day → ${res.doseMgPerKg} mg/kg/dose</span>
                 </div>`;
+            }
+
+            if (res.rangeMinMl !== null && res.rangeMaxMl !== null) {
+                if (Array.isArray(spec.rangeDailyMgKg)) {
+                    const [minD, maxD] = spec.rangeDailyMgKg;
+                    const rangeDoseTxt = minD === maxD ? `${minD} mg/kg/day` : `${minD}–${maxD} mg/kg/day`;
+                    const rangeMlTxt = res.rangeMinMl === res.rangeMaxMl
+                        ? `${res.rangeMinMl} mL`
+                        : `${res.rangeMinMl} – ${res.rangeMaxMl} mL`;
+                    html += `<div class="result-item">
+                        <span class="result-label">${isEn ? `Reference Range (${rangeDoseTxt})` : `النطاق المرجعي (${rangeDoseTxt})`}</span>
+                        <span class="result-value normal" dir="ltr" style="unicode-bidi:isolate;">${rangeMlTxt} / ${isEn ? 'dose' : 'جرعة'}</span>
+                    </div>`;
+                } else if (Array.isArray(spec.rangeMgKg)) {
+                    const rng = spec.rangeMgKg;
+                    html += `<div class="result-item">
+                        <span class="result-label">${isEn ? `Standard Range (${rng[0]}–${rng[1]} mg/kg)` : `النطاق المعتاد (${rng[0]}–${rng[1]} mg/kg)`}</span>
+                        <span class="result-value normal" dir="ltr" style="unicode-bidi:isolate;">${res.rangeMinMl} – ${res.rangeMaxMl} mL / ${isEn ? 'dose' : 'جرعة'}</span>
+                    </div>`;
+                }
             }
 
             html += `<div class="result-item">
                 <span class="result-label">${isEn ? 'Verified Bottle Strength' : 'تركيز الزجاجة المعتمد بالحساب'}</span>
-                <span class="result-value" dir="ltr" style="unicode-bidi:isolate;">${_escHtml(strengthLabel)}</span>
+                <span class="result-value" ${res.drugClass === 'coamoxiclav' ? '' : 'dir="ltr" style="unicode-bidi:isolate;"'}>${formatBidiSafeHtml(strengthLabel, isEn)}</span>
             </div>`;
 
-            const warns = isEn ? res.warningsEn : res.warningsAr;
-            const safetyTips = isEn
-                ? [
-                    'Always double-check the exact bottle concentration on the label (mg/5 mL syrup vs. concentrated mg/mL infant drops) before drawing the dose.',
-                    'Measure using a calibrated oral syringe (never kitchen teaspoons) and shake suspensions well before every dose.',
-                    'Never exceed the maximum daily dose and check other fever/cold products to avoid accidental duplicate ingredients (especially Paracetamol).'
-                ]
-                : [
-                    'تحقّق دائماً من تركيز الزجاجة المكتوب على العبوة بدقة (شراب mg/5 mL مقابل نقط الرضّع المركّزة mg/mL) قبل سحب الجرعة.',
-                    'استخدم سرنجة فموية مدرّجة (وليس ملعقة منزلية) مع رجّ زجاجة الشراب جيداً قبل كل جرعة.',
-                    'لا تتجاوز الحد اليومي الأقصى، وتأكّد من عدم تكرار نفس المادة الفعالة في أدوية أخرى للبرد أو الحرارة (خصوصاً الباراسيتامول).'
-                ];
+            if (res.drugClass === 'coamoxiclav' && res.clavulanateDailyMgKg !== null) {
+                const clavCls = res.clavulanateRiskWarning ? 'danger' : 'normal';
+                html += `<div class="result-item">
+                    <span class="result-label">${isEn ? `Clavulanate Exposure (${res.clavulanateRatioLabel})` : `إجمالي الكلافولانات (${res.clavulanateRatioLabel})`}</span>
+                    <span class="result-value ${clavCls}" dir="ltr" style="unicode-bidi:isolate;">${res.clavulanateDailyMg} mg/day (${res.clavulanateDailyMgKg} mg/kg/day)</span>
+                </div>`;
+            }
 
+            if (isEn ? res.minAgeNoteEn : res.minAgeNoteAr) {
+                html += `<div class="recommendation-box" style="border-inline-start:4px solid #0284c7;background:rgba(2,132,199,0.08);margin-top:10px;">
+                    <h4>${isEn ? '👶 Minimum Age Precaution' : '👶 تنبيه العمر الأدنى'}</h4>
+                    <p style="margin:0;font-size:0.86rem;">${formatBidiSafeHtml(isEn ? res.minAgeNoteEn : res.minAgeNoteAr, isEn)}</p>
+                </div>`;
+            }
+
+            const safetyTips = res.isAntibiotic
+                ? (isEn
+                    ? [
+                        'Shake the reconstituted antibiotic suspension thoroughly before every dose and measure with a calibrated oral syringe (never household spoons).',
+                        'Verify the active-ingredient concentration on the bottle label (for Co-amoxiclav, doses are calculated strictly on the amoxicillin component).',
+                        'Advise caregivers to complete the full prescribed course and follow storage/expiry instructions after reconstitution (typically refrigerated and discarded per label).'
+                    ]
+                    : [
+                        'يجب رجّ زجاجة المضاد الحيوي المُحلّل جيداً قبل كل جرعة والقياس بسرنجة فموية مدرّجة (وليس بملعقة منزلية).',
+                        'تحقّق بدقة من تركيز المادة الفعالة على العبوة (في الكو-أموكسيكلاف تُحسب الجرعة حصرياً على مكوّن الأموكسيسيلين).',
+                        'أكمل كامل مدة العلاج الموصوفة والتزم بتعليمات الحفظ والصلاحية بعد الحلّ (غالباً بالتبريد مع التخلص من المتبقي حسب النشرة).'
+                    ])
+                : (isEn
+                    ? [
+                        'Always double-check the exact bottle concentration on the label (mg/5 mL syrup vs. concentrated mg/mL infant drops) before drawing the dose.',
+                        'Measure using a calibrated oral syringe (never kitchen teaspoons) and shake suspensions well before every dose.',
+                        'Never exceed the maximum daily dose and check other fever/cold products to avoid accidental duplicate ingredients (especially Paracetamol).'
+                    ]
+                    : [
+                        'تحقّق دائماً من تركيز الزجاجة المكتوب على العبوة بدقة (شراب mg/5 mL مقابل نقط الرضّع المركّزة mg/mL) قبل سحب الجرعة.',
+                        'استخدم سرنجة فموية مدرّجة (وليس ملعقة منزلية) مع رجّ زجاجة الشراب جيداً قبل كل جرعة.',
+                        'لا تتجاوز الحد اليومي الأقصى، وتأكّد من عدم تكرار نفس المادة الفعالة في أدوية أخرى للبرد أو الحرارة (خصوصاً الباراسيتامول).'
+                    ]);
+
+            const clinicalNote = isEn ? res.clinicalNoteEn : res.clinicalNoteAr;
             html += `<div class="recommendation-box">
-                <h4>${warns.length > 0 ? (isEn ? '⚠️ Safety Alerts & Bottle Verification' : '⚠️ تنبيهات السلامة والتحقق من التركيز') : (isEn ? '🛡️ Safety & Measurement Reminder' : '🛡️ تذكير السلامة والتحقق من الزجاجة')}</h4>
+                <h4>${isEn ? '🛡️ Safety & Measurement Reminder' : '🛡️ تذكير السلامة والتحقق من الزجاجة'}</h4>
                 <ul>
-                    ${warns.map(w => `<li><strong>⚠️ ${_escHtml(w)}</strong></li>`).join('')}
-                    ${safetyTips.map(tip => `<li>${_escHtml(tip)}</li>`).join('')}
+                    ${clinicalNote ? `<li>${formatBidiSafeHtml(clinicalNote, isEn)}</li>` : ''}
+                    ${safetyTips.map(tip => `<li>${formatBidiSafeHtml(tip, isEn)}</li>`).join('')}
                 </ul>
             </div>`;
 
-            html += `<div class="calc-formula-box">
-                <strong>${isEn ? 'Formula:' : 'المعادلة:'}</strong>
-                <span dir="ltr" style="unicode-bidi:isolate;">Dose = ${res.weightKg} kg × ${res.doseMgPerKg} mg/kg = ${res.singleDoseMg} mg → ${res.singleDoseMg} mg ÷ ${res.mgPerMl} mg/mL = ${res.singleDoseMl} mL</span>
-            </div>`;
+            if (res.doseBasis === 'perDay') {
+                html += `<div class="calc-formula-box">
+                    <strong>${isEn ? 'Formula:' : 'المعادلة:'}</strong>
+                    <span dir="ltr" style="unicode-bidi:isolate;">Daily = ${res.weightKg} kg × ${res.dailyMgPerKg} mg/kg/day = ${res.dailyDoseMg} mg/day → ÷ ${res.dosesPerDay} (${res.frequencyCode}) = ${res.singleDoseMg} mg/dose ÷ ${res.mgPerMl} mg/mL = ${res.singleDoseMl} mL</span>
+                </div>`;
+            } else {
+                html += `<div class="calc-formula-box">
+                    <strong>${isEn ? 'Formula:' : 'المعادلة:'}</strong>
+                    <span dir="ltr" style="unicode-bidi:isolate;">Dose = ${res.weightKg} kg × ${res.doseMgPerKg} mg/kg = ${res.singleDoseMg} mg → ${res.singleDoseMg} mg ÷ ${res.mgPerMl} mg/mL = ${res.singleDoseMl} mL</span>
+                </div>`;
+            }
+
+            if (res.isAntibiotic) {
+                const disclaimerText = isEn
+                    ? 'Clinical disclaimer: Antibiotic choice, treatment duration, and renal dose adjustment require physician or pharmacist verification.'
+                    : 'تنبيه سريري: اختيار المضاد الحيوي ومدة العلاج وتعديل الجرعة الكلوية تتطلب مراجعة الطبيب أو الصيدلي.';
+                html += `<p style="margin-top:10px;font-size:0.78rem;color:var(--gray);line-height:1.45;"><em>${formatBidiSafeHtml(disclaimerText, isEn)}</em></p>`;
+            }
 
             activeCalculatorResults.liquid = res;
             document.getElementById('calcLiquidResultContent').innerHTML = html;
@@ -14054,6 +14513,9 @@
             document.querySelectorAll('[data-ar][data-en]').forEach(el => {
                 el.textContent = isEn ? el.dataset.en : el.dataset.ar;
             });
+            document.querySelectorAll('optgroup[data-label-ar][data-label-en]').forEach(el => {
+                el.label = isEn ? el.dataset.labelEn : el.dataset.labelAr;
+            });
             document.querySelectorAll('[data-ph-ar][data-ph-en]').forEach(el => {
                 el.placeholder = isEn ? el.dataset.phEn : el.dataset.phAr;
             });
@@ -14092,6 +14554,7 @@
             if (typeof updateDarkModeToggleUI === 'function') updateDarkModeToggleUI();
             if (typeof syncUricGenderUI === 'function') syncUricGenderUI();
             if (typeof syncCalculatorGenderNote === 'function') syncCalculatorGenderNote();
+            if (typeof syncLiquidDoseInputLabels === 'function') syncLiquidDoseInputLabels();
             if (typeof refreshAllBadges === 'function') refreshAllBadges();
             if (typeof refreshAllOcrNotices === 'function') refreshAllOcrNotices();
             if (typeof renderGlobalLabUploadSummary === 'function') renderGlobalLabUploadSummary();

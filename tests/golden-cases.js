@@ -288,6 +288,452 @@ const CLINICAL_GOLDEN_CASES = [
         },
         reference: 'Step 2 guard preservation — ibuprofen < 7 kg age precaution and weight < 2 kg unit warning both fire.'
     },
+    {
+        id: 'liquid_amox_250_std_q8h',
+        name: 'Amoxicillin 250 mg/5 mL — standard 45 mg/kg/day (15 kg, q8h)',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'amoxicillin_250_std',
+            weightKg: 15,
+            dailyMgPerKg: 45,
+            strengthMg: 250,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 3
+        },
+        expected: {
+            mgPerMl: 50,
+            doseMgPerKg: 15,
+            singleDoseMg: 225,
+            singleDoseMl: 4.5,
+            dailyDoseMg: 675,
+            dailyDoseMl: 13.5,
+            dailyMgPerKg: 45,
+            frequencyCode: 'q8h',
+            rangeMinMl: 4,
+            rangeMaxMl: 5,
+            status: 'normal'
+        },
+        tolerance: 0.05,
+        assertions: {
+            maxWarnings: 0
+        },
+        reference: 'LIQUID_DOSE_PRESETS.amoxicillin_250_std — AAP / BNFc standard pediatric amoxicillin 40–50 mg/kg/day divided q8h (adult max 1500 mg/day).'
+    },
+    {
+        id: 'liquid_amox_125_std_q12h',
+        name: 'Amoxicillin 125 mg/5 mL — standard 40 mg/kg/day (10 kg, q12h)',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'amoxicillin_125_std',
+            weightKg: 10,
+            dailyMgPerKg: 40,
+            strengthMg: 125,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 2
+        },
+        expected: {
+            mgPerMl: 25,
+            doseMgPerKg: 20,
+            singleDoseMg: 200,
+            singleDoseMl: 8,
+            dailyDoseMg: 400,
+            dailyDoseMl: 16,
+            dailyMgPerKg: 40,
+            frequencyCode: 'q12h',
+            rangeMinMl: 8,
+            rangeMaxMl: 10,
+            status: 'normal'
+        },
+        tolerance: 0.05,
+        assertions: {
+            maxWarnings: 0
+        },
+        reference: 'LIQUID_DOSE_PRESETS.amoxicillin_125_std — AAP / BNFc standard pediatric amoxicillin 40–50 mg/kg/day divided q12h (adult max 1500 mg/day).'
+    },
+    {
+        id: 'liquid_amox_250_high_aom_q12h',
+        name: 'Amoxicillin 250 mg/5 mL — high-dose AOM 90 mg/kg/day (20 kg, q12h)',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'amoxicillin_250_high',
+            weightKg: 20,
+            dailyMgPerKg: 90,
+            strengthMg: 250,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 2
+        },
+        expected: {
+            mgPerMl: 50,
+            doseMgPerKg: 45,
+            singleDoseMg: 900,
+            singleDoseMl: 18,
+            dailyDoseMg: 1800,
+            dailyDoseMl: 36,
+            dailyMgPerKg: 90,
+            frequencyCode: 'q12h',
+            rangeMinMl: 16,
+            rangeMaxMl: 18,
+            status: 'normal'
+        },
+        tolerance: 0.05,
+        assertions: {
+            maxWarnings: 0
+        },
+        reference: 'LIQUID_DOSE_PRESETS.amoxicillin_250_high — AAP AOM high-dose amoxicillin 80–90 mg/kg/day divided q12h (adult max 3000 mg/day).'
+    },
+    {
+        id: 'liquid_amox_std_adult_ceiling_warning',
+        name: 'Amoxicillin standard — 40 kg triggers adult ceiling (1500 mg/day) & weight ≥ 40 kg warnings',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'amoxicillin_250_std',
+            weightKg: 40,
+            dailyMgPerKg: 45,
+            strengthMg: 250,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 3
+        },
+        expected: {
+            doseMgPerKg: 15,
+            singleDoseMg: 600,
+            singleDoseMl: 12,
+            dailyDoseMg: 1800,
+            dailyDoseMl: 36,
+            dailyMgPerKg: 45,
+            status: 'danger',
+            adultMaxCeilingWarning: true,
+            adultWeightWarning: true
+        },
+        tolerance: 0.05,
+        assertions: {
+            minWarnings: 2,
+            warningContainsEn: '1500 mg/day',
+            warningContainsAr: '1500 mg/day'
+        },
+        reference: 'Step 4 antibiotic ceiling guard — standard amoxicillin adult max 1500 mg/day & weight ≥ 40 kg alert (no silent capping).'
+    },
+    {
+        id: 'liquid_amox_high_adult_ceiling_warning',
+        name: 'Amoxicillin high-dose — 40 kg triggers adult ceiling (3000 mg/day) & weight ≥ 40 kg warnings',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'amoxicillin_250_high',
+            weightKg: 40,
+            dailyMgPerKg: 90,
+            strengthMg: 250,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 2
+        },
+        expected: {
+            doseMgPerKg: 45,
+            singleDoseMg: 1800,
+            singleDoseMl: 36,
+            dailyDoseMg: 3600,
+            dailyDoseMl: 72,
+            dailyMgPerKg: 90,
+            status: 'danger',
+            adultMaxCeilingWarning: true,
+            adultWeightWarning: true
+        },
+        tolerance: 0.05,
+        assertions: {
+            minWarnings: 2,
+            warningContainsEn: '3000 mg/day',
+            warningContainsAr: '3000 mg/day'
+        },
+        reference: 'Step 4 antibiotic ceiling guard — high-dose amoxicillin adult max 3000 mg/day & weight ≥ 40 kg alert (no silent capping).'
+    },
+    {
+        id: 'liquid_coamox_156_4to1_q8h',
+        name: 'Co-amoxiclav 156 mg/5 mL (125/31.25 — 4:1) — 30 mg/kg/day amoxicillin (15 kg, q8h)',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'coamoxiclav_156',
+            weightKg: 15,
+            dailyMgPerKg: 30,
+            strengthMg: 125,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 3
+        },
+        expected: {
+            mgPerMl: 25,
+            doseMgPerKg: 10,
+            singleDoseMg: 150,
+            singleDoseMl: 6,
+            dailyDoseMg: 450,
+            dailyDoseMl: 18,
+            dailyMgPerKg: 30,
+            clavulanateRatio: 4,
+            clavulanateDailyMgKg: 7.5,
+            clavulanateDailyMg: 112.5,
+            clavulanateRiskWarning: false,
+            frequencyCode: 'q8h',
+            status: 'normal'
+        },
+        tolerance: 0.05,
+        assertions: {
+            maxWarnings: 0
+        },
+        reference: 'LIQUID_DOSE_PRESETS.coamoxiclav_156 — 4:1 ratio dosed on 125 mg/5 mL amoxicillin component q8h (clavulanate 7.5 mg/kg/day ≤ 10).'
+    },
+    {
+        id: 'liquid_coamox_457_7to1_q12h',
+        name: 'Co-amoxiclav 457 mg/5 mL (400/57 — 7:1) — 45 mg/kg/day amoxicillin (20 kg, q12h)',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'coamoxiclav_457',
+            weightKg: 20,
+            dailyMgPerKg: 45,
+            strengthMg: 400,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 2
+        },
+        expected: {
+            mgPerMl: 80,
+            doseMgPerKg: 22.5,
+            singleDoseMg: 450,
+            singleDoseMl: 5.6,
+            dailyDoseMg: 900,
+            dailyDoseMl: 11.3,
+            dailyMgPerKg: 45,
+            clavulanateRatio: 7,
+            clavulanateDailyMgKg: 6.4,
+            clavulanateDailyMg: 128.3,
+            clavulanateRiskWarning: false,
+            frequencyCode: 'q12h',
+            status: 'normal'
+        },
+        tolerance: 0.1,
+        assertions: {
+            maxWarnings: 0
+        },
+        reference: 'LIQUID_DOSE_PRESETS.coamoxiclav_457 — 7:1 ratio dosed on 400 mg/5 mL amoxicillin component q12h (clavulanate 6.4 mg/kg/day ≤ 10).'
+    },
+    {
+        id: 'liquid_coamox_600_14to1_high_dose',
+        name: 'Co-amoxiclav ES 600/42.9 mg/5 mL (14:1) — high-dose 90 mg/kg/day (20 kg, q12h)',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'coamoxiclav_600_es',
+            weightKg: 20,
+            dailyMgPerKg: 90,
+            strengthMg: 600,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 2
+        },
+        expected: {
+            mgPerMl: 120,
+            doseMgPerKg: 45,
+            singleDoseMg: 900,
+            singleDoseMl: 7.5,
+            dailyDoseMg: 1800,
+            dailyDoseMl: 15,
+            dailyMgPerKg: 90,
+            clavulanateRatio: 14,
+            clavulanateDailyMgKg: 6.4,
+            clavulanateDailyMg: 128.7,
+            clavulanateRiskWarning: false,
+            frequencyCode: 'q12h',
+            status: 'normal'
+        },
+        tolerance: 0.1,
+        assertions: {
+            maxWarnings: 0
+        },
+        reference: 'LIQUID_DOSE_PRESETS.coamoxiclav_600_es — 14:1 ratio (Augmentin ES) delivers 90 mg/kg/day amoxicillin with clavulanate 6.4 mg/kg/day (< 10).'
+    },
+    {
+        id: 'liquid_coamox_457_7to1_high_dose_clavulanate_guard',
+        name: 'Co-amoxiclav 457 (7:1) at high dose 90 mg/kg/day triggers clavulanate > 10 mg/kg/day warning',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'coamoxiclav_457',
+            weightKg: 15,
+            dailyMgPerKg: 90,
+            strengthMg: 400,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 2
+        },
+        expected: {
+            mgPerMl: 80,
+            doseMgPerKg: 45,
+            singleDoseMg: 675,
+            singleDoseMl: 8.4,
+            dailyDoseMg: 1350,
+            dailyDoseMl: 16.9,
+            dailyMgPerKg: 90,
+            clavulanateRatio: 7,
+            clavulanateDailyMgKg: 12.8,
+            clavulanateRiskWarning: true,
+            status: 'danger'
+        },
+        tolerance: 0.1,
+        assertions: {
+            minWarnings: 2,
+            warningContainsEn: '10 mg/kg/day',
+            warningContainsAr: '14:1'
+        },
+        reference: 'Step 4 clavulanate guard — 7:1 ratio at 90 mg/kg/day yields 12.8 mg/kg/day clavulanate (severe diarrhea risk); recommends 14:1 ES.'
+    },
+    {
+        id: 'liquid_coamox_228_adult_weight_ceiling',
+        name: 'Co-amoxiclav 228 (7:1) — 45 kg triggers adult weight ≥ 40 kg & 1750 mg/day ceiling alerts',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'coamoxiclav_228',
+            weightKg: 45,
+            dailyMgPerKg: 45,
+            strengthMg: 200,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 2
+        },
+        expected: {
+            mgPerMl: 40,
+            doseMgPerKg: 22.5,
+            singleDoseMg: 1012.5,
+            singleDoseMl: 25.3,
+            dailyDoseMg: 2025,
+            dailyDoseMl: 50.6,
+            dailyMgPerKg: 45,
+            clavulanateRatio: 7,
+            clavulanateDailyMgKg: 6.4,
+            clavulanateRiskWarning: false,
+            adultMaxCeilingWarning: true,
+            adultWeightWarning: true,
+            status: 'danger'
+        },
+        tolerance: 0.1,
+        assertions: {
+            minWarnings: 2,
+            warningContainsEn: '1750 mg/day',
+            warningContainsAr: '40 kg'
+        },
+        reference: 'Step 4 adult ceiling guard — Co-amoxiclav 7:1 typical adult max 1750 mg/day amoxicillin & weight ≥ 40 kg alert.'
+    },
+    {
+        id: 'liquid_azithro_200_standard_q24h',
+        name: 'Azithromycin 200 mg/5 mL — standard 10 mg/kg/day (20 kg, q24h)',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'azithromycin_200',
+            weightKg: 20,
+            dailyMgPerKg: 10,
+            strengthMg: 200,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 1
+        },
+        expected: {
+            mgPerMl: 40,
+            doseMgPerKg: 10,
+            singleDoseMg: 200,
+            singleDoseMl: 5,
+            dailyDoseMg: 200,
+            dailyDoseMl: 5,
+            dailyMgPerKg: 10,
+            frequencyCode: 'q24h',
+            adultMaxCeilingWarning: false,
+            status: 'normal'
+        },
+        tolerance: 0.05,
+        assertions: {
+            maxWarnings: 0
+        },
+        reference: 'LIQUID_DOSE_PRESETS.azithromycin_200 — 10 mg/kg/day once daily (q24h) × 3 days (≥ 6 months, max 500 mg/day).'
+    },
+    {
+        id: 'liquid_azithro_200_ceiling_warning',
+        name: 'Azithromycin 200 mg/5 mL — 55 kg triggers 500 mg/day adult ceiling warning',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'azithromycin_200',
+            weightKg: 55,
+            dailyMgPerKg: 10,
+            strengthMg: 200,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 1
+        },
+        expected: {
+            mgPerMl: 40,
+            doseMgPerKg: 10,
+            singleDoseMg: 550,
+            singleDoseMl: 13.8,
+            dailyDoseMg: 550,
+            dailyDoseMl: 13.8,
+            dailyMgPerKg: 10,
+            frequencyCode: 'q24h',
+            adultMaxCeilingWarning: true,
+            status: 'danger'
+        },
+        tolerance: 0.1,
+        assertions: {
+            minWarnings: 1,
+            warningContainsEn: '500 mg/day',
+            warningContainsAr: '500 mg/day'
+        },
+        reference: 'Step 4 azithromycin ceiling guard — calculated 550 mg/day exceeds 500 mg/day max (flagged without silent capping).'
+    },
+    {
+        id: 'liquid_cefixime_100_standard_q24h',
+        name: 'Cefixime 100 mg/5 mL — standard 8 mg/kg/day (20 kg, q24h)',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'cefixime_100',
+            weightKg: 20,
+            dailyMgPerKg: 8,
+            strengthMg: 100,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 1
+        },
+        expected: {
+            mgPerMl: 20,
+            doseMgPerKg: 8,
+            singleDoseMg: 160,
+            singleDoseMl: 8,
+            dailyDoseMg: 160,
+            dailyDoseMl: 8,
+            dailyMgPerKg: 8,
+            frequencyCode: 'q24h',
+            adultMaxCeilingWarning: false,
+            status: 'normal'
+        },
+        tolerance: 0.05,
+        assertions: {
+            maxWarnings: 0
+        },
+        reference: 'LIQUID_DOSE_PRESETS.cefixime_100 — 8 mg/kg/day q24h (or divided q12h) for children ≥ 6 months (max 400 mg/day).'
+    },
+    {
+        id: 'liquid_cefixime_100_ceiling_warning',
+        name: 'Cefixime 100 mg/5 mL — 55 kg (q12h) triggers 400 mg/day adult ceiling warning',
+        calculator: 'liquidDose',
+        inputs: {
+            preset: 'cefixime_100',
+            weightKg: 55,
+            dailyMgPerKg: 8,
+            strengthMg: 100,
+            strengthUnit: 'mg/5mL',
+            dosesPerDay: 2
+        },
+        expected: {
+            mgPerMl: 20,
+            doseMgPerKg: 4,
+            singleDoseMg: 220,
+            singleDoseMl: 11,
+            dailyDoseMg: 440,
+            dailyDoseMl: 22,
+            dailyMgPerKg: 8,
+            frequencyCode: 'q12h',
+            adultMaxCeilingWarning: true,
+            status: 'danger'
+        },
+        tolerance: 0.05,
+        assertions: {
+            minWarnings: 1,
+            warningContainsEn: '400 mg/day',
+            warningContainsAr: '400 mg/day'
+        },
+        reference: 'Step 4 cefixime ceiling guard — calculated 440 mg/day exceeds 400 mg/day max (flagged without silent capping).'
+    },
 
     // -------------------------------------------------------------------------
     // 2. Adult Renal Function (CKD-EPI 2021 eGFR + Cockcroft-Gault CrCl + IBW/AdjBW)
