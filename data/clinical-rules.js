@@ -39,7 +39,16 @@ var OCR_RANGES = {
     chemALT:       [1,    3000],
     chemAST:       [1,    3000],
     chemAlbumin:   [1.0,  7.0],
-    chemCRP:       [0.1,  500]
+    chemCRP:             [0.1,  500],
+    hormoneProlactin:    [0.5,  500],
+    hormonePSA:          [0.01, 200],
+    hormoneTestosterone: [2,    2500],
+    anemiaMPV:           [4.0,  20.0],
+    anemiaANC:           [0.0,  80.0],
+    anemiaALC:           [0.0,  80.0],
+    anemiaMonocytes:     [0.0,  20.0],
+    anemiaEosinophils:   [0.0,  30.0],
+    anemiaBasophils:     [0.0,  5.0]
 
 };
 
@@ -75,7 +84,16 @@ var OCR_RANGES_META = {
     chemALT:        { unit: 'U/L',       source: 'AASLD / UpToDate',            lastReviewed: '2026-12' },
     chemAST:        { unit: 'U/L',       source: 'AASLD / UpToDate',            lastReviewed: '2026-12' },
     chemAlbumin:    { unit: 'g/dL',      source: 'KDIGO / UpToDate',            lastReviewed: '2026-12' },
-    chemCRP:        { unit: 'mg/L',      source: 'NICE / UpToDate',             lastReviewed: '2026-12' }
+    chemCRP:             { unit: 'mg/L',    source: 'NICE / UpToDate',         lastReviewed: '2026-12' },
+    hormoneProlactin:    { unit: 'ng/mL',   source: 'Endocrine Society',       lastReviewed: '2026-12' },
+    hormonePSA:          { unit: 'ng/mL',   source: 'AUA / EAU',               lastReviewed: '2026-12' },
+    hormoneTestosterone: { unit: 'ng/dL',   source: 'AUA / Endocrine Society', lastReviewed: '2026-12' },
+    anemiaMPV:           { unit: 'fL',      source: 'BSH / UpToDate',          lastReviewed: '2026-12' },
+    anemiaANC:           { unit: '×10³/µL', source: 'BSH / UpToDate',          lastReviewed: '2026-12' },
+    anemiaALC:           { unit: '×10³/µL', source: 'BSH / UpToDate',          lastReviewed: '2026-12' },
+    anemiaMonocytes:     { unit: '×10³/µL', source: 'BSH / UpToDate',          lastReviewed: '2026-12' },
+    anemiaEosinophils:   { unit: '×10³/µL', source: 'BSH / UpToDate',          lastReviewed: '2026-12' },
+    anemiaBasophils:     { unit: '×10³/µL', source: 'BSH / UpToDate',          lastReviewed: '2026-12' }
 };
 
 // ── 2. Sex-Stratified Reference Ranges (7 analytes) ──────────────────────────
@@ -87,16 +105,20 @@ var LAB_GENDER_RANGES = {
         rbc:        { min: 4.5,     max: 5.9, scaleMin: 3.0, scaleMax: 7.0, rangeText: '4.5–5.9', source: 'UpToDate',     lastReviewed: '2026-12' },
         ferritin:   { danger: 15,   warning: 30,   min: 0,   max: 300,  rangeText: '30–300',    source: 'WHO / BSH',      lastReviewed: '2026-12' },
         uric:       { min: 3.5,     max: 7.0,                           rangeText: '3.5–7.0',   source: 'ACR',            lastReviewed: '2026-12' },
-        creatinine: { min: 0.7,     max: 1.3, lowWarn: 0.6, markedHigh: 2.0, scaleMin: 0.2, scaleMax: 3.0, rangeText: '0.7–1.3', source: 'KDIGO', lastReviewed: '2026-12' }
+        creatinine:   { min: 0.7,  max: 1.3,  lowWarn: 0.6, markedHigh: 2.0, scaleMin: 0.2, scaleMax: 3.0,  rangeText: '0.7–1.3',  source: 'KDIGO',                   lastReviewed: '2026-12' },
+        prolactin:    { min: 2.0,  max: 18.0, scaleMin: 0,  scaleMax: 45,                                       rangeText: '2.0–18.0', source: 'Endocrine Society',       lastReviewed: '2026-12' },
+        testosterone: { min: 300,  max: 1000, scaleMin: 50, scaleMax: 1200,                                     rangeText: '300–1000', source: 'AUA / Endocrine Society', lastReviewed: '2026-12' }
     },
     female: {
-        hb:         { danger: 12.0, warning: 12.5, min: 9,   max: 15.5, rangeText: '12.0–15.5', source: 'WHO',            lastReviewed: '2026-12' },
-        hct:        { danger: 36,   warning: 36,   min: 28,  max: 48,   rangeText: '36–48%',    source: 'WHO / UpToDate', lastReviewed: '2026-12' },
-        hdl:        { min: 50,      optimal: 60,                        rangeText: '≥50',       source: 'ACC/AHA',        lastReviewed: '2026-12' },
-        rbc:        { min: 4.1,     max: 5.1, scaleMin: 2.8, scaleMax: 6.5, rangeText: '4.1–5.1', source: 'UpToDate',     lastReviewed: '2026-12' },
-        ferritin:   { danger: 15,   warning: 30,   min: 0,   max: 200,  rangeText: '30–200',    source: 'WHO / BSH',      lastReviewed: '2026-12' },
-        uric:       { min: 2.5,     max: 6.0,                           rangeText: '2.5–6.0',   source: 'ACR',            lastReviewed: '2026-12' },
-        creatinine: { min: 0.6,     max: 1.1, lowWarn: 0.5, markedHigh: 1.8, scaleMin: 0.2, scaleMax: 2.8, rangeText: '0.6–1.1', source: 'KDIGO', lastReviewed: '2026-12' }
+        hb:           { danger: 12.0, warning: 12.5, min: 9,   max: 15.5, rangeText: '12.0–15.5', source: 'WHO',            lastReviewed: '2026-12' },
+        hct:          { danger: 36,   warning: 36,   min: 28,  max: 48,   rangeText: '36–48%',    source: 'WHO / UpToDate', lastReviewed: '2026-12' },
+        hdl:          { min: 50,      optimal: 60,                        rangeText: '≥50',       source: 'ACC/AHA',        lastReviewed: '2026-12' },
+        rbc:          { min: 4.1,     max: 5.1, scaleMin: 2.8, scaleMax: 6.5, rangeText: '4.1–5.1', source: 'UpToDate',     lastReviewed: '2026-12' },
+        ferritin:     { danger: 15,   warning: 30,   min: 0,   max: 200,  rangeText: '30–200',    source: 'WHO / BSH',      lastReviewed: '2026-12' },
+        uric:         { min: 2.5,     max: 6.0,                           rangeText: '2.5–6.0',   source: 'ACR',            lastReviewed: '2026-12' },
+        creatinine:   { min: 0.6,     max: 1.1, lowWarn: 0.5, markedHigh: 1.8, scaleMin: 0.2, scaleMax: 2.8, rangeText: '0.6–1.1',  source: 'KDIGO',             lastReviewed: '2026-12' },
+        prolactin:    { min: 2.0,     max: 29.0, scaleMin: 0, scaleMax: 60,                                  rangeText: '2.0–29.0', source: 'Endocrine Society', lastReviewed: '2026-12' },
+        testosterone: { min: 15,      max: 70,   scaleMin: 0, scaleMax: 120,                                 rangeText: '15–70',    source: 'Endocrine Society', lastReviewed: '2026-12' }
     }
 };
 
@@ -185,7 +207,40 @@ var LAB_CLINICAL_THRESHOLDS = {
     alt:       { high: 55, dangerHigh: 110, unit: 'U/L', source: 'AASLD / UpToDate', lastReviewed: '2026-12' },
     ast:       { high: 40, dangerHigh: 80, unit: 'U/L', source: 'AASLD / UpToDate', lastReviewed: '2026-12' },
     albumin:   { dangerLow: 2.8, low: 3.5, high: 5.0, unit: 'g/dL', source: 'KDIGO / UpToDate', lastReviewed: '2026-12' },
-    crp:       { borderlineHigh: 5.0, dangerHigh: 10.0, unit: 'mg/L', source: 'NICE / UpToDate', lastReviewed: '2026-12' }
+    crp:         { borderlineHigh: 5.0, dangerHigh: 10.0, unit: 'mg/L', source: 'NICE / UpToDate', lastReviewed: '2026-12' },
+    psa:         { normalMax: 4.0, highAlert: 10.0, unit: 'ng/mL', maleOnly: true, source: 'AUA / EAU', lastReviewed: '2026-12' },
+    mpv:         { low: 7.5, high: 11.5, unit: 'fL', source: 'BSH / UpToDate', lastReviewed: '2026-12' },
+    anc:         { severeLow: 0.5, low: 1.5, high: 7.5, markedHigh: 15.0, unit: '×10³/µL', source: 'BSH / UpToDate', lastReviewed: '2026-12' },
+    alc:         { low: 1.0, high: 4.0, unit: '×10³/µL', source: 'BSH / UpToDate', lastReviewed: '2026-12' },
+    monocytes:   { low: 0.2, high: 0.8, unit: '×10³/µL', source: 'BSH / UpToDate', lastReviewed: '2026-12' },
+    eosinophils: { low: 0.0, high: 0.5, markedHigh: 1.5, unit: '×10³/µL', source: 'BSH / UpToDate', lastReviewed: '2026-12' },
+    basophils:   { low: 0.0, high: 0.2, unit: '×10³/µL', source: 'BSH / UpToDate', lastReviewed: '2026-12' }
+};
+
+// ── 3b. OCR Unit Conversion Factors (with reference metadata) ────────────────
+var OCR_UNIT_CONVERSIONS = {
+    hormoneProlactin: {
+        'mIU/L': {
+            factor: 1 / 21.2,
+            toUnit: 'ng/mL',
+            decimals: 1,
+            source: 'Endocrine Society',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from mIU/L to ng/mL (÷ 21.2)',
+            noteAr: 'تم التحويل من mIU/L إلى ng/mL (÷ 21.2)'
+        }
+    },
+    hormoneTestosterone: {
+        'nmol/L': {
+            factor: 28.84,
+            toUnit: 'ng/dL',
+            decimals: 1,
+            source: 'Endocrine Society',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from nmol/L to ng/dL (× 28.84)',
+            noteAr: 'تم التحويل من nmol/L إلى ng/dL (× 28.84)'
+        }
+    }
 };
 
 // ── 4. Medication Severity Metadata & Interaction Rules (50 pair + 8 timing) ─
@@ -1128,6 +1183,7 @@ if (typeof window !== 'undefined') {
         lastReviewed: '2026-12',
         OCR_RANGES: OCR_RANGES,
         OCR_RANGES_META: OCR_RANGES_META,
+        OCR_UNIT_CONVERSIONS: OCR_UNIT_CONVERSIONS,
         LAB_GENDER_RANGES: LAB_GENDER_RANGES,
         LAB_CLINICAL_THRESHOLDS: LAB_CLINICAL_THRESHOLDS,
         MED_SEVERITY_META: MED_SEVERITY_META,

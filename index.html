@@ -2818,6 +2818,34 @@
                     <div class="cbc-layman-hint" data-for="anemiaPLT" data-ar="الصفائح الدموية (تجلط الدم ووقف النزيف)" data-en="Blood platelets (clotting &amp; bleeding control)">الصفائح الدموية (تجلط الدم ووقف النزيف)</div>
                     <input type="number" id="anemiaPLT" class="form-input" step="1" placeholder="مثال: 250" oninput="updateBadge(&#39;anemiaPLT&#39;, &#39;plt&#39;)">
                 </div>
+                <div class="form-group">
+                    <label class="form-label" for="anemiaMPV">MPV (fL)</label>
+                    <input type="number" id="anemiaMPV" class="form-input" step="0.1" placeholder="مثال: 9.5" oninput="updateBadge(&#39;anemiaMPV&#39;, &#39;mpv&#39;)">
+                </div>
+
+                <div style="font-size:0.84rem;font-weight:700;color:var(--primary-dark);margin:14px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--light-gray);"
+                    data-ar="🧬 الصيغة التفصيلية المطلقة لكريات الدم البيضاء (×10³/µL)" data-en="🧬 Absolute WBC Differential (×10³/µL)">🧬 الصيغة التفصيلية المطلقة لكريات الدم البيضاء (×10³/µL)</div>
+
+                <div class="form-group">
+                    <label class="form-label" for="anemiaANC">Absolute Neutrophils — ANC (×10³/µL)</label>
+                    <input type="number" id="anemiaANC" class="form-input" step="0.01" placeholder="مثال: 4.2" oninput="updateBadge(&#39;anemiaANC&#39;, &#39;anc&#39;)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="anemiaALC">Absolute Lymphocytes — ALC (×10³/µL)</label>
+                    <input type="number" id="anemiaALC" class="form-input" step="0.01" placeholder="مثال: 2.1" oninput="updateBadge(&#39;anemiaALC&#39;, &#39;alc&#39;)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="anemiaMonocytes">Absolute Monocytes (×10³/µL)</label>
+                    <input type="number" id="anemiaMonocytes" class="form-input" step="0.01" placeholder="مثال: 0.5" oninput="updateBadge(&#39;anemiaMonocytes&#39;, &#39;monocytes&#39;)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="anemiaEosinophils">Absolute Eosinophils (×10³/µL)</label>
+                    <input type="number" id="anemiaEosinophils" class="form-input" step="0.01" placeholder="مثال: 0.2" oninput="updateBadge(&#39;anemiaEosinophils&#39;, &#39;eosinophils&#39;)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="anemiaBasophils">Absolute Basophils (×10³/µL)</label>
+                    <input type="number" id="anemiaBasophils" class="form-input" step="0.01" placeholder="مثال: 0.05" oninput="updateBadge(&#39;anemiaBasophils&#39;, &#39;basophils&#39;)">
+                </div>
 
                 <div style="font-size:0.84rem;font-weight:700;color:var(--primary-dark);margin:14px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--light-gray);"
                     data-ar="🧲 مخزون الحديد" data-en="🧲 Iron Stores">🧲 مخزون الحديد</div>
@@ -2869,10 +2897,10 @@
             </div>
         </section>
 
-        <!-- THYROID MODULE -->
+        <!-- THYROID & HORMONES MODULE (internal ID 'thyroid' preserved for backward compatibility) -->
         <section id="thyroid" class="module-section">
             <div class="card">
-                <div class="card-title"><span class="icon">🦋</span><span data-ar="تحليل الغدة الدرقية (Thyroid Profile)" data-en="Thyroid Profile Analysis">تحليل الغدة الدرقية (Thyroid Profile)</span></div>
+                <div class="card-title"><span class="icon">🦋</span><span data-ar="تحليل الغدة الدرقية والهرمونات (Thyroid &amp; Hormones)" data-en="Thyroid &amp; Hormones Analysis">تحليل الغدة الدرقية والهرمونات (Thyroid &amp; Hormones)</span></div>
 
                 <div id="thyroid-ocr-mount"></div>
 
@@ -2884,6 +2912,25 @@
                     <label class="form-label" for="thyroidT4">Free T4 (ng/dL)</label>
                     <input type="number" id="thyroidT4" class="form-input" step="0.1" placeholder="مثال: 1.2" oninput="updateBadge(&#39;thyroidT4&#39;, &#39;ft4&#39;)">
                 </div>
+
+                <div style="font-size:0.84rem;font-weight:700;color:var(--primary-dark);margin:14px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--light-gray);"
+                    data-ar="🧬 الهرمونات والمؤشرات الغدية (Endocrine &amp; Hormones)" data-en="🧬 Endocrine &amp; Hormonal Markers">🧬 الهرمونات والمؤشرات الغدية (Endocrine &amp; Hormones)</div>
+
+                <div class="form-group">
+                    <label class="form-label" for="hormoneProlactin">Prolactin (ng/mL)</label>
+                    <input type="number" id="hormoneProlactin" class="form-input" step="0.1" placeholder="مثال: 12.0" oninput="updateBadge(&#39;hormoneProlactin&#39;, &#39;prolactin&#39;)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="hormoneTestosterone">Total Testosterone (ng/dL)</label>
+                    <input type="number" id="hormoneTestosterone" class="form-input" step="0.1" placeholder="مثال: 520" oninput="updateBadge(&#39;hormoneTestosterone&#39;, &#39;testosterone&#39;)">
+                </div>
+                <div class="form-group" id="hormonePSAGroup">
+                    <label class="form-label" for="hormonePSA">Total PSA (ng/mL)</label>
+                    <input type="number" id="hormonePSA" class="form-input" step="0.01" placeholder="مثال: 1.2" oninput="updateBadge(&#39;hormonePSA&#39;, &#39;psa&#39;)">
+                </div>
+                <div id="hormonePSAFemaleNote" style="display:none;margin-bottom:14px;padding:8px 12px;background:var(--bg-surface-alt,#f1f5f9);color:var(--text-muted,#64748b);border-radius:8px;font-size:0.82rem;text-align:start;"
+                    data-ar="ℹ️ تحليل Total PSA خاص بالذكور فقط (غير منطبق للإناث)."
+                    data-en="ℹ️ Total PSA is a male-specific marker (N/A for females).">ℹ️ تحليل Total PSA خاص بالذكور فقط (غير منطبق للإناث).</div>
                 <button class="btn btn-primary" onclick="guardedAnalyze(analyzeThyroid)" data-ar="🔬 تحليل النتائج" data-en="🔬 Analyze Results">🔬 تحليل النتائج</button>
 
                 <div id="thyroidResult" class="result-box">
@@ -3760,6 +3807,14 @@
             return 'male';
         }
 
+        function syncHormoneGenderUI() {
+            const psaGroup = document.getElementById('hormonePSAGroup');
+            const psaNote = document.getElementById('hormonePSAFemaleNote');
+            const isFemale = getEffectiveGender(false) === 'female';
+            if (psaGroup) psaGroup.style.display = isFemale ? 'none' : '';
+            if (psaNote) psaNote.style.display = isFemale ? 'block' : 'none';
+        }
+
         function syncUricGenderUI() {
             const group = document.getElementById('uricGenderGroup');
             const sel = document.getElementById('uricGender');
@@ -3769,6 +3824,7 @@
                 : (typeof _safeStorageGet === 'function' ? _safeStorageGet('session', 'pharmGender', null) : null);
             const hasSessionGender = sessionGender === 'male' || sessionGender === 'female';
             const isEn = typeof currentLang !== 'undefined' && currentLang === 'en';
+            syncHormoneGenderUI();
 
             if (hasSessionGender) {
                 if (sel) sel.value = sessionGender;
@@ -3811,8 +3867,10 @@
                 hdl:        { ...base.hdl },
                 rbc:        { ...base.rbc },
                 ferritin:   { ...base.ferritin },
-                uric:       { ...base.uric },
-                creatinine: { ...base.creatinine }
+                uric:         { ...base.uric },
+                creatinine:   { ...base.creatinine },
+                prolactin:    { ...base.prolactin },
+                testosterone: { ...base.testosterone }
             };
         }
 
@@ -3907,12 +3965,21 @@
             chemALT: 'alt',
             chemAST: 'ast',
             chemAlbumin: 'albumin',
-            chemCRP: 'crp'
+            chemCRP: 'crp',
+            anemiaMPV: 'mpv',
+            anemiaANC: 'anc',
+            anemiaALC: 'alc',
+            anemiaMonocytes: 'monocytes',
+            anemiaEosinophils: 'eosinophils',
+            anemiaBasophils: 'basophils',
+            hormoneProlactin: 'prolactin',
+            hormonePSA: 'psa',
+            hormoneTestosterone: 'testosterone'
         };
 
         // ===== STATUS BADGE GENERATOR =====
         function getStatusBadge(value, type) {
-            if (!value || isNaN(value)) return '';
+            if (value === null || value === undefined || value === '' || isNaN(value)) return '';
 
             const isEn = typeof currentLang !== 'undefined' && currentLang === 'en';
             const lbl = (ar, en) => isEn ? en : ar;
@@ -4117,6 +4184,68 @@
                     const t = LAB_CLINICAL_THRESHOLDS.crp;
                     if (value > t.dangerHigh) { status = 'danger'; text = lbl('مرتفع (مؤشر التهاب)', 'Elevated (Inflammation)'); }
                     else if (value >= t.borderlineHigh) { status = 'warning'; text = lbl('حدودي / مرتفع قليلاً', 'Borderline / Mildly Elevated'); }
+                    break;
+                }
+
+                // MPV & ABSOLUTE WBC DIFFERENTIAL
+                case 'mpv': {
+                    const t = LAB_CLINICAL_THRESHOLDS.mpv;
+                    if (value < t.low) { status = 'warning'; text = lbl('منخفض', 'Low'); }
+                    else if (value > t.high) { status = 'warning'; text = lbl('مرتفع', 'High'); }
+                    break;
+                }
+                case 'anc': {
+                    const t = LAB_CLINICAL_THRESHOLDS.anc;
+                    if (value < t.severeLow) { status = 'danger'; text = lbl('نقص عدلات شديد (< 0.5)', 'Severe Neutropenia (< 0.5)'); }
+                    else if (value < t.low) { status = 'danger'; text = lbl('نقص العدلات (Neutropenia)', 'Low — Neutropenia'); }
+                    else if (value > t.high) { status = value > t.markedHigh ? 'danger' : 'warning'; text = lbl('مرتفع (Neutrophilia)', 'High (Neutrophilia)'); }
+                    break;
+                }
+                case 'alc': {
+                    const t = LAB_CLINICAL_THRESHOLDS.alc;
+                    if (value < t.low) { status = 'warning'; text = lbl('منخفض (Lymphopenia)', 'Low (Lymphopenia)'); }
+                    else if (value > t.high) { status = 'warning'; text = lbl('مرتفع (Lymphocytosis)', 'High (Lymphocytosis)'); }
+                    break;
+                }
+                case 'monocytes': {
+                    const t = LAB_CLINICAL_THRESHOLDS.monocytes;
+                    if (value < t.low) { status = 'warning'; text = lbl('منخفض', 'Low'); }
+                    else if (value > t.high) { status = 'warning'; text = lbl('مرتفع (Monocytosis)', 'High (Monocytosis)'); }
+                    break;
+                }
+                case 'eosinophils': {
+                    const t = LAB_CLINICAL_THRESHOLDS.eosinophils;
+                    if (value > t.high) { status = value > t.markedHigh ? 'danger' : 'warning'; text = lbl('مرتفع (Eosinophilia)', 'High (Eosinophilia)'); }
+                    break;
+                }
+                case 'basophils': {
+                    const t = LAB_CLINICAL_THRESHOLDS.basophils;
+                    if (value > t.high) { status = 'warning'; text = lbl('مرتفع (Basophilia)', 'High (Basophilia)'); }
+                    break;
+                }
+
+                // ENDOCRINE & HORMONES
+                case 'prolactin': {
+                    const r = getGenderRanges(getEffectiveGender(false)).prolactin;
+                    if (value > r.max) { status = value > r.max * 2 ? 'danger' : 'warning'; text = lbl('مرتفع (Hyperprolactinemia)', 'High (Hyperprolactinemia)'); }
+                    else if (value < r.min) { status = 'warning'; text = lbl('منخفض', 'Low'); }
+                    break;
+                }
+                case 'psa': {
+                    if (getEffectiveGender(false) === 'female') {
+                        status = 'normal';
+                        text = lbl('غير منطبق (خاص بالذكور)', 'N/A (Male-specific)');
+                    } else {
+                        const t = LAB_CLINICAL_THRESHOLDS.psa;
+                        if (value > t.highAlert) { status = 'danger'; text = lbl('مرتفع جداً (> 10)', 'Markedly Elevated (> 10)'); }
+                        else if (value >= t.normalMax) { status = 'warning'; text = lbl('مرتفع (≥ 4.0 — يتطلب تقييماً)', 'Elevated (≥ 4.0 — Evaluate)'); }
+                    }
+                    break;
+                }
+                case 'testosterone': {
+                    const r = getGenderRanges(getEffectiveGender(false)).testosterone;
+                    if (value < r.min) { status = 'warning'; text = lbl('منخفض', 'Low'); }
+                    else if (value > r.max) { status = 'warning'; text = lbl('مرتفع', 'High'); }
                     break;
                 }
             }
@@ -4682,6 +4811,12 @@
                 { keys: ['platelet count','platelets','platelet','thrombocytes','thrombocyte','plts','plt'], field: 'anemiaPLT' },
                 { keys: ['serum ferritin','ferritin, serum','ferritin serum','ferritin'], field: 'anemiaFerritin' },
                 { keys: ['serum iron','iron, serum','fe serum','iron level','iron'], field: 'anemiaIron' },
+                { keys: ['mean platelet volume','mpv'], field: 'anemiaMPV' },
+                { keys: ['absolute neutrophil count','absolute neutrophils','neutrophils abs','neutrophil abs','neutrophils#','neutrophils #','neut#','neut #','anc'], field: 'anemiaANC' },
+                { keys: ['absolute lymphocyte count','absolute lymphocytes','lymphocytes abs','lymphocyte abs','lymphocytes#','lymphocytes #','lymph#','lymph #','lym#','lym #','alc'], field: 'anemiaALC' },
+                { keys: ['absolute monocyte count','absolute monocytes','monocytes abs','monocyte abs','monocytes#','monocytes #','mono#','mono #','mon#','mon #'], field: 'anemiaMonocytes' },
+                { keys: ['absolute eosinophil count','absolute eosinophils','eosinophils abs','eosinophil abs','eosinophils#','eosinophils #','eos#','eos #','eosin#'], field: 'anemiaEosinophils' },
+                { keys: ['absolute basophil count','absolute basophils','basophils abs','basophil abs','basophils#','basophils #','baso#','baso #','bas#','bas #'], field: 'anemiaBasophils' },
             ],
             uric: [
                 { keys: ['uric acid','uric','urate'], field: 'uricValue' },
@@ -4689,6 +4824,9 @@
             thyroid: [
                 { keys: ['tsh','thyroid stimulating','thyrotropin'], field: 'thyroidTSH' },
                 { keys: ['free t4','ft4','free thyroxine','t4 free'], field: 'thyroidT4' },
+                { keys: ['serum prolactin','prolactin','prl'], field: 'hormoneProlactin' },
+                { keys: ['total psa','prostate specific antigen','prostate-specific antigen','psa total','psa'], field: 'hormonePSA' },
+                { keys: ['total testosterone','testosterone total','serum testosterone','testosterone'], field: 'hormoneTestosterone' },
             ],
             vitamin: [
                 { keys: ['vitamin d','vit d','25-oh','25 oh','calcidiol','cholecalciferol'], field: 'vitaminD' },
@@ -4729,7 +4867,7 @@
             anemiaHb:       { expected: ['g/dL'],            alt: ['g/L', 'mmol/L'],      uniqueInModule: false },
             anemiaHct:      { expected: ['%'],               alt: ['L/L'],                uniqueInModule: false },
             anemiaRBC:      { expected: ['×10⁶/µL'],         alt: ['10^12/L'],            uniqueInModule: true  },
-            anemiaMCV:      { expected: ['fL'],              alt: [],                     uniqueInModule: true  },
+            anemiaMCV:      { expected: ['fL'],              alt: [],                     uniqueInModule: false },
             anemiaMCH:      { expected: ['pg'],              alt: ['fmol'],               uniqueInModule: true  },
             anemiaMCHC:     { expected: ['g/dL'],            alt: ['g/L'],                uniqueInModule: false },
             anemiaRDW:      { expected: ['%'],               alt: ['fL'],                 uniqueInModule: false },
@@ -4749,8 +4887,17 @@
             chemCreatinine: { expected: ['mg/dL'],           alt: ['µmol/L', 'mmol/L'],   uniqueInModule: false },
             chemALT:        { expected: ['U/L'],             alt: ['IU/L'],               uniqueInModule: false },
             chemAST:        { expected: ['U/L'],             alt: ['IU/L'],               uniqueInModule: false },
-            chemAlbumin:    { expected: ['g/dL'],            alt: ['g/L'],                uniqueInModule: true  },
-            chemCRP:        { expected: ['mg/L'],            alt: ['mg/dL'],              uniqueInModule: true  }
+            chemAlbumin:         { expected: ['g/dL'],            alt: ['g/L'],              uniqueInModule: true  },
+            chemCRP:             { expected: ['mg/L'],            alt: ['mg/dL'],            uniqueInModule: true  },
+            hormoneProlactin:    { expected: ['ng/mL', 'µg/L'],   alt: ['mIU/L', 'µIU/mL'],  uniqueInModule: false },
+            hormonePSA:          { expected: ['ng/mL', 'µg/L'],   alt: [],                   uniqueInModule: false },
+            hormoneTestosterone: { expected: ['ng/dL'],           alt: ['nmol/L', 'ng/mL'],  uniqueInModule: false },
+            anemiaMPV:           { expected: ['fL'],              alt: [],                   uniqueInModule: false },
+            anemiaANC:           { expected: ['×10³/µL'],         alt: ['10^9/L'],           uniqueInModule: false },
+            anemiaALC:           { expected: ['×10³/µL'],         alt: ['10^9/L'],           uniqueInModule: false },
+            anemiaMonocytes:     { expected: ['×10³/µL'],         alt: ['10^9/L'],           uniqueInModule: false },
+            anemiaEosinophils:   { expected: ['×10³/µL'],         alt: ['10^9/L'],           uniqueInModule: false },
+            anemiaBasophils:     { expected: ['×10³/µL'],         alt: ['10^9/L'],           uniqueInModule: false }
         };
 
         const OCR_FIELD_LABELS = {
@@ -4784,8 +4931,17 @@
             chemCreatinine: { ar: 'الكرياتينين (Creatinine)',  en: 'Serum Creatinine' },
             chemALT:        { ar: 'إنزيم الكبد ALT',           en: 'ALT (SGPT)' },
             chemAST:        { ar: 'إنزيم الكبد AST',           en: 'AST (SGOT)' },
-            chemAlbumin:    { ar: 'الألبومين (Albumin)',       en: 'Serum Albumin' },
-            chemCRP:        { ar: 'بروتين سي التفاعلي (CRP)',  en: 'CRP (C-Reactive Protein)' }
+            chemAlbumin:         { ar: 'الألبومين (Albumin)',                en: 'Serum Albumin' },
+            chemCRP:             { ar: 'بروتين سي التفاعلي (CRP)',           en: 'CRP (C-Reactive Protein)' },
+            hormoneProlactin:    { ar: 'هرمون الحليب (Prolactin)',           en: 'Prolactin' },
+            hormonePSA:          { ar: 'مستضد البروستاتا الكلي (Total PSA)', en: 'Total PSA' },
+            hormoneTestosterone: { ar: 'التستوستيرون الكلي (Testosterone)',  en: 'Total Testosterone' },
+            anemiaMPV:           { ar: 'متوسط حجم الصفائح (MPV)',            en: 'MPV' },
+            anemiaANC:           { ar: 'العدلات المطلقة (ANC)',              en: 'Absolute Neutrophils (ANC)' },
+            anemiaALC:           { ar: 'الخلايا الليمفاوية المطلقة (ALC)',   en: 'Absolute Lymphocytes (ALC)' },
+            anemiaMonocytes:     { ar: 'وحيدات النواة المطلقة (Monocytes)',  en: 'Absolute Monocytes' },
+            anemiaEosinophils:   { ar: 'الحمضات المطلقة (Eosinophils)',      en: 'Absolute Eosinophils' },
+            anemiaBasophils:     { ar: 'القعدات المطلقة (Basophils)',        en: 'Absolute Basophils' }
         };
 
         const OCR_FIELD_TO_MODULE = {
@@ -4793,9 +4949,12 @@
             diabetesFBS: 'diabetes', diabetesHbA1c: 'diabetes', diabetesRBS: 'diabetes',
             anemiaHb: 'anemia', anemiaHct: 'anemia', anemiaRBC: 'anemia', anemiaMCV: 'anemia',
             anemiaMCH: 'anemia', anemiaMCHC: 'anemia', anemiaRDW: 'anemia', anemiaWBC: 'anemia',
-            anemiaPLT: 'anemia', anemiaFerritin: 'anemia', anemiaIron: 'anemia',
+            anemiaPLT: 'anemia', anemiaFerritin: 'anemia', anemiaIron: 'anemia', anemiaMPV: 'anemia',
+            anemiaANC: 'anemia', anemiaALC: 'anemia', anemiaMonocytes: 'anemia',
+            anemiaEosinophils: 'anemia', anemiaBasophils: 'anemia',
             uricValue: 'uric',
             thyroidTSH: 'thyroid', thyroidT4: 'thyroid',
+            hormoneProlactin: 'thyroid', hormonePSA: 'thyroid', hormoneTestosterone: 'thyroid',
             vitaminD: 'vitamin', vitaminB12: 'vitamin', mineralMg: 'vitamin',
             chemSodium: 'chemistry', chemPotassium: 'chemistry', chemBUN: 'chemistry',
             chemCreatinine: 'chemistry', chemALT: 'chemistry', chemAST: 'chemistry',
@@ -4840,6 +4999,7 @@
                 .replace(/(^|[\s\d(\[:;,])g\s*m?\s*[\/\\]\s*l(?=$|[\s)\]:;,*#!])/gi, '$1g/L')
                 .replace(/(^|[\s\d(\[:;,])(?:[x×*]\s*)?10\s*(?:\^|\*|e)?\s*(?:6|⁶)\s*[\/\\]\s*(?:(?:u|µ|mc)?\s*l|mm\s*[3³]|cu?mm)(?=$|[\s)\]:;,*#!])/gi, '$1×10⁶/µL')
                 .replace(/(^|[\s\d(\[:;,])(?:m|mill(?:ion)?)\s*[\/\\]\s*(?:(?:u|µ|mc)?\s*l|mm\s*[3³]|cu?mm)(?=$|[\s)\]:;,*#!])/gi, '$1×10⁶/µL')
+                .replace(/(^|[\s\d(\[:;,])(?:[x×*]\s*)?10\s*(?:\^|\*|e)?\s*(?:9|⁹)\s*[\/\\]\s*l(?=$|[\s)\]:;,*#!])/gi, '$1×10³/µL')
                 .replace(/(^|[\s\d(\[:;,])(?:[x×*]\s*)?10\s*(?:\^|\*|e)?\s*(?:3|³)\s*[\/\\]\s*(?:(?:u|µ|mc)?\s*l|mm\s*[3³]|cu?mm)(?=$|[\s)\]:;,*#!])/gi, '$1×10³/µL')
                 .replace(/(^|[\s\d(\[:;,])(?:k|thou(?:sand)?)\s*[\/\\]\s*(?:(?:u|µ|mc)?\s*l|mm\s*[3³]|cu?mm)(?=$|[\s)\]:;,*#!])/gi, '$1×10³/µL')
                 .replace(/(^|[\s\d(\[:;,])m\s*eq\s*[\/\\]\s*l(?=$|[\s)\]:;,*#!])/gi, '$1mEq/L')
@@ -5122,9 +5282,47 @@
             chemCreatinine: /\b(?:bun\s*\/\s*creatinine|urea\s*\/\s*creatinine|creatinine\s+clearance|crcl|egfr|gfr|urine\s+creatinine|urinary\s+creatinine|albumin\s*\/\s*creatinine|acr|uacr|ratio|kinase|cpk)\b/i,
             chemALT:        /\b(?:ast|sgot|aspartate|ast\s*\/\s*alt|alt\s*\/\s*ast|ratio|alkaline|alp|ggt|bilirubin)\b/i,
             chemAST:        /\b(?:alt|sgpt|alanine|ast\s*\/\s*alt|alt\s*\/\s*ast|ratio|alkaline|alp|ggt|bilirubin)\b/i,
-            chemAlbumin:    /\b(?:microalbumin|micro[-\s]?albumin|urine\s+albumin|urinary\s+albumin|albumin\s*\/\s*globulin|a\s*\/\s*g\s*ratio|albumin\s*\/\s*creatinine|acr|uacr|prealbumin|pre[-\s]?albumin|ratio)\b/i,
-            chemCRP:        /\b(?:hs[-\s]?crp|high[-\s]?sensitivity\s+c[-\s]?reactive|cardiac\s+crp|ultrasensitive)\b/i
+            chemAlbumin:         /\b(?:microalbumin|micro[-\s]?albumin|urine\s+albumin|urinary\s+albumin|albumin\s*\/\s*globulin|a\s*\/\s*g\s*ratio|albumin\s*\/\s*creatinine|acr|uacr|prealbumin|pre[-\s]?albumin|ratio)\b/i,
+            chemCRP:             /\b(?:hs[-\s]?crp|high[-\s]?sensitivity\s+c[-\s]?reactive|cardiac\s+crp|ultrasensitive)\b/i,
+            hormoneProlactin:    /\b(?:macroprolactin|monomeric\s+prolactin|peg\s+precipitated|recovery)\b/i,
+            hormonePSA:          /\b(?:free\s*psa|fpsa|f[-\s]?psa|free\s*\/\s*total|psa\s*ratio|%\s*free|psa\s*velocity|psa\s*density)\b/i,
+            hormoneTestosterone: /\b(?:free\s+testosterone|bioavailable\s+testosterone|shbg|sex\s+hormone\s+binding|free\s+androgen|fai|dht|dihydrotestosterone)\b/i,
+            anemiaMPV:           /\b(?:pdw|pct|plateletcrit|p[-\s]?lcc|p[-\s]?lcr)\b/i,
+            anemiaANC:           /(?:%|percent|\bpct\b|\brel(?:ative)?\b)/i,
+            anemiaALC:           /(?:%|percent|\bpct\b|\brel(?:ative)?\b)/i,
+            anemiaMonocytes:     /(?:%|percent|\bpct\b|\brel(?:ative)?\b)/i,
+            anemiaEosinophils:   /(?:%|percent|\bpct\b|\brel(?:ative)?\b)/i,
+            anemiaBasophils:     /(?:%|percent|\bpct\b|\brel(?:ative)?\b)/i
         };
+
+        const ABS_WBC_DIFF_FIELDS = new Set([
+            'anemiaANC', 'anemiaALC', 'anemiaMonocytes', 'anemiaEosinophils', 'anemiaBasophils'
+        ]);
+
+        function convertOcrUnitIfSupported(fieldId, rawValue, detectedUnit) {
+            const val = Number(rawValue);
+            if (!Number.isFinite(val) || !detectedUnit) {
+                return { value: val, unit: detectedUnit, converted: false };
+            }
+            const convMap = (typeof OCR_UNIT_CONVERSIONS !== 'undefined' && OCR_UNIT_CONVERSIONS)
+                ? OCR_UNIT_CONVERSIONS[fieldId]
+                : null;
+            const rule = convMap ? convMap[detectedUnit] : null;
+            if (!rule || !Number.isFinite(rule.factor)) {
+                return { value: val, unit: detectedUnit, converted: false };
+            }
+            const mult = Math.pow(10, typeof rule.decimals === 'number' ? rule.decimals : 2);
+            const convertedValue = Math.round(val * rule.factor * mult) / mult;
+            return {
+                value: convertedValue,
+                unit: rule.toUnit,
+                converted: true,
+                fromUnit: detectedUnit,
+                originalValue: val,
+                noteEn: rule.noteEn || '',
+                noteAr: rule.noteAr || ''
+            };
+        }
 
         // Word-boundary-aware keyword matcher so short tokens (hdl/ldl/tg/hb) never match inside non-hdl/vldl/fasting/hba1c
         function findOcrKeywordMatch(lowerLine, keyword) {
@@ -5402,7 +5600,7 @@
         }
 
         // Structured OCR lab parser (returns { values, meta }) with digit/separator/comparator/unit normalization
-        const GLOBAL_UNAMBIGUOUS_UNITS = new Set(['fL', 'pg', '×10⁶/µL', 'mIU/L', 'µIU/mL', 'ng/dL']);
+        const GLOBAL_UNAMBIGUOUS_UNITS = new Set(['pg', '×10⁶/µL', 'mIU/L', 'µIU/mL']);
         function parseLabTextDetailed(rawText, moduleKeywords, ocrLines, overallConfidence, parseOpts) {
             const globalMode = Boolean(parseOpts && parseOpts.globalMode);
             const normText = normalizeOcrUnits(normalizeOcrDigits(rawText || ''));
@@ -5507,9 +5705,29 @@
                     const immediateAfter = (candidateInAfter && typeof candidate.endIndex === 'number')
                         ? afterSegment.slice(0, Math.min(afterSegment.length, candidate.endIndex + 22))
                         : valueContextForUnit;
-                    const unit = detectOcrUnit(immediateAfter) || detectOcrUnit(valueContextForUnit) || detectOcrUnit(line);
-                    const unitEval = evaluateUnitForField(field, unit);
-                    const inRange = !range || (candidate.value >= range[0] && candidate.value <= range[1]);
+                    const rawUnit = detectOcrUnit(immediateAfter) || detectOcrUnit(valueContextForUnit) || detectOcrUnit(line);
+
+                    // Strict safety guard: never map percentage (%) or ambiguous bare differential lines into absolute WBC diff fields
+                    if (ABS_WBC_DIFF_FIELDS.has(field)) {
+                        const afterValPct = candidateInAfter && typeof candidate.endIndex === 'number'
+                            ? /^\s*(?:%|percent)\b/i.test(afterSegment.slice(candidate.endIndex))
+                            : false;
+                        const hasAbsIndicator = rawUnit === '×10³/µL' || /(?:\b(?:abs(?:olute)?|anc|alc)\b|#)/i.test(localLabel);
+                        if (rawUnit === '%' || afterValPct || !hasAbsIndicator) {
+                            const exKey = field + '|' + line;
+                            if (!seenExcluded.has(exKey)) {
+                                seenExcluded.add(exKey);
+                                excludedLines.push({ fieldId: field, line, matchedKey });
+                            }
+                            continue;
+                        }
+                    }
+
+                    const conv = convertOcrUnitIfSupported(field, candidate.value, rawUnit);
+                    const effValue = conv.value;
+                    const effUnit = conv.unit;
+                    const unitEval = evaluateUnitForField(field, effUnit);
+                    const inRange = !range || (effValue >= range[0] && effValue <= range[1]);
 
                     let score = 10;
                     if (!usedSegIndices.has(sIdx)) score += 10;
@@ -5526,8 +5744,9 @@
                             score,
                             line,
                             matchedKey,
-                            candidate,
-                            unit,
+                            candidate: { ...candidate, value: effValue },
+                            unit: effUnit,
+                            conv,
                             unitEval,
                             confidence: findLineConfidence(lower)
                         };
@@ -5548,6 +5767,10 @@
                         unit: bestMatch.unit,
                         unitStatus: bestMatch.unitEval.status,
                         expectedUnit: bestMatch.unitEval.expected,
+                        convertedFromUnit: bestMatch.conv && bestMatch.conv.converted ? bestMatch.conv.fromUnit : null,
+                        originalRawValue: bestMatch.conv && bestMatch.conv.converted ? bestMatch.conv.originalValue : null,
+                        unitConversionNoteEn: bestMatch.conv && bestMatch.conv.converted ? bestMatch.conv.noteEn : '',
+                        unitConversionNoteAr: bestMatch.conv && bestMatch.conv.converted ? bestMatch.conv.noteAr : '',
                         unitAssisted: false,
                         confidence: bestMatch.confidence,
                         needsReview: Boolean(decCheck.suspicious),
@@ -5818,6 +6041,11 @@
                     notes.push(isEn
                         ? `${fieldLabel}: Unit was not detected in the scan — confirm your lab reports it in (${m.expectedUnit}).`
                         : `${fieldLabel}: لم تُقرأ الوحدة من الصورة — تأكد أن التحليل بوحدة (${m.expectedUnit}).`);
+                }
+                if (m.convertedFromUnit && m.originalRawValue !== null && m.originalRawValue !== undefined) {
+                    notes.push(isEn
+                        ? `${fieldLabel}: ${m.unitConversionNoteEn || `Converted from ${m.convertedFromUnit} to ${m.unit}`} (${m.originalRawValue} ${m.convertedFromUnit} → ${m.value} ${m.unit}).`
+                        : `${fieldLabel}: ${m.unitConversionNoteAr || `تم التحويل من ${m.convertedFromUnit} إلى ${m.unit}`} (${m.originalRawValue} ${m.convertedFromUnit} → ${m.value} ${m.unit}).`);
                 }
             });
 
@@ -8239,12 +8467,15 @@
             const isEn = currentLang === 'en';
             const parsed = readLabFieldsMap([
                 'anemiaHb', 'anemiaHct', 'anemiaRBC', 'anemiaMCV', 'anemiaMCH', 'anemiaMCHC',
-                'anemiaRDW', 'anemiaWBC', 'anemiaPLT', 'anemiaFerritin', 'anemiaIron'
+                'anemiaRDW', 'anemiaWBC', 'anemiaPLT', 'anemiaFerritin', 'anemiaIron',
+                'anemiaMPV', 'anemiaANC', 'anemiaALC', 'anemiaMonocytes', 'anemiaEosinophils', 'anemiaBasophils'
             ]);
             const {
                 anemiaHb: hb, anemiaHct: hct, anemiaRBC: rbc, anemiaMCV: mcv,
                 anemiaMCH: mch, anemiaMCHC: mchc, anemiaRDW: rdw, anemiaWBC: wbc,
-                anemiaPLT: plt, anemiaFerritin: ferritin, anemiaIron: serumIron
+                anemiaPLT: plt, anemiaFerritin: ferritin, anemiaIron: serumIron,
+                anemiaMPV: mpv, anemiaANC: anc, anemiaALC: alc,
+                anemiaMonocytes: mono, anemiaEosinophils: eos, anemiaBasophils: baso
             } = parsed.values;
             const ranges = getGenderRanges(getEffectiveGender(false));
             const isMale = ranges.isMale;
@@ -8438,6 +8669,90 @@
                 html += makeGauge(serumIron, 20, 240, 65, 175, 'µg/dL', 'Serum Iron', 'range_bad');
             }
 
+            // ===== MPV =====
+            if (mpv !== null) {
+                const t = LAB_CLINICAL_THRESHOLDS.mpv;
+                let statusText = T('normal'), statusClass = 'normal';
+                if (mpv < t.low) {
+                    statusText = isEn ? 'Low MPV' : 'انخفاض MPV';
+                    statusClass = 'warning';
+                    recommendations.push(isEn
+                        ? 'Low MPV (<7.5 fL) — interpret alongside total platelet count and clinical context.'
+                        : 'انخفاض MPV (<7.5 fL) — يُفسّر دائماً مع إجمالي الصفائح الدموية والتقييم السريري.');
+                } else if (mpv > t.high) {
+                    statusText = isEn ? 'High MPV' : 'ارتفاع MPV';
+                    statusClass = 'warning';
+                    recommendations.push(isEn
+                        ? 'Elevated MPV (>11.5 fL) — may reflect increased platelet turnover or larger platelets; interpret with total platelet count.'
+                        : 'ارتفاع MPV (>11.5 fL) — قد يعكس زيادة تجدد الصفائح أو كبر حجمها؛ يُفسّر مع إجمالي الصفائح الدموية.');
+                }
+                html += `<div class="result-item"><span class="result-label">MPV <small style="color:#aaa">(${t.low}–${t.high} fL)</small></span><span class="result-value ${statusClass}">${mpv} fL — ${statusText}</span></div>`;
+                html += makeGauge(mpv, 5, 15, t.low, t.high, 'fL', 'MPV', 'range_bad');
+            }
+
+            // ===== Absolute WBC Differential (×10³/µL) =====
+            if (anc !== null) {
+                const t = LAB_CLINICAL_THRESHOLDS.anc;
+                let statusText = T('normal'), statusClass = 'normal';
+                if (anc < t.severeLow) {
+                    statusText = isEn ? 'Severe Neutropenia (< 0.5)' : 'نقص عدلات شديد (< 0.5)';
+                    statusClass = 'danger';
+                    recommendations.push(isEn
+                        ? '🚨 Severe Neutropenia (ANC < 0.5 ×10³/µL) — urgent medical evaluation required due to high risk of serious infection; seek immediate care if fever develops.'
+                        : '🚨 نقص عدلات شديد (ANC < 0.5 ×10³/µL) — يتطلب تقييماً طبياً عاجلاً بسبب ارتفاع خطر العدوى الخطيرة، خاصةً عند ظهور حمى.');
+                } else if (anc < t.low) {
+                    statusText = isEn ? 'Low — Neutropenia' : 'منخفض — نقص العدلات (Neutropenia)';
+                    statusClass = 'danger';
+                    recommendations.push(isEn
+                        ? '⚠️ Neutropenia (ANC < 1.5 ×10³/µL) — review recent infections, offending medications, and consult a physician promptly if fever occurs.'
+                        : '⚠️ نقص العدلات (ANC < 1.5 ×10³/µL) — راجع العدوى الحديثة أو الأدوية المسببة واستشر الطبيب فوراً عند حدوث حمى.');
+                } else if (anc > t.high) {
+                    statusText = isEn ? 'High (Neutrophilia)' : 'مرتفع (Neutrophilia)';
+                    statusClass = anc > t.markedHigh ? 'danger' : 'warning';
+                    recommendations.push(isEn
+                        ? 'Elevated ANC (> 7.5 ×10³/µL) — often reflects bacterial infection, inflammation, stress, or corticosteroids; correlate clinically.'
+                        : 'ارتفاع العدلات المطلقة (> 7.5 ×10³/µL) — قد يشير لعدوى بكتيرية أو التهاب أو إجهاد أو استخدام الكورتيزون.');
+                }
+                html += `<div class="result-item"><span class="result-label">Absolute Neutrophils (ANC) <small style="color:#aaa">(${t.low}–${t.high} ×10³/µL)</small></span><span class="result-value ${statusClass}">${anc} ×10³/µL — ${statusText}</span></div>`;
+                html += makeGauge(anc, 0, 12, t.low, t.high, '×10³/µL', 'ANC', 'range_bad');
+            }
+            if (alc !== null) {
+                const t = LAB_CLINICAL_THRESHOLDS.alc;
+                let statusText = T('normal'), statusClass = 'normal';
+                if (alc < t.low) { statusText = isEn ? 'Low (Lymphopenia)' : 'منخفض (Lymphopenia)'; statusClass = 'warning'; }
+                else if (alc > t.high) { statusText = isEn ? 'High (Lymphocytosis)' : 'مرتفع (Lymphocytosis)'; statusClass = 'warning'; }
+                html += `<div class="result-item"><span class="result-label">Absolute Lymphocytes (ALC) <small style="color:#aaa">(${t.low}–${t.high} ×10³/µL)</small></span><span class="result-value ${statusClass}">${alc} ×10³/µL — ${statusText}</span></div>`;
+                html += makeGauge(alc, 0, 6, t.low, t.high, '×10³/µL', 'ALC', 'range_bad');
+            }
+            if (mono !== null) {
+                const t = LAB_CLINICAL_THRESHOLDS.monocytes;
+                let statusText = T('normal'), statusClass = 'normal';
+                if (mono < t.low) { statusText = isEn ? 'Low' : 'منخفض'; statusClass = 'warning'; }
+                else if (mono > t.high) { statusText = isEn ? 'High (Monocytosis)' : 'مرتفع (Monocytosis)'; statusClass = 'warning'; }
+                html += `<div class="result-item"><span class="result-label">Absolute Monocytes <small style="color:#aaa">(${t.low}–${t.high} ×10³/µL)</small></span><span class="result-value ${statusClass}">${mono} ×10³/µL — ${statusText}</span></div>`;
+                html += makeGauge(mono, 0, 1.6, t.low, t.high, '×10³/µL', 'Monocytes', 'range_bad');
+            }
+            if (eos !== null) {
+                const t = LAB_CLINICAL_THRESHOLDS.eosinophils;
+                let statusText = T('normal'), statusClass = 'normal';
+                if (eos > t.high) {
+                    statusText = isEn ? 'High (Eosinophilia)' : 'مرتفع (Eosinophilia)';
+                    statusClass = eos > t.markedHigh ? 'danger' : 'warning';
+                }
+                html += `<div class="result-item"><span class="result-label">Absolute Eosinophils <small style="color:#aaa">(${t.low}–${t.high} ×10³/µL)</small></span><span class="result-value ${statusClass}">${eos} ×10³/µL — ${statusText}</span></div>`;
+                html += makeGauge(eos, 0, 1.5, 0, t.high, '×10³/µL', 'Eosinophils', 'range_bad');
+            }
+            if (baso !== null) {
+                const t = LAB_CLINICAL_THRESHOLDS.basophils;
+                let statusText = T('normal'), statusClass = 'normal';
+                if (baso > t.high) {
+                    statusText = isEn ? 'High (Basophilia)' : 'مرتفع (Basophilia)';
+                    statusClass = 'warning';
+                }
+                html += `<div class="result-item"><span class="result-label">Absolute Basophils <small style="color:#aaa">(${t.low}–${t.high} ×10³/µL)</small></span><span class="result-value ${statusClass}">${baso} ×10³/µL — ${statusText}</span></div>`;
+                html += makeGauge(baso, 0, 0.5, 0, t.high, '×10³/µL', 'Basophils', 'range_bad');
+            }
+
             if (anemiaType === 'mild_microcytic') {
                 if (mcvEval && mcvEval.isIsolatedMild) {
                     recommendations.push(Tr('mcv_mild_isolated'));
@@ -8463,8 +8778,10 @@
 
         function analyzeThyroid() {
             const isEn = currentLang === 'en';
-            const parsed = readLabFieldsMap(['thyroidTSH', 'thyroidT4']);
-            const { thyroidTSH: tsh, thyroidT4: ft4 } = parsed.values;
+            const parsed = readLabFieldsMap(['thyroidTSH', 'thyroidT4', 'hormoneProlactin', 'hormoneTestosterone', 'hormonePSA']);
+            const { thyroidTSH: tsh, thyroidT4: ft4, hormoneProlactin: prl, hormoneTestosterone: testo, hormonePSA: psa } = parsed.values;
+            const gRanges = getGenderRanges(getEffectiveGender(false));
+            const isMale = gRanges.isMale;
 
             if (parsed.validCount === 0) {
                 if (parsed.invalid.length > 0) {
@@ -8476,7 +8793,10 @@
                 return;
             }
 
-            let html = buildLabValidationWarningHtml(parsed.invalid, isEn, false);
+            let html = ((prl !== null || testo !== null || psa !== null) && isUsingDefaultGender(false))
+                ? buildDefaultGenderNoticeHtml(isEn, false, true)
+                : '';
+            html += buildLabValidationWarningHtml(parsed.invalid, isEn, false);
             let recommendations = [];
             let showThyroidAdvice = false;
 
@@ -8505,6 +8825,58 @@
 
                 html += `<div class="result-item"><span class="result-label">Free T4</span><span class="result-value ${statusClass}">${ft4} ng/dL - ${statusText}</span></div>`;
                 html += makeGauge(ft4, 0.4, 2.5, 0.8, 1.8, 'ng/dL', 'Free T4', 'range_bad');
+            }
+
+            if (prl !== null) {
+                const r = gRanges.prolactin;
+                let statusText = T('normal'), statusClass = 'normal';
+                if (prl > r.max) {
+                    statusText = isEn ? 'High (Hyperprolactinemia)' : 'مرتفع (Hyperprolactinemia)';
+                    statusClass = prl > r.max * 2 ? 'danger' : 'warning';
+                } else if (prl < r.min) {
+                    statusText = isEn ? 'Low' : 'منخفض';
+                    statusClass = 'warning';
+                }
+                const gNote = `(${isMale ? T('male_ref') : (isEn ? 'Female non-pregnant' : 'أنثى غير حامل')}: ${r.rangeText} ng/mL)`;
+                html += `<div class="result-item"><span class="result-label">Prolactin <small style="color:#aaa">${gNote}</small></span><span class="result-value ${statusClass}">${prl} ng/mL — ${statusText}</span></div>`;
+                html += makeGauge(prl, r.scaleMin, r.scaleMax, r.min, r.max, 'ng/mL', 'Prolactin', 'range_bad');
+                recommendations.push(isEn
+                    ? 'Prolactin note: Pregnancy and lactation markedly elevate prolactin; stress, hypothyroidism, and certain medications (e.g., antipsychotics, metoclopramide) can also raise levels (1 ng/mL ≈ 21.2 mIU/L).'
+                    : 'ملاحظة البرولاكتين: يرتفع هرمون الحليب بشكل ملحوظ أثناء الحمل والرضاعة، كما قد يرتفع بسبب التوتر أو خمول الغدة أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد (1 ng/mL ≈ 21.2 mIU/L).');
+            }
+
+            if (testo !== null) {
+                const r = gRanges.testosterone;
+                let statusText = T('normal'), statusClass = 'normal';
+                if (testo < r.min) { statusText = isEn ? 'Low' : 'منخفض'; statusClass = 'warning'; }
+                else if (testo > r.max) { statusText = isEn ? 'High' : 'مرتفع'; statusClass = 'warning'; }
+                const gNote = `(${isMale ? T('male_ref') : T('female_ref')}: ${r.rangeText} ng/dL)`;
+                html += `<div class="result-item"><span class="result-label">Total Testosterone <small style="color:#aaa">${gNote}</small></span><span class="result-value ${statusClass}">${testo} ng/dL — ${statusText}</span></div>`;
+                html += makeGauge(testo, r.scaleMin, r.scaleMax, r.min, r.max, 'ng/dL', 'Total Testosterone', 'range_bad');
+                recommendations.push(isEn
+                    ? 'Total Testosterone note: Early-morning fasting samples (8–10 AM) are recommended for adult men (1 nmol/L ≈ 28.84 ng/dL); confirm low values with a repeat morning test.'
+                    : 'ملاحظة التستوستيرون الكلي: يُفضّل السحب الصباحي (8–10 صباحاً) للرجال البالغين (1 nmol/L ≈ 28.84 ng/dL)، مع تأكيد القيم المنخفضة بإعادة الفحص صباحاً.');
+            }
+
+            if (psa !== null) {
+                if (!isMale) {
+                    html += `<div class="result-item"><span class="result-label">Total PSA</span><span class="result-value normal">${isEn ? 'N/A — Male-specific marker' : 'غير منطبق — تحليل خاص بالذكور'}</span></div>`;
+                } else {
+                    const t = LAB_CLINICAL_THRESHOLDS.psa;
+                    let statusText = T('normal'), statusClass = 'normal';
+                    if (psa > t.highAlert) {
+                        statusText = isEn ? 'Markedly Elevated (> 10 ng/mL)' : 'مرتفع جداً (> 10 ng/mL)';
+                        statusClass = 'danger';
+                    } else if (psa >= t.normalMax) {
+                        statusText = isEn ? 'Elevated (≥ 4.0 ng/mL — Evaluate)' : 'مرتفع (≥ 4.0 ng/mL — يتطلب تقييماً)';
+                        statusClass = 'warning';
+                    }
+                    html += `<div class="result-item"><span class="result-label">Total PSA <small style="color:#aaa">(&lt;${t.normalMax.toFixed(1)} ng/mL)</small></span><span class="result-value ${statusClass}">${psa} ng/mL — ${statusText}</span></div>`;
+                    html += makeGauge(psa, 0, 15, t.normalMax, t.highAlert, 'ng/mL', 'Total PSA', 'high_bad');
+                    recommendations.push(isEn
+                        ? 'Total PSA note: Age-specific reference ranges apply. Elevated PSA is not specific for cancer — benign prostatic hyperplasia (BPH), prostatitis, or recent manipulation/cycling can also elevate levels.'
+                        : 'ملاحظة Total PSA: تُطبّق نطاقات مرجعية حسب العمر، وارتفاع PSA غير خاص بالسرطان وحده — فقد يرتفع بسبب تضخم البروستاتا الحميد (BPH) أو التهاب البروستاتا أو الفحص/المجهود الحديث.');
+                }
             }
 
             html += buildRecBox(recommendations);
@@ -11810,6 +12182,15 @@
                 case 'Albumin':             return { min: 2.0, max: 6.0, warn: 3.5,  danger: 5.0, mode: 'range_bad', rangeText: '3.5–5.0 g/dL' };
                 case 'CRP (C-Reactive Protein)':
                 case 'CRP':                 return { min: 0,   max: 50,  warn: 5.0,  danger: 10.0, mode: 'high_bad', rangeText: '<5.0 mg/L' };
+                case 'MPV':                 return { min: 5,   max: 15,  warn: 7.5,  danger: 11.5, mode: 'range_bad', rangeText: '7.5–11.5 fL' };
+                case 'Absolute Neutrophils (ANC)': return { min: 0, max: 12, warn: 1.5, danger: 7.5, mode: 'range_bad', rangeText: '1.5–7.5 ×10³/µL' };
+                case 'Absolute Lymphocytes (ALC)': return { min: 0, max: 6,  warn: 1.0, danger: 4.0, mode: 'range_bad', rangeText: '1.0–4.0 ×10³/µL' };
+                case 'Absolute Monocytes':   return { min: 0,   max: 1.6, warn: 0.2,  danger: 0.8,  mode: 'range_bad', rangeText: '0.2–0.8 ×10³/µL' };
+                case 'Absolute Eosinophils': return { min: 0,   max: 1.5, warn: 0.0,  danger: 0.5,  mode: 'range_bad', rangeText: '0.0–0.5 ×10³/µL' };
+                case 'Absolute Basophils':   return { min: 0,   max: 0.5, warn: 0.0,  danger: 0.2,  mode: 'range_bad', rangeText: '0.0–0.2 ×10³/µL' };
+                case 'Prolactin':           return { min: r.prolactin.scaleMin, max: r.prolactin.scaleMax, warn: r.prolactin.min, danger: r.prolactin.max, mode: 'range_bad', rangeText: `${r.prolactin.rangeText} ng/mL` };
+                case 'Total Testosterone':  return { min: r.testosterone.scaleMin, max: r.testosterone.scaleMax, warn: r.testosterone.min, danger: r.testosterone.max, mode: 'range_bad', rangeText: `${r.testosterone.rangeText} ng/dL` };
+                case 'Total PSA':           return !r.isMale ? null : { min: 0, max: 15, warn: 4.0, danger: 10.0, mode: 'high_bad', rangeText: '<4.0 ng/mL' };
                 default:                    return null;
             }
         }
@@ -12149,6 +12530,53 @@
                 else if (anemiaIron > 175) { status = 'مرتفع'; statusEn = 'High'; severity = 'warning'; color = '#f39c12'; }
                 pushRow('صورة الدم (CBC)', 'CBC', 'Serum Iron', anemiaIron + ' µg/dL', status, statusEn, severity, color, 'anemiaIron');
             }
+            const anemiaMPV = valOf('anemiaMPV');
+            if (anemiaMPV !== null) {
+                const t = LAB_CLINICAL_THRESHOLDS.mpv;
+                let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
+                if (anemiaMPV < t.low) { status = 'منخفض'; statusEn = 'Low'; severity = 'warning'; color = '#f39c12'; }
+                else if (anemiaMPV > t.high) { status = 'مرتفع'; statusEn = 'High'; severity = 'warning'; color = '#f39c12'; }
+                pushRow('صورة الدم (CBC)', 'CBC', 'MPV', anemiaMPV + ' fL', status, statusEn, severity, color, 'anemiaMPV');
+            }
+            const anemiaANC = valOf('anemiaANC');
+            if (anemiaANC !== null) {
+                const t = LAB_CLINICAL_THRESHOLDS.anc;
+                let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
+                if (anemiaANC < t.severeLow) { status = 'نقص عدلات شديد (< 0.5)'; statusEn = 'Severe Neutropenia (< 0.5)'; severity = 'danger'; color = '#e74c3c'; }
+                else if (anemiaANC < t.low) { status = 'نقص العدلات (Neutropenia)'; statusEn = 'Low — Neutropenia'; severity = 'danger'; color = '#e74c3c'; }
+                else if (anemiaANC > t.high) { status = 'مرتفع (Neutrophilia)'; statusEn = 'High (Neutrophilia)'; severity = anemiaANC > t.markedHigh ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
+                pushRow('صورة الدم (CBC)', 'CBC', 'Absolute Neutrophils (ANC)', anemiaANC + ' ×10³/µL', status, statusEn, severity, color, 'anemiaANC');
+            }
+            const anemiaALC = valOf('anemiaALC');
+            if (anemiaALC !== null) {
+                const t = LAB_CLINICAL_THRESHOLDS.alc;
+                let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
+                if (anemiaALC < t.low) { status = 'منخفض (Lymphopenia)'; statusEn = 'Low (Lymphopenia)'; severity = 'warning'; color = '#f39c12'; }
+                else if (anemiaALC > t.high) { status = 'مرتفع (Lymphocytosis)'; statusEn = 'High (Lymphocytosis)'; severity = 'warning'; color = '#f39c12'; }
+                pushRow('صورة الدم (CBC)', 'CBC', 'Absolute Lymphocytes (ALC)', anemiaALC + ' ×10³/µL', status, statusEn, severity, color, 'anemiaALC');
+            }
+            const anemiaMonocytes = valOf('anemiaMonocytes');
+            if (anemiaMonocytes !== null) {
+                const t = LAB_CLINICAL_THRESHOLDS.monocytes;
+                let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
+                if (anemiaMonocytes < t.low) { status = 'منخفض'; statusEn = 'Low'; severity = 'warning'; color = '#f39c12'; }
+                else if (anemiaMonocytes > t.high) { status = 'مرتفع (Monocytosis)'; statusEn = 'High (Monocytosis)'; severity = 'warning'; color = '#f39c12'; }
+                pushRow('صورة الدم (CBC)', 'CBC', 'Absolute Monocytes', anemiaMonocytes + ' ×10³/µL', status, statusEn, severity, color, 'anemiaMonocytes');
+            }
+            const anemiaEosinophils = valOf('anemiaEosinophils');
+            if (anemiaEosinophils !== null) {
+                const t = LAB_CLINICAL_THRESHOLDS.eosinophils;
+                let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
+                if (anemiaEosinophils > t.high) { status = 'مرتفع (Eosinophilia)'; statusEn = 'High (Eosinophilia)'; severity = anemiaEosinophils > t.markedHigh ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
+                pushRow('صورة الدم (CBC)', 'CBC', 'Absolute Eosinophils', anemiaEosinophils + ' ×10³/µL', status, statusEn, severity, color, 'anemiaEosinophils');
+            }
+            const anemiaBasophils = valOf('anemiaBasophils');
+            if (anemiaBasophils !== null) {
+                const t = LAB_CLINICAL_THRESHOLDS.basophils;
+                let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
+                if (anemiaBasophils > t.high) { status = 'مرتفع (Basophilia)'; statusEn = 'High (Basophilia)'; severity = 'warning'; color = '#f39c12'; }
+                pushRow('صورة الدم (CBC)', 'CBC', 'Absolute Basophils', anemiaBasophils + ' ×10³/µL', status, statusEn, severity, color, 'anemiaBasophils');
+            }
 
             // Uric Acid (unified gender-specific thresholds matching analyzeUric)
             const uricValue = valOf('uricValue');
@@ -12176,6 +12604,34 @@
                 if (thyroidT4 < 0.8) { status = 'منخفض'; statusEn = 'Low'; severity = 'danger'; color = '#e74c3c'; }
                 else if (thyroidT4 > 1.8) { status = 'مرتفع'; statusEn = 'High'; severity = 'warning'; color = '#f39c12'; }
                 pushRow('الغدة', 'Thyroid', 'Free T4', thyroidT4 + ' ng/dL', status, statusEn, severity, color, 'thyroidT4');
+            }
+            const hormoneProlactin = valOf('hormoneProlactin');
+            const hormoneTestosterone = valOf('hormoneTestosterone');
+            const hormonePSA = valOf('hormonePSA');
+            if (hormoneProlactin !== null) {
+                const prlR = getGenderRanges(getEffectiveGender(false)).prolactin;
+                let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
+                if (hormoneProlactin > prlR.max) { status = 'مرتفع (Hyperprolactinemia)'; statusEn = 'High (Hyperprolactinemia)'; severity = hormoneProlactin > prlR.max * 2 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
+                else if (hormoneProlactin < prlR.min) { status = 'منخفض'; statusEn = 'Low'; severity = 'warning'; color = '#f39c12'; }
+                pushRow('الغدة والهرمونات', 'Thyroid & Hormones', 'Prolactin', hormoneProlactin + ' ng/mL', status, statusEn, severity, color, 'hormoneProlactin');
+            }
+            if (hormoneTestosterone !== null) {
+                const tR = getGenderRanges(getEffectiveGender(false)).testosterone;
+                let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
+                if (hormoneTestosterone < tR.min) { status = 'منخفض'; statusEn = 'Low'; severity = 'warning'; color = '#f39c12'; }
+                else if (hormoneTestosterone > tR.max) { status = 'مرتفع'; statusEn = 'High'; severity = 'warning'; color = '#f39c12'; }
+                pushRow('الغدة والهرمونات', 'Thyroid & Hormones', 'Total Testosterone', hormoneTestosterone + ' ng/dL', status, statusEn, severity, color, 'hormoneTestosterone');
+            }
+            if (hormonePSA !== null) {
+                if (getEffectiveGender(false) === 'female') {
+                    pushRow('الغدة والهرمونات', 'Thyroid & Hormones', 'Total PSA', 'N/A', 'غير منطبق (خاص بالذكور)', 'N/A (Male-specific)', 'normal', '#64748b', 'hormonePSA');
+                } else {
+                    const pT = LAB_CLINICAL_THRESHOLDS.psa;
+                    let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
+                    if (hormonePSA > pT.highAlert) { status = 'مرتفع جداً (> 10)'; statusEn = 'Markedly Elevated (> 10)'; severity = 'danger'; color = '#e74c3c'; }
+                    else if (hormonePSA >= pT.normalMax) { status = 'مرتفع (≥ 4.0 — يتطلب تقييماً)'; statusEn = 'Elevated (≥ 4.0 — Evaluate)'; severity = 'warning'; color = '#f39c12'; }
+                    pushRow('الغدة والهرمونات', 'Thyroid & Hormones', 'Total PSA', hormonePSA + ' ng/mL', status, statusEn, severity, color, 'hormonePSA');
+                }
             }
 
             // Vitamins & Minerals
@@ -12388,6 +12844,32 @@
                     } else if (item.test === 'Platelets') {
                         if (val < 150) addRec(CLINICAL.rec.plt_low[langKey]);
                         else if (val > 450) addRec(CLINICAL.rec.plt_high[langKey]);
+                    } else if (item.test === 'MPV' && (val < 7.5 || val > 11.5)) {
+                        addRec(langKey === 'en'
+                            ? 'Abnormal MPV — interpret together with total platelet count and clinical context.'
+                            : 'قيمة MPV خارج النطاق المعتاد — يُفسّر دائماً مع إجمالي الصفائح الدموية والتقييم السريري.');
+                    } else if (item.test === 'Absolute Neutrophils (ANC)') {
+                        if (val < 0.5) {
+                            addRec(langKey === 'en'
+                                ? 'Severe Neutropenia (ANC < 0.5 ×10³/µL) — urgent medical evaluation required due to serious infection risk.'
+                                : 'نقص عدلات شديد (ANC < 0.5 ×10³/µL) — يتطلب تقييماً طبياً عاجلاً بسبب ارتفاع خطر العدوى الخطيرة.');
+                        } else if (val < 1.5) {
+                            addRec(langKey === 'en'
+                                ? 'Neutropenia (ANC < 1.5 ×10³/µL) — review infections and offending medications; seek prompt care if fever develops.'
+                                : 'نقص العدلات (ANC < 1.5 ×10³/µL) — راجع العدوى أو الأدوية المسببة واستشر الطبيب فوراً عند حدوث حمى.');
+                        } else if (val > 7.5) {
+                            addRec(langKey === 'en'
+                                ? 'Elevated ANC (> 7.5 ×10³/µL) — may reflect bacterial infection, inflammation, stress, or steroid use.'
+                                : 'ارتفاع العدلات المطلقة (> 7.5 ×10³/µL) — قد يعكس عدوى بكتيرية أو التهاباً أو إجهاداً أو استخدام الكورتيزون.');
+                        }
+                    } else if (item.test === 'Absolute Lymphocytes (ALC)' && (val < 1.0 || val > 4.0)) {
+                        addRec(langKey === 'en'
+                            ? 'Abnormal ALC — correlate with viral infections, immune status, and full WBC differential.'
+                            : 'قيمة الخلايا الليمفاوية المطلقة (ALC) خارج النطاق — تُفسّر مع العدوى الفيروسية والحالة المناعية وصورة الدم.');
+                    } else if (item.test === 'Absolute Eosinophils' && val > 0.5) {
+                        addRec(langKey === 'en'
+                            ? 'Elevated Eosinophils (> 0.5 ×10³/µL) — consider allergic causes, asthma, parasitic infection, or drug reactions.'
+                            : 'ارتفاع الحمضات المطلقة (> 0.5 ×10³/µL) — قد يرتبط بالحساسية أو الربو أو العدوى الطفيلية أو تفاعل دوائي.');
                     } else if (item.test === 'Ferritin') {
                         const ferEv = evaluateFerritinStatus(val, cbcRanges);
                         if (ferEv.tier === 'depleted') {
@@ -12412,8 +12894,8 @@
                     }
                 }
 
-                // Thyroid
-                if (item.module === 'الغدة' || item.moduleEn === 'Thyroid') {
+                // Thyroid & Hormones
+                if (item.module === 'الغدة' || item.moduleEn === 'Thyroid' || item.module === 'الغدة والهرمونات' || item.moduleEn === 'Thyroid & Hormones') {
                     if (item.test === 'TSH') {
                         if (val > 4.5) {
                             addRec(CLINICAL.rec.hypothyroid[langKey]);
@@ -12425,6 +12907,21 @@
                         addRec(langKey === 'en'
                             ? 'Abnormal Free T4 — interpret together with TSH and thyroid symptoms or levothyroxine/antithyroid dosing with your physician.'
                             : 'قيمة Free T4 خارج النطاق المعتاد — يُفسّر دائماً مع TSH وأعراض الغدة أو جرعة أدوية الغدة الدرقية مع الطبيب.');
+                    } else if (item.test === 'Prolactin') {
+                        addRec(langKey === 'en'
+                            ? 'Prolactin note: Pregnancy and lactation markedly elevate prolactin; stress, hypothyroidism, or certain medications can also raise levels.'
+                            : 'ملاحظة البرولاكتين: يرتفع هرمون الحليب بشكل ملحوظ في الحمل والرضاعة، كما قد يرتفع بسبب التوتر أو خمول الغدة أو بعض الأدوية.');
+                    } else if (item.test === 'Total PSA' && getEffectiveGender(false) !== 'female') {
+                        addRec(langKey === 'en'
+                            ? 'Total PSA note: Age-specific ranges apply; elevated PSA is not specific for cancer (BPH, prostatitis, or recent manipulation can elevate it).'
+                            : 'ملاحظة Total PSA: تُطبّق نطاقات عمرية؛ وارتفاع PSA غير خاص بالسرطان وحده (قد يرتفع مع BPH أو التهاب البروستاتا أو الفحص الحديث).');
+                    } else if (item.test === 'Total Testosterone') {
+                        const tR = cbcRanges.testosterone;
+                        if (tR && (val < tR.min || val > tR.max)) {
+                            addRec(langKey === 'en'
+                                ? 'Total Testosterone outside reference range — confirm with an early-morning sample and clinical evaluation.'
+                                : 'قيمة التستوستيرون الكلي خارج النطاق المرجعي — يُنصح بتأكيدها بعينة صباحية وتقييم طبي.');
+                        }
                     }
                 }
 

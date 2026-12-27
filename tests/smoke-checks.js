@@ -1305,7 +1305,7 @@ function runPharmDSmokeChecks(options) {
 
     runSafe('chem_32_labs_and_calc_transfer', 'ocr', () => {
         const allRangeKeys = Object.keys(OCR_RANGES);
-        const count32Ok = allRangeKeys.length === 32
+        const count32Ok = allRangeKeys.length >= 32
             && allRangeKeys.every(id => Boolean(document.getElementById(id)) && Boolean(INPUT_BADGE_MAP[id]) && Boolean(OCR_FIELD_UNITS[id]) && Boolean(OCR_FIELD_LABELS[id]) && Boolean(OCR_FIELD_TO_MODULE[id]));
         const new3 = ['chemCreatinine', 'chemAlbumin', 'chemCRP'];
         const new3ExclOk = new3.every(id => Boolean(OCR_FIELD_EXCLUSIONS[id]));
@@ -2134,6 +2134,203 @@ function runPharmDSmokeChecks(options) {
             ocrSplitReviewState.activeModule = snapSplitActive;
             ocrSplitReviewState.expanded = snapSplitExpanded;
             ocrSplitReviewState.filterMode = snapSplitFilter;
+        }
+    });
+
+    runSafe('step7_new_analytes_ocr_and_units', 'ocr', () => {
+        const newIds = [
+            'hormoneProlactin', 'hormonePSA', 'hormoneTestosterone',
+            'anemiaMPV', 'anemiaANC', 'anemiaALC', 'anemiaMonocytes', 'anemiaEosinophils', 'anemiaBasophils'
+        ];
+        const totalOk = Object.keys(OCR_RANGES).length === 41
+            && Object.keys(OCR_RANGES_META).length === 41
+            && newIds.every(id =>
+                Boolean(document.getElementById(id))
+                && Boolean(INPUT_BADGE_MAP[id])
+                && Boolean(OCR_FIELD_UNITS[id])
+                && Boolean(OCR_FIELD_LABELS[id])
+                && Boolean(OCR_FIELD_TO_MODULE[id])
+                && Boolean(OCR_FIELD_EXCLUSIONS[id])
+                && OCR_RANGES_META[id]
+                && OCR_RANGES_META[id].source
+                && OCR_RANGES_META[id].lastReviewed === '2026-12'
+            );
+
+        const allKw = getAllLabOcrKeywords();
+        // 1. Canonical units + confounders + % vs absolute WBC diff disambiguation
+        const sample = [
+            'Prolactin 14.5 ng/mL',
+            'Macroprolactin 2.1 ng/mL',
+            'Free PSA 0.35 ng/mL',
+            'Total PSA 2.4 ng/mL',
+            'Free Testosterone 11.2 pg/mL',
+            'Total Testosterone 540 ng/dL',
+            'MCV 88.2 fL',
+            'PLT 240 ×10³/µL',
+            'MPV 9.6 fL',
+            'Neutrophils 65%',
+            'Lymphocytes 28%',
+            'Monocytes 5%',
+            'Eosinophils 1%',
+            'Basophils 1%',
+            'Neutrophils 62',
+            'Absolute Neutrophils (ANC) 4.2 10^3/uL (40-75%)',
+            'LYM# 2.1 10^9/L',
+            'Monocytes Abs 0.5 ×10³/µL',
+            'Eosinophils# 0.25 10^9/L',
+            'Basophils# 0.05 10^3/uL'
+        ].join('\n');
+        const p1 = parseLabTextDetailed(sample, allKw, [], 96, { globalMode: true });
+        const v1 = p1.values || {};
+        const canonOk = v1.hormoneProlactin === 14.5
+            && v1.hormonePSA === 2.4
+            && v1.hormoneTestosterone === 540
+            && v1.anemiaMCV === 88.2
+            && v1.anemiaPLT === 240
+            && v1.anemiaMPV === 9.6
+            && v1.anemiaANC === 4.2
+            && v1.anemiaALC === 2.1
+            && v1.anemiaMonocytes === 0.5
+            && v1.anemiaEosinophils === 0.25
+            && v1.anemiaBasophils === 0.05;
+
+        // 2. Unit conversions: Prolactin mIU/L -> ng/mL, Testosterone nmol/L -> ng/dL
+        const convSample = [
+            'Prolactin 636 mIU/L',
+            'Total Testosterone 15.0 nmol/L'
+        ].join('\n');
+        const p2 = parseLabTextDetailed(convSample, allKw, [], 96, { globalMode: true });
+        const prlConvOk = Math.abs((p2.values.hormoneProlactin || 0) - 30.0) <= 0.1
+            && p2.meta.hormoneProlactin.convertedFromUnit === 'mIU/L'
+            && p2.meta.hormoneProlactin.unit === 'ng/mL';
+        const testConvOk = Math.abs((p2.values.hormoneTestosterone || 0) - 432.6) <= 0.2
+            && p2.meta.hormoneTestosterone.convertedFromUnit === 'nmol/L'
+            && p2.meta.hormoneTestosterone.unit === 'ng/dL';
+
+        // 3. Percentage-only & bare ambiguous WBC differential lines MUST NOT populate absolute fields
+        const pctOnly = parseLabTextDetailed(
+            'Neutrophils 65%\nLymphocytes 28%\nMonocytes 5%\nEosinophils 2%\nBasophils 0.5%\nNeutrophils 62\nLymphocytes 25',
+            allKw, [], 96, { globalMode: true }
+        );
+        const pctBlockedOk = ['anemiaANC', 'anemiaALC', 'anemiaMonocytes', 'anemiaEosinophils', 'anemiaBasophils']
+            .every(id => pctOnly.values[id] === undefined);
+
+        return {
+            pass: totalOk && canonOk && prlConvOk && testConvOk && pctBlockedOk,
+            detail: `total41=${totalOk}, canon=${canonOk}, prlConv=${prlConvOk}(${p2.values.hormoneProlactin}), testConv=${testConvOk}(${p2.values.hormoneTestosterone}), pctBlocked=${pctBlockedOk}`
+        };
+    });
+
+    runSafe('step7_new_analytes_clinical_and_report', 'contracts', () => {
+        const maleR = getGenderRanges('male');
+        const femaleR = getGenderRanges('female');
+        const sexRangesOk = maleR.prolactin.min === 2.0 && maleR.prolactin.max === 18.0
+            && femaleR.prolactin.min === 2.0 && femaleR.prolactin.max === 29.0
+            && maleR.testosterone.min === 300 && maleR.testosterone.max === 1000
+            && femaleR.testosterone.min === 15 && femaleR.testosterone.max === 70;
+
+        const ancSevereBadge = getStatusBadge(0.4, 'anc');
+        const ancLowBadge = getStatusBadge(1.2, 'anc');
+        const eosZeroBadge = getStatusBadge(0, 'eosinophils');
+        const basoZeroBadge = getStatusBadge(0, 'basophils');
+        const mpvHighBadge = getStatusBadge(12.2, 'mpv');
+        const badgesOk = ancSevereBadge.includes('danger') && /0\.5/.test(ancSevereBadge)
+            && ancLowBadge.includes('danger')
+            && eosZeroBadge.includes('status-badge normal')
+            && basoZeroBadge.includes('status-badge normal')
+            && mpvHighBadge.includes('warning');
+
+        const bandsOk = Boolean(getReportReferenceBand({ test: 'Prolactin' }, 'male'))
+            && getReportReferenceBand({ test: 'Prolactin' }, 'female').rangeText === '2.0–29.0 ng/mL'
+            && getReportReferenceBand({ test: 'Total Testosterone' }, 'male').rangeText === '300–1000 ng/dL'
+            && getReportReferenceBand({ test: 'Total PSA' }, 'male').rangeText === '<4.0 ng/mL'
+            && getReportReferenceBand({ test: 'Total PSA' }, 'female') === null
+            && getReportReferenceBand({ test: 'MPV' }).rangeText === '7.5–11.5 fL'
+            && getReportReferenceBand({ test: 'Absolute Neutrophils (ANC)' }).rangeText === '1.5–7.5 ×10³/µL';
+
+        // Report inclusion AR & EN with OCR provenance tag preserved
+        const ids = ['hormoneProlactin', 'hormonePSA', 'hormoneTestosterone', 'anemiaMPV', 'anemiaANC'];
+        const snap = ids.map(id => {
+            const el = document.getElementById(id);
+            return { id, el, value: el ? el.value : '', userEdited: el && el.dataset ? el.dataset.userEdited : undefined };
+        });
+        const snapMeta = {};
+        Object.keys(ocrFieldMeta || {}).forEach(k => { snapMeta[k] = { ...ocrFieldMeta[k] }; });
+        const snapLang = currentLang;
+        const snapGender = userGender;
+        const reportModal = document.getElementById('reportModal');
+        const reportBody = document.getElementById('reportBody');
+        const snapReportOpen = reportModal ? reportModal.classList.contains('show') : false;
+        const snapReportHtml = reportBody ? reportBody.innerHTML : '';
+        const snapOverflow = document.body.style.overflow;
+        try {
+            userGender = 'male';
+            document.getElementById('hormoneProlactin').value = '35';
+            delete document.getElementById('hormoneProlactin').dataset.userEdited;
+            ocrFieldMeta.hormoneProlactin = { value: 35, unit: 'ng/mL', confidence: 95, reviewed: true };
+
+            document.getElementById('hormonePSA').value = '5.2';
+            document.getElementById('hormonePSA').dataset.userEdited = 'true';
+
+            document.getElementById('hormoneTestosterone').value = '250';
+            document.getElementById('hormoneTestosterone').dataset.userEdited = 'true';
+
+            document.getElementById('anemiaMPV').value = '9.4';
+            document.getElementById('anemiaMPV').dataset.userEdited = 'true';
+
+            document.getElementById('anemiaANC').value = '0.4';
+            document.getElementById('anemiaANC').dataset.userEdited = 'true';
+
+            currentLang = 'en';
+            const openedEn = generateReport() === true;
+            const dataEn = collectReportData();
+            const recsEn = getClinicalResponses(dataEn);
+            const prlRow = dataEn.find(r => r.test === 'Prolactin');
+            const psaRow = dataEn.find(r => r.test === 'Total PSA');
+            const ancRow = dataEn.find(r => r.test === 'Absolute Neutrophils (ANC)');
+            const printEn = buildPrintableReportBody(dataEn, recsEn, true, { activeMeds: [], findings: [] }, new Date(2026, 11, 27));
+            const waEn = extractTextFromReport(reportBody);
+            const reportEnOk = openedEn
+                && Boolean(prlRow && prlRow.fromOcr && psaRow && !psaRow.fromOcr && ancRow && ancRow.severity === 'danger')
+                && recsEn.some(r => /pregnancy/i.test(r))
+                && recsEn.some(r => /BPH|prostatitis/i.test(r))
+                && recsEn.some(r => /severe neutropenia/i.test(r))
+                && printEn.includes('Prolactin') && printEn.includes('[OCR]')
+                && waEn.includes('Prolactin') && waEn.includes('[OCR]')
+                && waEn.includes('Total PSA') && waEn.includes('Absolute Neutrophils (ANC)');
+
+            // Female PSA N/A check + AR report
+            userGender = 'female';
+            currentLang = 'ar';
+            const psaFemaleBadge = getStatusBadge(2.1, 'psa');
+            const dataAr = collectReportData();
+            const recsAr = getClinicalResponses(dataAr);
+            const psaFemaleRow = dataAr.find(r => r.test === 'Total PSA');
+            const printAr = buildPrintableReportBody(dataAr, recsAr, false, { activeMeds: [], findings: [] }, new Date(2026, 11, 27));
+            const femalePsaOk = psaFemaleBadge.includes('غير منطبق')
+                && Boolean(psaFemaleRow && psaFemaleRow.value === 'N/A' && psaFemaleRow.status.includes('غير منطبق'))
+                && recsAr.some(r => /الحمل والرضاعة/.test(r))
+                && recsAr.some(r => /نقص عدلات شديد/.test(r))
+                && printAr.includes('مستخرج آلياً');
+
+            return {
+                pass: sexRangesOk && badgesOk && bandsOk && reportEnOk && femalePsaOk,
+                detail: `sexRanges=${sexRangesOk}, badges=${badgesOk}, bands=${bandsOk}, reportEn=${reportEnOk}, femalePsaAr=${femalePsaOk}`
+            };
+        } finally {
+            snap.forEach(({ el, value, userEdited }) => {
+                if (!el) return;
+                el.value = value;
+                if (userEdited !== undefined) el.dataset.userEdited = userEdited;
+                else delete el.dataset.userEdited;
+            });
+            Object.keys(ocrFieldMeta).forEach(k => delete ocrFieldMeta[k]);
+            Object.keys(snapMeta).forEach(k => { ocrFieldMeta[k] = snapMeta[k]; });
+            currentLang = snapLang;
+            userGender = snapGender;
+            if (reportModal) reportModal.classList.toggle('show', snapReportOpen);
+            if (reportBody) reportBody.innerHTML = snapReportHtml;
+            document.body.style.overflow = snapOverflow;
         }
     });
 
