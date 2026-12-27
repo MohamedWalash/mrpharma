@@ -4,6 +4,18 @@ All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this f
 
 ## [Unreleased] — 2026-12-27
 
+### Externalized Clinical Rules & Reference Thresholds (Step 5)
+- **External Data Layer (`data/clinical-rules.js`, `77,048` bytes):** Extracted all clinical rule tables and lab reference thresholds verbatim from `index.html` into `./data/clinical-rules.js`, exposed both as legacy top-level globals (zero caller breakage) and on `window.PHARMD_CLINICAL_RULES` (`version: '1.0.0'`, `lastReviewed: '2026-12'`), with **zero** numeric cutoff, drug pair, severity, or AR/EN wording changes:
+  - **50** drug-drug interaction rules (`MED_INTERACTION_RULES`), each enriched with `severity`, `source`, and `lastReviewed`.
+  - **8** single-medication special timing/spacing rules (`MED_SPECIAL_TIMING_RULES`), each enriched with `severity`, `source`, and `lastReviewed`.
+  - **3** severity metadata definitions (`MED_SEVERITY_META`).
+  - **8** lab-medication cross-alert rules (`LAB_MED_ALERT_RULES` + `LAB_MED_ALERT_FIELD_IDS`, 10 field IDs), each enriched with `severity`, `source`, and `lastReviewed`.
+  - **32** OCR plausibility validation ranges (`OCR_RANGES` + `OCR_RANGES_META` with `unit`, `source`, `lastReviewed`).
+  - **7** sex-stratified lab reference ranges (`LAB_GENDER_RANGES` for `male` and `female`), each enriched with `source` and `lastReviewed`.
+  - **24** top-level clinical threshold/tier definitions (`LAB_CLINICAL_THRESHOLDS`, covering **26** analyte definitions including `diabetes.fbs`, `diabetes.hba1c`, and `diabetes.rbs`), each enriched with `source` and `lastReviewed`.
+- **Synchronous Load & Size Reduction (`index.html`):** Added `<script src="./data/clinical-rules.js"></script>` synchronously before the main inline application `<script>`, removed duplicated inline tables, and wired `getGenderRanges()`, `evaluateLdlStatus()`, `evaluateDiabetesStatus()`, `evaluateFerritinStatus()`, `evaluateMcvStatus()`, `getStatusBadge()`, and `evaluateLabMedicationAlerts()` to consume the externalized data. Reduced `index.html` by **`62,758` bytes** (`948,601` → `885,843` bytes).
+- **Offline PWA Precaching (`sw.js`):** Added `'./data/clinical-rules.js'` to `CORE_ASSETS` and bumped `CORE_CACHE` and `RUNTIME_CACHE` from `v18.3` to **`v18.4`**.
+
 ### Pediatric Antibiotic Dosing Presets & Safety Guards (Step 4)
 - **Pediatric Antibiotic Suspension Presets (`LIQUID_DOSE_PRESETS` in `index.html`):** Added 9 explicit presets organized under `<optgroup>` headers while keeping existing antipyretic presets (`paracetamol_120`, `paracetamol_250`, `paracetamol_drops`, `ibuprofen_100`) and default (`paracetamol_120`, no silent default antibiotic) untouched:
   - **Amoxicillin:** `125 mg/5 mL` & `250 mg/5 mL` standard (`40–50 mg/kg/day` `q8h`/`q12h`, adult max `1500 mg/day`), plus `250 mg/5 mL` high-dose AOM (`80–90 mg/kg/day` `q12h`, adult max `3000 mg/day`).

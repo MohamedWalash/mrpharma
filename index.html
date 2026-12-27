@@ -3360,6 +3360,7 @@
     <div id="printReportContainer" aria-hidden="true"></div>
     <div id="statusToast" class="status-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
+    <script src="./data/clinical-rules.js"></script>
     <script>
 
         // ===== MEDICATION DATABASE =====
@@ -3802,76 +3803,76 @@
 
         function getGenderRanges(gender) {
             const isMale = (gender || getEffectiveGender(false)) === 'male';
+            const base = LAB_GENDER_RANGES[isMale ? 'male' : 'female'];
             return {
                 isMale,
-                hb:         { danger: isMale ? 13.0 : 12.0, warning: isMale ? 13.5 : 12.5, min: isMale ? 10 : 9,  max: isMale ? 17.5 : 15.5, rangeText: isMale ? '13.0–17.5' : '12.0–15.5' },
-                hct:        { danger: isMale ? 39   : 36,   warning: isMale ? 39   : 36,   min: isMale ? 30 : 28, max: isMale ? 54   : 48,   rangeText: isMale ? '39–54%'    : '36–48%' },
-                hdl:        { min:    isMale ? 40   : 50,   optimal: 60,                   rangeText: isMale ? '≥40' : '≥50' },
-                rbc:        { min:    isMale ? 4.5  : 4.1,  max:     isMale ? 5.9  : 5.1,  scaleMin: isMale ? 3.0 : 2.8, scaleMax: isMale ? 7.0 : 6.5, rangeText: isMale ? '4.5–5.9' : '4.1–5.1' },
-                ferritin:   { danger: 15,                   warning: 30,                   min: 0,                max: isMale ? 300  : 200,  rangeText: isMale ? '30–300'    : '30–200' },
-                uric:       { min:    isMale ? 3.5  : 2.5,  max:     isMale ? 7.0  : 6.0,  rangeText: isMale ? '3.5–7.0' : '2.5–6.0' },
-                creatinine: { min:    isMale ? 0.7  : 0.6,  max:     isMale ? 1.3  : 1.1,  lowWarn: isMale ? 0.6 : 0.5, markedHigh: isMale ? 2.0 : 1.8, scaleMin: 0.2, scaleMax: isMale ? 3.0 : 2.8, rangeText: isMale ? '0.7–1.3' : '0.6–1.1' }
+                hb:         { ...base.hb },
+                hct:        { ...base.hct },
+                hdl:        { ...base.hdl },
+                rbc:        { ...base.rbc },
+                ferritin:   { ...base.ferritin },
+                uric:       { ...base.uric },
+                creatinine: { ...base.creatinine }
             };
         }
 
         // ===== SHARED CLINICAL TIER EVALUATORS (Synchronize Badges, Gauges, Full Analysis & Reports) =====
         function evaluateLdlStatus(ldl) {
-            if (ldl >= 190) return { status: 'danger',  color: '#e74c3c', ar: 'مرتفع جداً',      en: 'Very High' };
-            if (ldl >= 160) return { status: 'danger',  color: '#e74c3c', ar: 'مرتفع',           en: 'High' };
-            if (ldl >= 130) return { status: 'warning', color: '#f39c12', ar: 'حدودي مرتفع',     en: 'Borderline High' };
-            if (ldl >= 100) return { status: 'normal',  color: '#27ae60', ar: 'قريب من المثالي', en: 'Near Optimal' };
-            return                 { status: 'normal',  color: '#27ae60', ar: 'مثالي',           en: 'Optimal' };
+            const tiers = LAB_CLINICAL_THRESHOLDS.ldl.tiers;
+            for (let i = 0; i < tiers.length; i++) {
+                const t = tiers[i];
+                if (t.minInclusive === null || ldl >= t.minInclusive) {
+                    return { status: t.status, color: t.color, ar: t.ar, en: t.en };
+                }
+            }
+            const last = tiers[tiers.length - 1];
+            return { status: last.status, color: last.color, ar: last.ar, en: last.en };
         }
 
         function evaluateDiabetesStatus(kind, value) {
-            if (kind === 'fbs') {
-                if (value >= 126) return { status: 'danger',  color: '#e74c3c', tier: 'diabetes',    ar: 'مرتفع — مؤشر سكري (يحتاج تأكيد)', en: 'Elevated — Possible Diabetes (Confirm)' };
-                if (value >= 100) return { status: 'warning', color: '#f39c12', tier: 'prediabetes', ar: 'حدودي مرتفع — نطاق ما قبل السكري', en: 'Borderline — Pre-diabetes Range' };
-                return                   { status: 'normal',  color: '#27ae60', tier: 'normal',      ar: 'طبيعي',                             en: 'Normal' };
+            const key = kind === 'fbs' ? 'fbs' : (kind === 'hba1c' ? 'hba1c' : 'rbs');
+            const tiers = LAB_CLINICAL_THRESHOLDS.diabetes[key].tiers;
+            for (let i = 0; i < tiers.length; i++) {
+                const t = tiers[i];
+                if (t.minInclusive === null || value >= t.minInclusive) {
+                    return { status: t.status, color: t.color, tier: t.tier, ar: t.ar, en: t.en };
+                }
             }
-            if (kind === 'hba1c') {
-                if (value >= 6.5) return { status: 'danger',  color: '#e74c3c', tier: 'diabetes',    ar: 'مرتفع — مؤشر سكري (يحتاج تأكيد)', en: 'Elevated — Possible Diabetes (Confirm)' };
-                if (value >= 5.7) return { status: 'warning', color: '#f39c12', tier: 'prediabetes', ar: 'حدودي مرتفع — نطاق ما قبل السكري', en: 'Borderline — Pre-diabetes Range' };
-                return                   { status: 'normal',  color: '#27ae60', tier: 'normal',      ar: 'طبيعي',                             en: 'Normal' };
-            }
-            // Random Blood Sugar (rbs)
-            if (value >= 200) return { status: 'danger',  color: '#e74c3c', tier: 'rbs_very_high', ar: 'مرتفع جداً — يحتاج تأكيد طبي',     en: 'Very High — Needs Medical Confirmation' };
-            if (value >= 140) return { status: 'warning', color: '#f39c12', tier: 'rbs_high',      ar: 'مرتفع — يحتاج متابعة',             en: 'Elevated — Follow-Up Advised' };
-            return                   { status: 'normal',  color: '#27ae60', tier: 'normal',        ar: 'طبيعي',                             en: 'Normal' };
+            const last = tiers[tiers.length - 1];
+            return { status: last.status, color: last.color, tier: last.tier, ar: last.ar, en: last.en };
         }
 
         function evaluateFerritinStatus(ferritin, ranges) {
             const r = (ranges && ranges.ferritin) ? ranges.ferritin : getGenderRanges(getEffectiveGender(false)).ferritin;
-            if (ferritin < r.danger)  return { status: 'danger',  color: '#e74c3c', tier: 'depleted',   ar: 'نقص مخزون الحديد',          en: 'Depleted Iron Stores' };
-            if (ferritin < r.warning) return { status: 'warning', color: '#f39c12', tier: 'borderline', ar: 'مخزون حديد منخفض / حدودي', en: 'Low / Borderline Iron Stores' };
-            if (ferritin > r.max)     return { status: 'warning', color: '#f39c12', tier: 'elevated',   ar: 'مرتفع (قيّم الالتهاب/المخزون)', en: 'Elevated (Assess Inflammation/Stores)' };
-            return                           { status: 'normal',  color: '#27ae60', tier: 'adequate',   ar: 'طبيعي (مخزون كافٍ)',        en: 'Normal (Adequate Stores)' };
+            const tiers = LAB_CLINICAL_THRESHOLDS.ferritin.tiers;
+            const t = ferritin < r.danger
+                ? tiers.depleted
+                : (ferritin < r.warning ? tiers.borderline : (ferritin > r.max ? tiers.elevated : tiers.adequate));
+            return { status: t.status, color: t.color, tier: t.tier, ar: t.ar, en: t.en };
         }
 
         function evaluateMcvStatus(mcv, hb, ferritin, ranges) {
             const r = ranges || getGenderRanges(getEffectiveGender(false));
+            const cfg = LAB_CLINICAL_THRESHOLDS.mcv;
             const hbNum = typeof hb === 'number' ? hb : parseFloat(hb);
             const ferNum = typeof ferritin === 'number' ? ferritin : parseFloat(ferritin);
             const hbOk = isNaN(hbNum) || hbNum >= r.hb.danger;
             const ferOk = isNaN(ferNum) || ferNum >= r.ferritin.warning;
 
-            if (mcv < 75.0) {
-                return { status: 'danger', color: '#e74c3c', tier: 'microcytic', isIsolatedMild: false, ar: 'Microcytic (صغيرة)', en: 'Microcytic' };
+            if (mcv < cfg.microcyticCutoff) {
+                const t = cfg.tiers.microcytic;
+                return { status: t.status, color: t.color, tier: t.tier, isIsolatedMild: false, ar: t.ar, en: t.en };
             }
-            if (mcv < 80.0) {
-                return {
-                    status: 'warning',
-                    color: '#f39c12',
-                    tier: 'mild_microcytic',
-                    isIsolatedMild: hbOk && ferOk,
-                    ar: 'Microcytic خفيف (75–79.9 fL)',
-                    en: 'Mildly Microcytic (75–79.9 fL)'
-                };
+            if (mcv < cfg.mildMicrocyticCutoff) {
+                const t = cfg.tiers.mild_microcytic;
+                return { status: t.status, color: t.color, tier: t.tier, isIsolatedMild: hbOk && ferOk, ar: t.ar, en: t.en };
             }
-            if (mcv > 100.0) {
-                return { status: 'warning', color: '#f39c12', tier: 'macrocytic', isIsolatedMild: false, ar: 'Macrocytic (كبيرة)', en: 'Macrocytic' };
+            if (mcv > cfg.macrocyticCutoff) {
+                const t = cfg.tiers.macrocytic;
+                return { status: t.status, color: t.color, tier: t.tier, isIsolatedMild: false, ar: t.ar, en: t.en };
             }
-            return { status: 'normal', color: '#27ae60', tier: 'normocytic', isIsolatedMild: false, ar: 'Normocytic', en: 'Normocytic' };
+            const t = cfg.tiers.normocytic;
+            return { status: t.status, color: t.color, tier: t.tier, isIsolatedMild: false, ar: t.ar, en: t.en };
         }
 
         const INPUT_BADGE_MAP = {
@@ -3921,10 +3922,12 @@
 
             switch(type) {
                 // LIPIDS
-                case 'totalCholesterol':
-                    if (value >= 240) { status = 'danger'; text = lbl('مرتفع جداً', 'Very High'); }
-                    else if (value >= 200) { status = 'warning'; text = lbl('حدودي مرتفع', 'Borderline High'); }
+                case 'totalCholesterol': {
+                    const t = LAB_CLINICAL_THRESHOLDS.totalCholesterol;
+                    if (value >= t.dangerHigh) { status = 'danger'; text = lbl('مرتفع جداً', 'Very High'); }
+                    else if (value >= t.warningHigh) { status = 'warning'; text = lbl('حدودي مرتفع', 'Borderline High'); }
                     break;
+                }
                 case 'ldl': {
                     const ev = evaluateLdlStatus(value);
                     status = ev.status;
@@ -3932,17 +3935,19 @@
                     break;
                 }
                 case 'hdl': {
-                    const hdlMin = getGenderRanges(getEffectiveGender(false)).hdl.min;
-                    if (value < hdlMin) { status = 'danger'; text = lbl('منخفض', 'Low'); }
-                    else if (value < 60) { status = 'normal'; text = lbl('مقبول', 'Acceptable'); }
+                    const hdlR = getGenderRanges(getEffectiveGender(false)).hdl;
+                    if (value < hdlR.min) { status = 'danger'; text = lbl('منخفض', 'Low'); }
+                    else if (value < hdlR.optimal) { status = 'normal'; text = lbl('مقبول', 'Acceptable'); }
                     else { status = 'normal'; text = lbl('مثالي', 'Optimal'); }
                     break;
                 }
-                case 'tg':
-                    if (value >= 500) { status = 'danger'; text = lbl('مرتفع جداً', 'Very High'); }
-                    else if (value >= 200) { status = 'warning'; text = lbl('مرتفع', 'High'); }
-                    else if (value >= 150) { status = 'warning'; text = lbl('حدودي', 'Borderline'); }
+                case 'tg': {
+                    const t = LAB_CLINICAL_THRESHOLDS.tg;
+                    if (value >= t.veryHigh) { status = 'danger'; text = lbl('مرتفع جداً', 'Very High'); }
+                    else if (value >= t.high) { status = 'warning'; text = lbl('مرتفع', 'High'); }
+                    else if (value >= t.borderlineHigh) { status = 'warning'; text = lbl('حدودي', 'Borderline'); }
                     break;
+                }
 
                 // DIABETES (unified single-reading screening wording)
                 case 'fbs':
@@ -3979,26 +3984,36 @@
                     text = lbl(mcvEv.ar, mcvEv.en);
                     break;
                 }
-                case 'mch':
-                    if (value < 27.0) { status = value < 24.0 ? 'danger' : 'warning'; text = lbl('منخفض (Hypochromic)', 'Low (Hypochromic)'); }
-                    else if (value > 33.0) { status = 'warning'; text = lbl('مرتفع (Hyperchromic)', 'High (Hyperchromic)'); }
+                case 'mch': {
+                    const t = LAB_CLINICAL_THRESHOLDS.mch;
+                    if (value < t.low) { status = value < t.dangerLow ? 'danger' : 'warning'; text = lbl('منخفض (Hypochromic)', 'Low (Hypochromic)'); }
+                    else if (value > t.high) { status = 'warning'; text = lbl('مرتفع (Hyperchromic)', 'High (Hyperchromic)'); }
                     break;
-                case 'mchc':
-                    if (value < 32.0) { status = value < 30.0 ? 'danger' : 'warning'; text = lbl('منخفض (Hypochromic)', 'Low (Hypochromic)'); }
-                    else if (value > 36.0) { status = 'warning'; text = lbl('مرتفع', 'High'); }
+                }
+                case 'mchc': {
+                    const t = LAB_CLINICAL_THRESHOLDS.mchc;
+                    if (value < t.low) { status = value < t.dangerLow ? 'danger' : 'warning'; text = lbl('منخفض (Hypochromic)', 'Low (Hypochromic)'); }
+                    else if (value > t.high) { status = 'warning'; text = lbl('مرتفع', 'High'); }
                     break;
-                case 'rdw':
-                    if (value > 14.5) { status = value > 16.5 ? 'danger' : 'warning'; text = lbl('مرتفع (Anisocytosis)', 'Elevated (Anisocytosis)'); }
-                    else if (value < 11.5) { status = 'warning'; text = lbl('منخفض', 'Low'); }
+                }
+                case 'rdw': {
+                    const t = LAB_CLINICAL_THRESHOLDS.rdw;
+                    if (value > t.high) { status = value > t.dangerHigh ? 'danger' : 'warning'; text = lbl('مرتفع (Anisocytosis)', 'Elevated (Anisocytosis)'); }
+                    else if (value < t.low) { status = 'warning'; text = lbl('منخفض', 'Low'); }
                     break;
-                case 'wbc':
-                    if (value < 4.0) { status = 'danger'; text = lbl('منخفض — نقص كريات بيضاء (Leukopenia)', 'Low — Leukopenia'); }
-                    else if (value > 11.0) { status = 'danger'; text = lbl('مرتفع — زيادة كريات بيضاء (Leukocytosis)', 'High — Leukocytosis'); }
+                }
+                case 'wbc': {
+                    const t = LAB_CLINICAL_THRESHOLDS.wbc;
+                    if (value < t.low) { status = 'danger'; text = lbl('منخفض — نقص كريات بيضاء (Leukopenia)', 'Low — Leukopenia'); }
+                    else if (value > t.high) { status = 'danger'; text = lbl('مرتفع — زيادة كريات بيضاء (Leukocytosis)', 'High — Leukocytosis'); }
                     break;
-                case 'plt':
-                    if (value < 150) { status = 'danger'; text = lbl('منخفض — نقص صفائح (Thrombocytopenia)', 'Low — Thrombocytopenia'); }
-                    else if (value > 450) { status = value > 600 ? 'danger' : 'warning'; text = lbl('مرتفع — زيادة صفائح (Thrombocytosis)', 'High — Thrombocytosis'); }
+                }
+                case 'plt': {
+                    const t = LAB_CLINICAL_THRESHOLDS.plt;
+                    if (value < t.low) { status = 'danger'; text = lbl('منخفض — نقص صفائح (Thrombocytopenia)', 'Low — Thrombocytopenia'); }
+                    else if (value > t.high) { status = value > t.dangerHigh ? 'danger' : 'warning'; text = lbl('مرتفع — زيادة صفائح (Thrombocytosis)', 'High — Thrombocytosis'); }
                     break;
+                }
                 case 'ferritin': {
                     const ev = evaluateFerritinStatus(value, getGenderRanges(getEffectiveGender(false)));
                     status = ev.status;
@@ -4015,47 +4030,65 @@
                 }
 
                 // THYROID
-                case 'tsh':
-                    if (value > 4.5) { status = 'danger'; text = lbl('خمول', 'Hypothyroid'); }
-                    else if (value < 0.4) { status = 'warning'; text = lbl('نشاط', 'Hyperthyroid'); }
+                case 'tsh': {
+                    const t = LAB_CLINICAL_THRESHOLDS.tsh;
+                    if (value > t.high) { status = 'danger'; text = lbl('خمول', 'Hypothyroid'); }
+                    else if (value < t.low) { status = 'warning'; text = lbl('نشاط', 'Hyperthyroid'); }
                     break;
-                case 'ft4':
-                    if (value < 0.8) { status = 'danger'; text = lbl('منخفض', 'Low'); }
-                    else if (value > 1.8) { status = 'warning'; text = lbl('مرتفع', 'High'); }
+                }
+                case 'ft4': {
+                    const t = LAB_CLINICAL_THRESHOLDS.ft4;
+                    if (value < t.low) { status = 'danger'; text = lbl('منخفض', 'Low'); }
+                    else if (value > t.high) { status = 'warning'; text = lbl('مرتفع', 'High'); }
                     break;
+                }
 
                 // VITAMINS & MINERALS
-                case 'vitaminD':
-                    if (value < 20) { status = 'danger'; text = lbl('نقص حاد', 'Severe Deficiency'); }
-                    else if (value < 30) { status = 'warning'; text = lbl('غير كافٍ', 'Insufficient'); }
+                case 'vitaminD': {
+                    const t = LAB_CLINICAL_THRESHOLDS.vitaminD;
+                    if (value < t.severeLow) { status = 'danger'; text = lbl('نقص حاد', 'Severe Deficiency'); }
+                    else if (value < t.insufficientLow) { status = 'warning'; text = lbl('غير كافٍ', 'Insufficient'); }
                     break;
-                case 'vitaminB12':
-                    if (value < 187) { status = 'danger'; text = lbl('منخفض — نقص B12', 'Low — Deficiency'); }
-                    else if (value < 300) { status = 'warning'; text = lbl('حدودي منخفض', 'Borderline Low'); }
-                    else if (value > 883) { status = 'warning'; text = lbl('مرتفع', 'Elevated'); }
+                }
+                case 'vitaminB12': {
+                    const t = LAB_CLINICAL_THRESHOLDS.vitaminB12;
+                    if (value < t.low) { status = 'danger'; text = lbl('منخفض — نقص B12', 'Low — Deficiency'); }
+                    else if (value < t.borderlineLow) { status = 'warning'; text = lbl('حدودي منخفض', 'Borderline Low'); }
+                    else if (value > t.high) { status = 'warning'; text = lbl('مرتفع', 'Elevated'); }
                     break;
-                case 'magnesium':
-                    if (value < 1.6) { status = value < 1.3 ? 'danger' : 'warning'; text = lbl('منخفض (Hypomagnesemia)', 'Low (Hypomagnesemia)'); }
-                    else if (value > 2.6) { status = value > 3.5 ? 'danger' : 'warning'; text = lbl('مرتفع (Hypermagnesemia)', 'High (Hypermagnesemia)'); }
+                }
+                case 'magnesium': {
+                    const t = LAB_CLINICAL_THRESHOLDS.magnesium;
+                    if (value < t.low) { status = value < t.dangerLow ? 'danger' : 'warning'; text = lbl('منخفض (Hypomagnesemia)', 'Low (Hypomagnesemia)'); }
+                    else if (value > t.high) { status = value > t.dangerHigh ? 'danger' : 'warning'; text = lbl('مرتفع (Hypermagnesemia)', 'High (Hypermagnesemia)'); }
                     break;
-                case 'serumIron':
-                    if (value < 65) { status = value < 45 ? 'danger' : 'warning'; text = lbl('منخفض', 'Low'); }
-                    else if (value > 175) { status = 'warning'; text = lbl('مرتفع', 'High'); }
+                }
+                case 'serumIron': {
+                    const t = LAB_CLINICAL_THRESHOLDS.serumIron;
+                    if (value < t.low) { status = value < t.dangerLow ? 'danger' : 'warning'; text = lbl('منخفض', 'Low'); }
+                    else if (value > t.high) { status = 'warning'; text = lbl('مرتفع', 'High'); }
                     break;
+                }
 
                 // RENAL, LIVER & ELECTROLYTES
-                case 'sodium':
-                    if (value < 136) { status = value < 130 ? 'danger' : 'warning'; text = lbl('منخفض (Hyponatremia)', 'Low (Hyponatremia)'); }
-                    else if (value > 145) { status = value > 150 ? 'danger' : 'warning'; text = lbl('مرتفع (Hypernatremia)', 'High (Hypernatremia)'); }
+                case 'sodium': {
+                    const t = LAB_CLINICAL_THRESHOLDS.sodium;
+                    if (value < t.low) { status = value < t.dangerLow ? 'danger' : 'warning'; text = lbl('منخفض (Hyponatremia)', 'Low (Hyponatremia)'); }
+                    else if (value > t.high) { status = value > t.dangerHigh ? 'danger' : 'warning'; text = lbl('مرتفع (Hypernatremia)', 'High (Hypernatremia)'); }
                     break;
-                case 'potassium':
-                    if (value < 3.5) { status = value < 3.0 ? 'danger' : 'warning'; text = lbl('منخفض (Hypokalemia)', 'Low (Hypokalemia)'); }
-                    else if (value > 5.1) { status = value > 5.5 ? 'danger' : 'warning'; text = lbl('مرتفع (Hyperkalemia)', 'High (Hyperkalemia)'); }
+                }
+                case 'potassium': {
+                    const t = LAB_CLINICAL_THRESHOLDS.potassium;
+                    if (value < t.low) { status = value < t.dangerLow ? 'danger' : 'warning'; text = lbl('منخفض (Hypokalemia)', 'Low (Hypokalemia)'); }
+                    else if (value > t.high) { status = value > t.dangerHigh ? 'danger' : 'warning'; text = lbl('مرتفع (Hyperkalemia)', 'High (Hyperkalemia)'); }
                     break;
-                case 'bun':
-                    if (value > 20) { status = value > 35 ? 'danger' : 'warning'; text = lbl('مرتفع', 'Elevated'); }
-                    else if (value < 6) { status = 'warning'; text = lbl('منخفض', 'Low'); }
+                }
+                case 'bun': {
+                    const t = LAB_CLINICAL_THRESHOLDS.bun;
+                    if (value > t.high) { status = value > t.dangerHigh ? 'danger' : 'warning'; text = lbl('مرتفع', 'Elevated'); }
+                    else if (value < t.low) { status = 'warning'; text = lbl('منخفض', 'Low'); }
                     break;
+                }
                 case 'creatinine': {
                     const r = getGenderRanges(getEffectiveGender(false)).creatinine;
                     if (value > r.markedHigh) { status = 'danger'; text = lbl('مرتفع بشكل ملحوظ', 'Markedly Elevated'); }
@@ -4063,21 +4096,29 @@
                     else if (value < r.lowWarn) { status = 'warning'; text = lbl('منخفض', 'Low'); }
                     break;
                 }
-                case 'alt':
-                    if (value > 55) { status = value > 110 ? 'danger' : 'warning'; text = lbl('مرتفع', 'Elevated'); }
+                case 'alt': {
+                    const t = LAB_CLINICAL_THRESHOLDS.alt;
+                    if (value > t.high) { status = value > t.dangerHigh ? 'danger' : 'warning'; text = lbl('مرتفع', 'Elevated'); }
                     break;
-                case 'ast':
-                    if (value > 40) { status = value > 80 ? 'danger' : 'warning'; text = lbl('مرتفع', 'Elevated'); }
+                }
+                case 'ast': {
+                    const t = LAB_CLINICAL_THRESHOLDS.ast;
+                    if (value > t.high) { status = value > t.dangerHigh ? 'danger' : 'warning'; text = lbl('مرتفع', 'Elevated'); }
                     break;
-                case 'albumin':
-                    if (value < 2.8) { status = 'danger'; text = lbl('منخفض بشكل ملحوظ (Hypoalbuminemia)', 'Markedly Low (Hypoalbuminemia)'); }
-                    else if (value < 3.5) { status = 'warning'; text = lbl('منخفض (Hypoalbuminemia)', 'Low (Hypoalbuminemia)'); }
-                    else if (value > 5.0) { status = 'warning'; text = lbl('مرتفع', 'Elevated'); }
+                }
+                case 'albumin': {
+                    const t = LAB_CLINICAL_THRESHOLDS.albumin;
+                    if (value < t.dangerLow) { status = 'danger'; text = lbl('منخفض بشكل ملحوظ (Hypoalbuminemia)', 'Markedly Low (Hypoalbuminemia)'); }
+                    else if (value < t.low) { status = 'warning'; text = lbl('منخفض (Hypoalbuminemia)', 'Low (Hypoalbuminemia)'); }
+                    else if (value > t.high) { status = 'warning'; text = lbl('مرتفع', 'Elevated'); }
                     break;
-                case 'crp':
-                    if (value > 10.0) { status = 'danger'; text = lbl('مرتفع (مؤشر التهاب)', 'Elevated (Inflammation)'); }
-                    else if (value >= 5.0) { status = 'warning'; text = lbl('حدودي / مرتفع قليلاً', 'Borderline / Mildly Elevated'); }
+                }
+                case 'crp': {
+                    const t = LAB_CLINICAL_THRESHOLDS.crp;
+                    if (value > t.dangerHigh) { status = 'danger'; text = lbl('مرتفع (مؤشر التهاب)', 'Elevated (Inflammation)'); }
+                    else if (value >= t.borderlineHigh) { status = 'warning'; text = lbl('حدودي / مرتفع قليلاً', 'Borderline / Mildly Elevated'); }
                     break;
+                }
             }
 
             return `<span class="status-badge ${status}">${text}</span>`;
@@ -4667,40 +4708,7 @@
         };
 
         // ===== OCR RANGE VALIDATION =====
-        const OCR_RANGES = {
-            lipidTotal:    [50,   600],
-            lipidLDL:      [10,   500],
-            lipidHDL:      [5,    150],
-            lipidTG:       [20,   1500],
-            diabetesFBS:   [30,   800],
-            diabetesHbA1c: [3,    20],
-            diabetesRBS:   [30,   800],
-            anemiaHb:      [3,    25],
-            anemiaHct:     [10,   70],
-            anemiaRBC:     [1.5,  9.0],
-            anemiaMCV:     [40,   150],
-            anemiaMCH:     [15,   45],
-            anemiaMCHC:    [24,   42],
-            anemiaRDW:     [8,    35],
-            anemiaWBC:     [0.5,  100],
-            anemiaPLT:     [10,   1500],
-            anemiaFerritin:[1,    2000],
-            anemiaIron:    [10,   400],
-            uricValue:     [0.5,  20],
-            thyroidTSH:    [0.001,100],
-            thyroidT4:     [0.1,  10],
-            vitaminD:      [1,    300],
-            vitaminB12:    [50,   2500],
-            mineralMg:     [0.5,  10],
-            chemSodium:    [100,  180],
-            chemPotassium: [1.5,  9.0],
-            chemBUN:       [1,    180],
-            chemCreatinine:[0.1,  25],
-            chemALT:       [1,    3000],
-            chemAST:       [1,    3000],
-            chemAlbumin:   [1.0,  7.0],
-            chemCRP:       [0.1,  500]
-        };
+        // Externalized to ./data/clinical-rules.js (OCR_RANGES + OCR_RANGES_META)
 
         // ===== OCR NORMALIZATION, UNIT MATCHING & VERIFICATION LAYER =====
         // Stores per-field OCR metadata (comparator, unit, confidence), protected manual notices and per-module banners
@@ -10458,631 +10466,13 @@
             return n.replace(/[^a-z0-9]+/g, '_');
         }
 
-        const MED_SEVERITY_META = {
-            warning: {
-                rank: 1,
-                icon: '⚠️',
-                labelAr: 'تحذير تداخل دوائي',
-                labelEn: 'Interaction Warning',
-                color: '#c0392b',
-                bg: '#fdecea',
-                border: '#e74c3c'
-            },
-            spacing: {
-                rank: 2,
-                icon: '⏰',
-                labelAr: 'فاصل زمني وتوقيت الجرعة',
-                labelEn: 'Dosing Timing & Separation',
-                color: '#856404',
-                bg: '#fff8e1',
-                border: '#f39c12'
-            },
-            note: {
-                rank: 3,
-                icon: 'ℹ️',
-                labelAr: 'ملاحظة إكلينيكية ومتابعة',
-                labelEn: 'Clinical & Monitoring Note',
-                color: '#145a9e',
-                bg: '#e8f4fd',
-                border: '#1a6fc4'
-            }
-        };
+        // Externalized to ./data/clinical-rules.js (MED_SEVERITY_META)
 
         // Pair / group rules across the expanded 54-med DB (groupA any-match + groupB any-match, distinct meds)
-        const MED_INTERACTION_RULES = [
-            // --- Thyroid / Levothyroxine spacing & interactions ---
-            {
-                id: 'levo_iron',
-                type: 'spacing',
-                groupA: ['levothyroxine'],
-                groupB: ['iron_polymaltose', 'iron_salt'],
-                titleAr: 'ليفوثيروكسين + الحديد (فاصل 4 ساعات)',
-                titleEn: 'Levothyroxine + Iron (4-Hour Separation)',
-                detailAr: 'يرتبط الحديد بدواء الغدة الدرقية في الجهاز الهضمي ويقلل امتصاصه. يُنصح بتناول ليفوثيروكسين صباحاً على معدة فارغة قبل الإفطار بـ 30-60 دقيقة، والفصل عن الحديد بـ 4 ساعات على الأقل.',
-                detailEn: 'Iron binds levothyroxine in the GI tract and markedly lowers absorption. Take levothyroxine in the morning on an empty stomach (30-60 min before breakfast) and separate from iron by at least 4 hours.'
-            },
-            {
-                id: 'levo_calcium',
-                type: 'spacing',
-                groupA: ['levothyroxine'],
-                groupB: ['calcium_vitd'],
-                titleAr: 'ليفوثيروكسين + الكالسيوم وفيتامين د (فاصل 4 ساعات)',
-                titleEn: 'Levothyroxine + Calcium/Vitamin D (4-Hour Separation)',
-                detailAr: 'يقلل الكالسيوم امتصاص ليفوثيروكسين عند تناولهما معاً. افصل بين الجرعتين بـ 4 ساعات على الأقل (ليفوثيروكسين صباحاً، والكالسيوم مع الغداء أو العشاء).',
-                detailEn: 'Calcium reduces levothyroxine absorption when co-administered. Separate doses by at least 4 hours (levothyroxine early morning, calcium with lunch or dinner).'
-            },
-            {
-                id: 'levo_magnesium',
-                type: 'spacing',
-                groupA: ['levothyroxine'],
-                groupB: ['magnesium'],
-                titleAr: 'ليفوثيروكسين + المغنيسيوم (فاصل 4 ساعات)',
-                titleEn: 'Levothyroxine + Magnesium (4-Hour Separation)',
-                detailAr: 'قد تقلل أملاح المغنيسيوم امتصاص ليفوثيروكسين. يُفضل تناول ليفوثيروكسين صباحاً على الريق والمغنيسيوم مساءً بفاصل لا يقل عن 4 ساعات.',
-                detailEn: 'Magnesium salts can impair levothyroxine absorption. Take levothyroxine in the morning on an empty stomach and magnesium in the evening (at least 4 hours apart).'
-            },
-            {
-                id: 'levo_antithyroid',
-                type: 'warning',
-                groupA: ['levothyroxine'],
-                groupB: ['carbimazole', 'ptu'],
-                titleAr: 'ليفوثيروكسين + مضاد نشاط الغدة (تأكيد الخطة العلاجية)',
-                titleEn: 'Levothyroxine + Antithyroid Agent (Confirm Regimen)',
-                detailAr: 'للدواءين تأثيران متعاكسان على هرمون الغدة (قد يُجمعان أحياناً في بروتوكول علاجي محدد). يُنصح بتأكيد استمرار كليهما مع طبيب الغدد الصماء ومتابعة TSH و Free T4.',
-                detailEn: 'These agents have opposing thyroid effects (occasionally paired intentionally in block-and-replace regimens). Confirm with your endocrinologist and monitor TSH/Free T4.'
-            },
-            {
-                id: 'dup_antithyroid',
-                type: 'warning',
-                groupA: ['carbimazole'],
-                groupB: ['ptu'],
-                titleAr: 'تكرار مضادات نشاط الغدة (Carbimazole + PTU)',
-                titleEn: 'Duplicate Antithyroid Therapy (Carbimazole + PTU)',
-                detailAr: 'لا يُجمع عادة بين دواءين مثبطين للغدة معاً لزيادة خطر الآثار الجانبية على الكبد وكريات الدم. يرجى مراجعة الطبيب لتأكيد الدواء المعتمد حالياً.',
-                detailEn: 'Concurrent use of two antithyroid drugs is generally avoided due to increased hepatic and hematologic risks. Verify your active prescription with your physician.'
-            },
-            // --- Mineral / Antibiotic / Supplement spacing ---
-            {
-                id: 'iron_calcium',
-                type: 'spacing',
-                groupA: ['iron_polymaltose', 'iron_salt'],
-                groupB: ['calcium_vitd'],
-                titleAr: 'الحديد + الكالسيوم (فاصل ساعتين على الأقل)',
-                titleEn: 'Iron + Calcium (At Least 2-Hour Separation)',
-                detailAr: 'ينافس الكالسيوم امتصاص الحديد في الأمعاء. يُنصح بالفصل بين مكمل الحديد ومكمل الكالسيوم بـ 2 ساعة على الأقل لتحسين الاستفادة من كليهما.',
-                detailEn: 'Calcium competes with iron for intestinal absorption. Separate iron and calcium supplements by at least 2 hours for optimal absorption.'
-            },
-            {
-                id: 'cipro_cations',
-                type: 'spacing',
-                groupA: ['ciprofloxacin'],
-                groupB: ['iron_polymaltose', 'iron_salt', 'calcium_vitd', 'magnesium'],
-                titleAr: 'سيبروفلوكساسين + الحديد/الكالسيوم/المغنيسيوم (فاصل 2–6 ساعات)',
-                titleEn: 'Ciprofloxacin + Iron/Calcium/Magnesium (2–6 Hour Separation)',
-                detailAr: 'ترتبط المعادن (الحديد، الكالسيوم، المغنيسيوم) بـ Ciprofloxacin وتُضعف فعاليته بشكل ملحوظ. يُؤخذ Ciprofloxacin قبل المعادن بساعتين على الأقل أو بعدها بـ 6 ساعات.',
-                detailEn: 'Polyvalent minerals (iron, calcium, magnesium) chelate ciprofloxacin and sharply reduce antibiotic absorption. Take ciprofloxacin at least 2 hours before or 6 hours after these supplements.'
-            },
-            {
-                id: 'azithro_magnesium',
-                type: 'spacing',
-                groupA: ['azithromycin'],
-                groupB: ['magnesium'],
-                titleAr: 'أزيثرومايسين + المغنيسيوم (فاصل ساعتين)',
-                titleEn: 'Azithromycin + Magnesium (2-Hour Separation)',
-                detailAr: 'قد يقلل المغنيسيوم أو مضادات الحموضة المحتوية عليه من قمة امتصاص Azithromycin. افصل بين الجرعتين بساعتين على الأقل.',
-                detailEn: 'Magnesium-containing supplements or antacids may reduce peak azithromycin levels. Separate doses by at least 2 hours.'
-            },
-            {
-                id: 'cipro_azithro',
-                type: 'warning',
-                groupA: ['ciprofloxacin'],
-                groupB: ['azithromycin'],
-                titleAr: 'سيبروفلوكساسين + أزيثرومايسين (تحذير إطالة QT)',
-                titleEn: 'Ciprofloxacin + Azithromycin (Additive QT-Prolongation Caution)',
-                detailAr: 'قد يؤدي الجمع بين Ciprofloxacin و Azithromycin إلى زيادة خطر إطالة فترة QT واضطراب نظم القلب، خصوصاً مع أمراض القلب أو نقص البوتاسيوم/المغنيسيوم. يُنصح بمراجعة الطبيب قبل الجمع.',
-                detailEn: 'Combining ciprofloxacin and azithromycin may increase additive QT-prolongation risk, especially with cardiac history or electrolyte disturbances. Confirm necessity with a physician.'
-            },
-            {
-                id: 'cipro_nsaid',
-                type: 'warning',
-                groupA: ['ciprofloxacin'],
-                groupB: ['ibuprofen', 'diclofenac'],
-                titleAr: 'سيبروفلوكساسين + مسكنات NSAIDs (حذر عصبي)',
-                titleEn: 'Ciprofloxacin + NSAIDs (CNS Stimulation Caution)',
-                detailAr: 'الجمع بين الفلوروكينولونات (Ciprofloxacin) ومسكنات الالتهاب (Ibuprofen/Diclofenac) قد يزيد خطر التنبيه العصبي أو خفض عتبة التشنجات لدى المعرضين لذلك. يُفضل Paracetamol كبديل مسكن عند الحاجة.',
-                detailEn: 'Combining fluoroquinolones (ciprofloxacin) with NSAIDs (ibuprofen/diclofenac) may increase CNS stimulation or lower seizure threshold in susceptible patients. Paracetamol is often a safer analgesic option.'
-            },
-            {
-                id: 'semaglutide_insulin',
-                type: 'warning',
-                groupA: ['semaglutide'],
-                groupB: ['insulin_glargine'],
-                titleAr: 'أوزمبيك (Semaglutide) + لانتوس (مراقبة هبوط السكر)',
-                titleEn: 'Ozempic (Semaglutide) + Lantus (Hypoglycemia Caution)',
-                detailAr: 'الجمع بين Semaglutide والأنسولين القاعدي قد يرفع احتمالية هبوط السكر؛ قد يناقش الطبيب تعديل جرعة الأنسولين مع مراقبة سكر الدم بانتظام.',
-                detailEn: 'Combining semaglutide with basal insulin increases hypoglycemia risk; physicians often review basal insulin dosing and advise closer blood-glucose monitoring.'
-            },
-            {
-                id: 'cipro_dysglycemia',
-                type: 'note',
-                groupA: ['ciprofloxacin'],
-                groupB: ['metformin', 'empagliflozin', 'sitagliptin', 'insulin_glargine', 'semaglutide'],
-                titleAr: 'سيبروفلوكساسين + أدوية السكري (متابعة تقلبات السكر)',
-                titleEn: 'Ciprofloxacin + Diabetes Medications (Blood-Glucose Monitoring)',
-                detailAr: 'قد يسبب Ciprofloxacin تقلبات في مستوى سكر الدم (هبوطاً أو ارتفاعاً) خاصة مع الأنسولين أو أدوية السكري. راقب قياسات السكر بصورة أقرب خلال فترة المضاد الحيوي.',
-                detailEn: 'Fluoroquinolones such as ciprofloxacin can occasionally cause blood-glucose fluctuations (hypo- or hyperglycemia), especially with insulin or antidiabetics. Monitor glucose more closely during therapy.'
-            },
-            {
-                id: 'semaglutide_oral_timing',
-                type: 'spacing',
-                groupA: ['semaglutide'],
-                groupB: ['levothyroxine', 'ciprofloxacin', 'azithromycin'],
-                titleAr: 'أوزمبيك (Semaglutide) + أدوية حساسة لتوقيت الامتصاص',
-                titleEn: 'Ozempic (Semaglutide) + Timing-Sensitive Oral Drugs',
-                detailAr: 'يبطئ Semaglutide تفريغ المعدة، ما قد يؤثر طفيفاً على سرعة امتصاص بعض الأدوية الفموية مثل Levothyroxine. التزم بجرعة الغدة صباحاً على الريق وراقب التحاليل الدورية.',
-                detailEn: 'Semaglutide slows gastric emptying, which may subtly affect absorption timing of narrow-window oral medications such as levothyroxine. Keep fasting morning timing and monitor labs as scheduled.'
-            },
-            // --- Gout & Uric Acid interactions ---
-            {
-                id: 'colchicine_statins',
-                type: 'warning',
-                groupA: ['colchicine'],
-                groupB: ['atorvastatin', 'rosuvastatin'],
-                titleAr: 'كولشيسين + أدوية الستاتين (مراقبة آلام العضلات)',
-                titleEn: 'Colchicine + Statins (Myopathy Risk Monitoring)',
-                detailAr: 'قد يرفع الجمع بين Colchicine و Atorvastatin/Rosuvastatin احتمالية آلام أو ضعف العضلات، خاصة عند ضعف وظائف الكلى. راجع الطبيب أو الصيدلي فوراً عند ظهور ألم عضلي غير معتاد.',
-                detailEn: 'Combining colchicine with atorvastatin or rosuvastatin increases the risk of muscle pain or myopathy, especially with reduced renal function. Promptly report unexplained muscle pain or weakness.'
-            },
-            {
-                id: 'colchicine_azithromycin',
-                type: 'warning',
-                groupA: ['colchicine'],
-                groupB: ['azithromycin'],
-                titleAr: 'كولشيسين + أزيثرومايسين (تداخل استقلابي محتمل)',
-                titleEn: 'Colchicine + Azithromycin (Potential Level Elevation)',
-                detailAr: 'قد يرفع Azithromycin مستوى Colchicine في الدم ويزيد خطر أعراضه الجانبية الهضمية أو العضلية. يُنصح بمراجعة الطبيب أو الصيدلي لضبط الجرعة أو البديل المناسب.',
-                detailEn: 'Azithromycin can raise colchicine exposure via P-gp interaction, increasing risk of GI or muscle toxicity. Consult a physician or pharmacist before combining.'
-            },
-            {
-                id: 'dup_gout_ult',
-                type: 'warning',
-                groupA: ['allopurinol'],
-                groupB: ['febuxostat'],
-                titleAr: 'تكرار خافضات اليوريك (Allopurinol + Febuxostat)',
-                titleEn: 'Duplicate Urate-Lowering Therapy (Allopurinol + Febuxostat)',
-                detailAr: 'يعمل الدواءان بنفس الآلية (مثبطات Xanthine Oxidase) ولا يُجمعان معاً. يُرجى مراجعة الطبيب لتأكيد الدواء الفعّال في خطتك العلاجية.',
-                detailEn: 'Both medications inhibit xanthine oxidase and are not combined together. Confirm with your physician which single agent is intended.'
-            },
-            {
-                id: 'allopurinol_augmentin',
-                type: 'warning',
-                groupA: ['allopurinol'],
-                groupB: ['augmentin'],
-                titleAr: 'ألوبيورينول + أوجمنتين (زيادة احتمالية الطفح الجلدي)',
-                titleEn: 'Allopurinol + Augmentin (Increased Rash Risk)',
-                detailAr: 'يزيد التزامن بين Allopurinol ومشتقات الأموكسيسيلين (Augmentin) من احتمالية ظهور طفح جلدي. راقب الجلد وأبلغ الطبيب عند ملاحظة أي طفح جديد.',
-                detailEn: 'Co-administration of allopurinol with amoxicillin-containing antibiotics (Augmentin) increases the likelihood of skin rash. Monitor closely and seek advice if a rash appears.'
-            },
-            {
-                id: 'gout_codiovan',
-                type: 'note',
-                groupA: ['allopurinol', 'febuxostat'],
-                groupB: ['codiovan'],
-                titleAr: 'علاج اليوريك + كو-ديوفان (مدرّ الثيازيد)',
-                titleEn: 'Urate-Lowering Therapy + Co-Diovan (Thiazide Component)',
-                detailAr: 'يحتوي Co-Diovan على مدرّ بول ثيازيدي قد يرفع حمض اليوريك قليلاً ويقلل استجابة العلاج. يُنصح بمتابعة مستوى اليوريك أسيد دورياً مع الطبيب.',
-                detailEn: 'Co-Diovan contains a thiazide diuretic that can elevate uric acid and attenuate urate-lowering therapy. Periodic uric acid follow-up is advisable.'
-            },
-            {
-                id: 'gout_ult_colchicine',
-                type: 'note',
-                groupA: ['allopurinol', 'febuxostat'],
-                groupB: ['colchicine'],
-                titleAr: 'خافض اليوريك + كولشيسين (توليفة وقائية شائعة)',
-                titleEn: 'Urate-Lowering Agent + Colchicine (Common Prophylaxis)',
-                detailAr: 'تُستخدم جرعة منخفضة من Colchicine أحياناً مع بداية Allopurinol أو Febuxostat لتقليل نوبات النقرس المبدئية. حافظ على شرب 2-3 لتر ماء يومياً وتابع مع طبيبك.',
-                detailEn: 'Low-dose colchicine is commonly prescribed alongside newly started allopurinol or febuxostat to prevent flares. Stay well hydrated (2-3 L/day) and monitor GI tolerance.'
-            },
-            // --- Cardiovascular, Renal, Pain & Duplication Warnings ---
-            {
-                id: 'nsaid_arb',
-                type: 'warning',
-                groupA: ['ibuprofen', 'diclofenac'],
-                groupB: ['losartan', 'codiovan'],
-                titleAr: 'مسكنات NSAIDs + أدوية الضغط ARB/مدرّات البول',
-                titleEn: 'NSAIDs + ARB / Diuretic Antihypertensives',
-                detailAr: 'قد تقلل مسكنات الالتهاب (Ibuprofen/Diclofenac) فعالية Losartan أو Co-Diovan وتزيد الضغط على الكلى (خاصة مع وجود مدرّ البول). تجنّب الاستخدام المتكرر دون استشارة طبية.',
-                detailEn: 'NSAIDs (ibuprofen/diclofenac) may blunt blood-pressure control from losartan or Co-Diovan and increase renal stress (especially with a diuretic). Avoid prolonged use without clinical review.'
-            },
-            {
-                id: 'nsaid_sglt2',
-                type: 'warning',
-                groupA: ['ibuprofen', 'diclofenac'],
-                groupB: ['empagliflozin'],
-                titleAr: 'مسكنات NSAIDs + جارديانس (مراقبة السوائل والكلى)',
-                titleEn: 'NSAIDs + Jardiance (Hydration & Renal Caution)',
-                detailAr: 'الجمع بين مسكنات NSAIDs و Empagliflozin قد يزيد خطر الجفاف أو إجهاد الكلى خصوصاً أثناء المرض. حافظ على الترطيب وناقش البدائل المسكنة مع الصيدلي.',
-                detailEn: 'Combining NSAIDs with empagliflozin may increase risk of dehydration or renal stress, especially during acute illness. Maintain hydration and review safer analgesic options.'
-            },
-            {
-                id: 'dup_nsaids',
-                type: 'warning',
-                groupA: ['ibuprofen'],
-                groupB: ['diclofenac'],
-                titleAr: 'تكرار مسكنات الالتهاب (Ibuprofen + Diclofenac)',
-                titleEn: 'Duplicate NSAIDs (Ibuprofen + Diclofenac)',
-                detailAr: 'تناول نوعين من مسكنات NSAIDs معاً يضاعف خطر قرحة المعدة وإجهاد الكلى دون فائدة إضافية. يُنصح بالاكتفاء بمسكن واحد فقط حسب إرشاد الطبيب أو الصيدلي.',
-                detailEn: 'Taking two systemic NSAIDs concurrently increases GI ulcer/bleeding and renal risks without added benefit. Avoid combining ibuprofen and diclofenac.'
-            },
-            {
-                id: 'dup_statins',
-                type: 'warning',
-                groupA: ['atorvastatin'],
-                groupB: ['rosuvastatin'],
-                titleAr: 'تكرار أدوية الستاتين (Atorvastatin + Rosuvastatin)',
-                titleEn: 'Duplicate Statin Therapy (Atorvastatin + Rosuvastatin)',
-                detailAr: 'ينتمي الدواءان لنفس الفئة الخافضة للكوليسترول؛ الجمع بينهما يرفع خطر آلام العضلات وارتفاع إنزيمات الكبد. تأكد من الدواء الموصوف حالياً.',
-                detailEn: 'Both medications are statins; taking two statins increases myopathy and liver-enzyme risks. Confirm that only one statin is active in your regimen.'
-            },
-            {
-                id: 'dup_arbs',
-                type: 'warning',
-                groupA: ['losartan'],
-                groupB: ['codiovan'],
-                titleAr: 'تكرار فئة ARB (Losartan + Co-Diovan)',
-                titleEn: 'Duplicate ARB Therapy (Losartan + Co-Diovan)',
-                detailAr: 'يحتوي Co-Diovan على Valsartan من نفس فئة Losartan؛ التكرار يزيد خطر هبوط الضغط وارتفاع البوتاسيوم. يُرجى مراجعة الوصفة مع الطبيب.',
-                detailEn: 'Co-Diovan contains valsartan (same ARB class as losartan); dual ARB therapy increases risk of hypotension, hyperkalemia, and renal effects. Verify with your physician.'
-            },
-            {
-                id: 'dup_iron',
-                type: 'warning',
-                groupA: ['iron_polymaltose'],
-                groupB: ['iron_salt'],
-                titleAr: 'تكرار مكملات الحديد (Ferose + Ferrous Sulfate/Bisglycinate)',
-                titleEn: 'Duplicate Iron Supplements (Ferose + Oral Iron Salt)',
-                detailAr: 'تناول أكثر من مكمل حديد معاً يرفع احتمالية الإمساك واضطراب المعدة والجرعة الزائدة ما لم يوصِ الطبيب بخلاف ذلك.',
-                detailEn: 'Using two iron supplements concurrently increases GI side effects (constipation, nausea) and excess iron intake unless specifically directed.'
-            },
-            // --- Clinical & Monitoring Notes ---
-            {
-                id: 'bb_insulin',
-                type: 'note',
-                groupA: ['bisoprolol'],
-                groupB: ['insulin_glargine'],
-                titleAr: 'كونكور (Bisoprolol) + لانتوس (مراقبة أعراض هبوط السكر)',
-                titleEn: 'Concor (Bisoprolol) + Lantus (Hypoglycemia Awareness)',
-                detailAr: 'قد تخفي حاصرات بيتا بعض أعراض هبوط السكر مثل تسارع نبضات القلب (بينما يبقى التعرّق ظاهراً). يُنصح بقياس سكر الدم بانتظام.',
-                detailEn: 'Beta-blockers can blunt warning signs of hypoglycemia such as palpitations (sweating typically remains). Monitor blood glucose regularly.'
-            },
-            {
-                id: 'metformin_b12',
-                type: 'note',
-                groupA: ['metformin'],
-                groupB: ['vitamin_b12'],
-                titleAr: 'ميتفورمين + فيتامين ب12 (دعم وقائي ملائم)',
-                titleEn: 'Metformin + Vitamin B12 (Supportive Pairing)',
-                detailAr: 'قد يقلل الاستخدام طويل الأمد لـ Metformin امتصاص فيتامين B12؛ لذا فإن المتابعة الدورية أو دعم B12 يُعد إجراءً وقائياً مفيداً.',
-                detailEn: 'Long-term metformin therapy can reduce Vitamin B12 absorption; pairing or periodically checking B12 levels is clinically supportive.'
-            },
-            {
-                id: 'vitd_calcium',
-                type: 'note',
-                groupA: ['vitamin_d3'],
-                groupB: ['calcium_vitd'],
-                titleAr: 'فيتامين د3 + كالسيوم مع فيتامين د (مراجعة إجمالي الجرعة)',
-                titleEn: 'Vitamin D3 + Calcium/Vitamin D (Check Total Daily Vitamin D)',
-                detailAr: 'يحتوي كلا المكملين على فيتامين د؛ راجع إجمالي الجرعة اليومية مع الصيدلي وتناولهما مع وجبة رئيسية لتحسين الامتصاص.',
-                detailEn: 'Both supplements contain Vitamin D; review total daily Vitamin D intake with your pharmacist and take with a meal to optimize absorption.'
-            },
-            {
-                id: 'vitd_magnesium',
-                type: 'note',
-                groupA: ['vitamin_d3'],
-                groupB: ['magnesium'],
-                titleAr: 'فيتامين د3 + مغنيسيوم (توزيع توقيت مناسب)',
-                titleEn: 'Vitamin D3 + Magnesium (Supportive Timing)',
-                detailAr: 'يساعد المغنيسيوم في تنشيط فيتامين د. يُنصح بتناول فيتامين د3 مع وجبة غنية بالدهون نهاراً، والمغنيسيوم مساءً.',
-                detailEn: 'Magnesium acts as a cofactor in Vitamin D activation. Take Vitamin D3 with a main meal earlier in the day and magnesium in the evening.'
-            },
-            {
-                id: 'nsaid_omega3',
-                type: 'note',
-                groupA: ['ibuprofen', 'diclofenac'],
-                groupB: ['omega3'],
-                titleAr: 'مسكنات NSAIDs + أوميغا 3 (متابعة السيولة والمعدة)',
-                titleEn: 'NSAIDs + Omega-3 (Monitor Bruising & GI Tolerance)',
-                detailAr: 'قد تزيد الجرعات العالية من أوميغا 3 مع مسكنات NSAIDs ميل الكدمات أو تهيج المعدة بشكل طفيف. يُفضل تناول كليهما مع الطعام.',
-                detailEn: 'High-dose Omega-3 combined with NSAIDs may slightly increase bruising or GI irritation. Take both with food and monitor tolerance.'
-            },
-            {
-                id: 'folic_b12',
-                type: 'note',
-                groupA: ['folic_acid'],
-                groupB: ['vitamin_b12'],
-                titleAr: 'حمض الفوليك + فيتامين ب12 (توازن فحوصات الدم)',
-                titleEn: 'Folic Acid + Vitamin B12 (Balanced Hematologic Support)',
-                detailAr: 'الجمع أو التأكد من كفاية فيتامين B12 عند استخدام حمض الفوليك بجرعات عالية مهم لتفادي إخفاء علامات نقص B12 العصبية.',
-                detailEn: 'Ensuring adequate Vitamin B12 alongside high-dose folic acid helps prevent masking underlying B12 deficiency.'
-            },
-            // --- Anticoagulant & Antiplatelet Interactions ---
-            {
-                id: 'anticoag_nsaid',
-                type: 'warning',
-                groupA: ['warfarin', 'apixaban', 'rivaroxaban', 'dabigatran'],
-                groupB: ['ibuprofen', 'diclofenac'],
-                titleAr: 'مضادات التخثر + مسكنات NSAIDs (خطر نزيف مرتفع)',
-                titleEn: 'Anticoagulants + NSAIDs (High Bleeding Risk)',
-                detailAr: 'الجمع بين مسيلات الدم (Warfarin / DOACs) ومسكنات NSAIDs يرفع بشكل ملحوظ خطر النزيف المعدي والجهازي. يُفضل Paracetamol كبديل أكثر أماناً عند الحاجة وبإشراف طبي.',
-                detailEn: 'Combining anticoagulants (Warfarin/DOACs) with NSAIDs significantly increases GI and systemic bleeding risk. Discuss safer analgesic alternatives such as Paracetamol with a physician.'
-            },
-            {
-                id: 'anticoag_antiplatelet',
-                type: 'warning',
-                groupA: ['warfarin', 'apixaban', 'rivaroxaban', 'dabigatran'],
-                groupB: ['aspirin', 'clopidogrel'],
-                titleAr: 'مضاد تخثر + مضاد صفائح (زيادة خطر النزيف)',
-                titleEn: 'Anticoagulant + Antiplatelet (Additive Bleeding Risk)',
-                detailAr: 'الجمع بين مضاد تخثر ومضاد صفائح (Aspirin/Clopidogrel) يرفع خطر النزيف؛ يجب التأكد أن الجمع مقصود طبياً مع تقييم الحاجة لحماية المعدة (مثل Pantoprazole).',
-                detailEn: 'Concurrent anticoagulant and antiplatelet therapy raises bleeding risk; verify intentional physician co-therapy and assess gastroprotection (e.g., Pantoprazole).'
-            },
-            {
-                id: 'anticoag_dup',
-                type: 'warning',
-                groupA: ['warfarin', 'apixaban', 'rivaroxaban', 'dabigatran'],
-                groupB: ['warfarin', 'apixaban', 'rivaroxaban', 'dabigatran'],
-                titleAr: 'تكرار مضادات التخثر (تحذير نزيف شديد)',
-                titleEn: 'Duplicate Anticoagulant Therapy (Major Bleeding Alert)',
-                detailAr: 'تم اختيار أكثر من مضاد تخثر في نفس الوقت؛ لا يُجمع بين مضادَّي تخثر فمويين معاً إلا في فترات التحويل المحددة بإشراف طبي دقيق.',
-                detailEn: 'Multiple oral anticoagulants are selected together; concurrent use carries severe bleeding risk unless carefully supervised during a planned transition.'
-            },
-            {
-                id: 'anticoag_cyp_pgp',
-                type: 'warning',
-                groupA: ['warfarin', 'apixaban', 'rivaroxaban', 'dabigatran'],
-                groupB: ['clarithromycin'],
-                titleAr: 'مضادات التخثر + كلاريثروميسين (تداخل CYP3A4 / P-gp)',
-                titleEn: 'Anticoagulants + Clarithromycin (CYP3A4 / P-gp Interaction)',
-                detailAr: 'يثبط Clarithromycin استقلاب ونقل مضادات التخثر مما يرفع مستواها وخطر النزيف (ويرفع INR مع Warfarin). راجع الطبيب لاختيار مضاد حيوي بديل أو مراقبة لصيقة.',
-                detailEn: 'Clarithromycin strongly inhibits CYP3A4/P-gp, increasing anticoagulant exposure, INR (with Warfarin), and bleeding risk. Consult prescriber for an alternative antibiotic.'
-            },
-            {
-                id: 'warfarin_cipro_azithro',
-                type: 'warning',
-                groupA: ['warfarin'],
-                groupB: ['ciprofloxacin', 'azithromycin'],
-                titleAr: 'وارفارين + سيبرو / أزيثرومايسين (ارتفاع محتمل في INR)',
-                titleEn: 'Warfarin + Ciprofloxacin / Azithromycin (INR Elevation Risk)',
-                detailAr: 'قد ترفع هذه المضادات الحيوية قيمة INR وميل النزيف لدى مستخدمي Warfarin؛ يُنصح بفحص INR بعد 3-5 أيام ومراقبة أي كدمات أو نزيف.',
-                detailEn: 'These antibiotics can potentiate Warfarin and elevate INR; recheck INR within 3-5 days and monitor for bruising or bleeding.'
-            },
-            {
-                id: 'warfarin_coq10',
-                type: 'note',
-                groupA: ['warfarin'],
-                groupB: ['coq10'],
-                titleAr: 'وارفارين + CoQ10 (متابعة استقرار INR)',
-                titleEn: 'Warfarin + CoQ10 (Monitor INR Stability)',
-                detailAr: 'يشبه CoQ10 فيتامين K بنيوياً وقد يقلل تأثير Warfarin لدى بعض المرضى؛ يُنصح بمتابعة INR عند البدء أو الإيقاف.',
-                detailEn: 'CoQ10 is structurally related to vitamin K and may modestly reduce Warfarin effect in some patients; monitor INR when starting or stopping.'
-            },
-            {
-                id: 'anticoag_omega3',
-                type: 'note',
-                groupA: ['warfarin', 'apixaban', 'rivaroxaban', 'dabigatran', 'aspirin', 'clopidogrel'],
-                groupB: ['omega3'],
-                titleAr: 'مسيلات الدم + أوميغا 3 (متابعة السيولة والكدمات)',
-                titleEn: 'Anticoagulants/Antiplatelets + Omega-3 (Monitor Bruising)',
-                detailAr: 'قد تزيد الجرعات العالية من أوميغا 3 (2-4 غ/يوم) ميل الكدمات الخفيفة عند الجمع مع مسيلات الدم؛ تناول أوميغا 3 مع الوجبات وراقب أي نزيف غير معتاد.',
-                detailEn: 'High-dose Omega-3 (2-4 g/day) may slightly add to bruising risk alongside blood thinners; take with meals and monitor for unusual bleeding.'
-            },
-            {
-                id: 'clopidogrel_omeprazole',
-                type: 'warning',
-                groupA: ['clopidogrel'],
-                groupB: ['omeprazole'],
-                titleAr: 'كلوبيدوجريل + أوميبرازول (انخفاض فعالية مضاد الصفائح)',
-                titleEn: 'Clopidogrel + Omeprazole (Reduced Antiplatelet Activation)',
-                detailAr: 'يثبط Omeprazole إنزيم CYP2C19 اللازم لتنشيط Clopidogrel؛ يُفضل استبداله بـ Pantoprazole أو Famotidine بعد مراجعة الطبيب.',
-                detailEn: 'Omeprazole inhibits CYP2C19-mediated activation of Clopidogrel; Pantoprazole or Famotidine is preferred for gastroprotection — confirm with physician.'
-            },
-            // --- Antihypertensive, Diuretic & Electrolyte Rules ---
-            {
-                id: 'raas_dup',
-                type: 'warning',
-                groupA: ['lisinopril'],
-                groupB: ['losartan', 'valsartan', 'codiovan'],
-                titleAr: 'تكرار مثبطات RAAS (ACEI + ARB)',
-                titleEn: 'Dual RAAS Blockade (ACEI + ARB)',
-                detailAr: 'لا يُنصح بالجمع الروتيني بين Lisinopril و ARB (Losartan/Valsartan) لزيادة خطر ارتفاع البوتاسيوم وهبوط الضغط وتأثر الكلى.',
-                detailEn: 'Combining an ACE inhibitor (Lisinopril) with an ARB (Losartan/Valsartan) increases hyperkalemia, hypotension, and renal injury risk; confirm regimen.'
-            },
-            {
-                id: 'raas_spiro_k',
-                type: 'warning',
-                groupA: ['lisinopril', 'losartan', 'valsartan', 'codiovan'],
-                groupB: ['spironolactone', 'potassium'],
-                titleAr: 'أدوية الضغط (ACEI/ARB) + سبيرونولاكتون أو بوتاسيوم (خطر ارتفاع البوتاسيوم)',
-                titleEn: 'ACEI/ARB + Spironolactone or Potassium (Hyperkalemia Risk)',
-                detailAr: 'يزيد الجمع من احتمال ارتفاع بوتاسيوم الدم (Hyperkalemia)؛ يُنصح بمراقبة البوتاسيوم ووظائف الكلى بانتظام وتجنب بدائل الملح الغنية بالبوتاسيوم.',
-                detailEn: 'Co-administration increases hyperkalemia risk; monitor serum potassium and renal function closely and avoid potassium-based salt substitutes.'
-            },
-            {
-                id: 'diuretic_nsaid',
-                type: 'warning',
-                groupA: ['lisinopril', 'valsartan', 'hctz', 'furosemide', 'spironolactone'],
-                groupB: ['ibuprofen', 'diclofenac'],
-                titleAr: 'أدوية الضغط/مدرات البول + مسكنات NSAIDs (حماية الكلى والضغط)',
-                titleEn: 'Antihypertensives/Diuretics + NSAIDs (Renal & BP Caution)',
-                detailAr: 'قد تقلل مسكنات NSAIDs فعالية خفض الضغط ومدرات البول وتزيد عبء الكلى (خصوصاً مع ACEI/ARB + مدر بول). يُنصح بتجنب الاستخدام المتكرر دون استشارة.',
-                detailEn: 'NSAIDs blunt antihypertensive/diuretic efficacy and increase acute kidney injury risk (especially with ACEI/ARB + diuretic). Avoid regular use without advice.'
-            },
-            // --- Zinc, Doxycycline, Clarithromycin, PPI & Supplement Rules ---
-            {
-                id: 'zinc_antibiotics',
-                type: 'spacing',
-                groupA: ['zinc'],
-                groupB: ['ciprofloxacin', 'doxycycline'],
-                titleAr: 'زنك + سيبروفلوكساسين أو دوكسيسيكلين (فصل 2-6 ساعات)',
-                titleEn: 'Zinc + Ciprofloxacin / Doxycycline (Separate by 2-6 Hours)',
-                detailAr: 'يرتبط الزنك بالمضادات الحيوية (Fluoroquinolones / Tetracyclines) في الأمعاء ويقلل امتصاصها. تناول المضاد قبل الزنك بساعتين على الأقل أو بعده بـ 4-6 ساعات.',
-                detailEn: 'Zinc chelates fluoroquinolones and tetracyclines in the GI tract, lowering absorption. Take the antibiotic at least 2 hours before or 4-6 hours after zinc.'
-            },
-            {
-                id: 'doxy_cations',
-                type: 'spacing',
-                groupA: ['doxycycline'],
-                groupB: ['iron_polymaltose', 'iron_salt', 'calcium_vitd', 'magnesium'],
-                titleAr: 'دوكسيسيكلين + الحديد/الكالسيوم/المغنيسيوم (فصل 2-3 ساعات)',
-                titleEn: 'Doxycycline + Iron / Calcium / Magnesium (Separate by 2-3 Hours)',
-                detailAr: 'تقلل المعادن الثنائية (الحديد، الكالسيوم، المغنيسيوم) والألبان امتصاص Doxycycline؛ افصل بينها بـ 2-3 ساعات على الأقل مع شرب ماء كافٍ.',
-                detailEn: 'Divalent cations (iron, calcium, magnesium) and dairy impair Doxycycline absorption; separate doses by at least 2-3 hours with plenty of water.'
-            },
-            {
-                id: 'zinc_iron',
-                type: 'spacing',
-                groupA: ['zinc'],
-                groupB: ['iron_polymaltose', 'iron_salt'],
-                titleAr: 'زنك + مكملات الحديد (فصل ساعتين لتحسين الامتصاص)',
-                titleEn: 'Zinc + Iron Supplements (Separate by 2 Hours)',
-                detailAr: 'يتنافس الحديد والزنك على الامتصاص المعوي عند تناولهما معاً بجرعات علاجية؛ يُفضل الفصل بينهما بساعتين على الأقل.',
-                detailEn: 'Therapeutic doses of zinc and oral iron compete for intestinal uptake; separate administration by at least 2 hours.'
-            },
-            {
-                id: 'clarithro_statin_colchicine',
-                type: 'warning',
-                groupA: ['clarithromycin'],
-                groupB: ['atorvastatin', 'colchicine'],
-                titleAr: 'كلاريثروميسين + أتورفاستاتين أو كولشيسين (تداخل CYP3A4 قوي)',
-                titleEn: 'Clarithromycin + Atorvastatin / Colchicine (Strong CYP3A4 Alert)',
-                detailAr: 'يرفع Clarithromycin مستويات Atorvastatin (خطر ألم/تلف العضلات) ومستويات Colchicine (خطر سمية عالية). راجع الطبيب أو الصيدلي فوراً لتعديل أو إيقاف مؤقت.',
-                detailEn: 'Clarithromycin markedly increases Atorvastatin (myopathy risk) and Colchicine (toxicity risk). Consult prescriber before co-administration.'
-            },
-            {
-                id: 'ppi_b12_mg',
-                type: 'note',
-                groupA: ['omeprazole', 'pantoprazole'],
-                groupB: ['vitamin_b12', 'magnesium', 'iron_polymaltose', 'iron_salt'],
-                titleAr: 'مثبطات الحموضة (PPI) + B12 / مغنيسيوم / حديد (ملاحظة امتصاص)',
-                titleEn: 'PPI + Vitamin B12 / Magnesium / Iron (Absorption Monitoring)',
-                detailAr: 'الاستخدام طويل الأمد لـ Omeprazole أو Pantoprazole قد يقلل امتصاص فيتامين B12 والمغنيسيوم والحديد؛ خذ PPI قبل الإفطار بـ 30-60 دقيقة وتابع التحاليل دورياً.',
-                detailEn: 'Long-term PPI therapy can reduce Vitamin B12, magnesium, and iron absorption; take PPI 30-60 min before breakfast and monitor levels periodically.'
-            },
-            {
-                id: 'gliclazide_insulin_sema',
-                type: 'warning',
-                groupA: ['gliclazide'],
-                groupB: ['insulin_glargine', 'semaglutide'],
-                titleAr: 'جليكلازيد + لانتوس أو أوزمبيك (خطر هبوط سكر الدم)',
-                titleEn: 'Gliclazide + Insulin Glargine / Semaglutide (Hypoglycemia Risk)',
-                detailAr: 'يزيد الجمع بين Sulfonylurea (Gliclazide) مع الأنسولين أو Semaglutide خطر هبوط سكر الدم؛ راقب قياسات السكر وراجع الطبيب لتقييم الجرعة.',
-                detailEn: 'Combining Gliclazide with basal insulin or Semaglutide raises hypoglycemia risk; monitor blood glucose closely and review dose with physician.'
-            },
-            {
-                id: 'sglt2_dup',
-                type: 'warning',
-                groupA: ['empagliflozin'],
-                groupB: ['dapagliflozin'],
-                titleAr: 'تكرار مثبطات SGLT2 (جارديانس + فورسيجا)',
-                titleEn: 'Duplicate SGLT2 Inhibitor (Jardiance + Forxiga)',
-                detailAr: 'كلا الدواءين من نفس الفئة (SGLT2 inhibitors) ولا يُستخدمان معاً؛ تأكد من الدواء المعتمد في وصفتك.',
-                detailEn: 'Both medications belong to the same SGLT2 inhibitor class and should not be taken together; verify active prescription.'
-            },
-            {
-                id: 'iron_vitc',
-                type: 'note',
-                groupA: ['iron_polymaltose', 'iron_salt'],
-                groupB: ['vitamin_c'],
-                titleAr: 'الحديد + فيتامين سي (اقتران مفيد لتحسين الامتصاص)',
-                titleEn: 'Iron + Vitamin C (Beneficial Absorption Pairing)',
-                detailAr: 'يعزز فيتامين C امتصاص الحديد الفموي؛ يمكن تناولهما معاً مع الالتزام بفصل الحديد عن الشاي والقهوة والكالسيوم.',
-                detailEn: 'Vitamin C enhances oral iron absorption; taking them together is helpful while still separating iron from tea, coffee, and calcium.'
-            }
-        ];
+        // Externalized to ./data/clinical-rules.js (MED_INTERACTION_RULES)
 
         // Single-medication special spacing/timing rules (only for timing-critical drugs when no pair rule already covers the exact spacing)
-        const MED_SPECIAL_TIMING_RULES = [
-            {
-                id: 'timing_levo',
-                key: 'levothyroxine',
-                type: 'spacing',
-                coveredByIds: ['levo_iron', 'levo_calcium', 'levo_magnesium'],
-                titleAr: 'توقيت خاص: ليفوثيروكسين (على الريق)',
-                titleEn: 'Special Timing: Levothyroxine (Fasting Morning Dose)',
-                detailAr: 'يُؤخذ صباحاً على معدة فارغة قبل الإفطار والقهوة بـ 30-60 دقيقة، ويُفصل 4 ساعات عن الحديد والكالسيوم والمغنيسيوم ومضادات الحموضة.',
-                detailEn: 'Take in the morning on an empty stomach 30-60 minutes before breakfast or coffee; keep at least 4 hours away from iron, calcium, magnesium, and antacids.'
-            },
-            {
-                id: 'timing_cipro',
-                key: 'ciprofloxacin',
-                type: 'spacing',
-                coveredByIds: ['cipro_cations', 'zinc_antibiotics'],
-                titleAr: 'توقيت خاص: سيبروفلوكساسين (الفصل عن المعادن والألبان)',
-                titleEn: 'Special Timing: Ciprofloxacin (Avoid Minerals & Dairy Together)',
-                detailAr: 'يُؤخذ قبل مضادات الحموضة والحديد والزنك والكالسيوم ومنتجات الألبان بساعتين على الأقل أو بعدها بـ 6 ساعات لضمان فعالية المضاد الحيوي.',
-                detailEn: 'Take at least 2 hours before or 6 hours after antacids, iron, zinc, calcium, magnesium, or dairy-heavy meals to preserve antibiotic efficacy.'
-            },
-            {
-                id: 'timing_iron',
-                keys: ['iron_polymaltose', 'iron_salt'],
-                type: 'spacing',
-                coveredByIds: ['levo_iron', 'iron_calcium', 'cipro_cations', 'zinc_iron', 'doxy_cations'],
-                titleAr: 'توقيت خاص: مكملات الحديد (الامتصاص والفصل)',
-                titleEn: 'Special Timing: Oral Iron (Absorption & Spacing)',
-                detailAr: 'افصل الحديد ساعتين عن الشاي والقهوة والألبان والكالسيوم والزنك، و4 ساعات عن دواء الغدة الدرقية؛ فيتامين C يدعم الامتصاص.',
-                detailEn: 'Separate iron by 2 hours from tea, coffee, dairy, calcium, and zinc, and by 4 hours from thyroid medication; Vitamin C supports absorption.'
-            },
-            {
-                id: 'timing_azithro',
-                key: 'azithromycin',
-                type: 'spacing',
-                coveredByIds: ['azithro_magnesium'],
-                titleAr: 'توقيت خاص: أزيثرومايسين (قبل أو بعد الأكل)',
-                titleEn: 'Special Timing: Azithromycin (Meal & Antacid Spacing)',
-                detailAr: 'يُفضل تناوله قبل الطعام بساعة أو بعده بساعتين، والفصل عن مضادات الحموضة المحتوية على الألومنيوم أو المغنيسيوم بساعتين.',
-                detailEn: 'Best taken 1 hour before or 2 hours after meals, and separated by 2 hours from aluminum/magnesium-containing antacids.'
-            },
-            {
-                id: 'timing_zinc',
-                key: 'zinc',
-                type: 'spacing',
-                coveredByIds: ['zinc_antibiotics', 'zinc_iron'],
-                titleAr: 'توقيت خاص: مكمل الزنك (الفصل عن المضادات والحديد)',
-                titleEn: 'Special Timing: Zinc (Spacing from Antibiotics & Iron)',
-                detailAr: 'يُؤخذ قبل الطعام بساعة أو بعده بساعتين (أو مع وجبة خفيفة إذا سبب غثياناً)، ويُفصل 2-6 ساعات عن Ciprofloxacin و Doxycycline والحديد.',
-                detailEn: 'Take 1h before or 2h after meals (or with a light snack if nauseous); separate by 2-6 hours from Ciprofloxacin, Doxycycline, and oral iron.'
-            },
-            {
-                id: 'timing_ppi',
-                keys: ['omeprazole', 'pantoprazole'],
-                type: 'spacing',
-                coveredByIds: ['clopidogrel_omeprazole', 'ppi_b12_mg'],
-                titleAr: 'توقيت خاص: مثبطات الحموضة PPI (قبل الإفطار)',
-                titleEn: 'Special Timing: PPI (Before Breakfast)',
-                detailAr: 'يُؤخذ صباحاً على معدة فارغة قبل وجبة الإفطار بـ 30-60 دقيقة لتحقيق أفضل تثبيط لحموضة المعدة.',
-                detailEn: 'Take in the morning on an empty stomach 30-60 minutes before breakfast for optimal acid suppression.'
-            },
-            {
-                id: 'timing_rivaroxaban',
-                key: 'rivaroxaban',
-                type: 'spacing',
-                coveredByIds: [],
-                titleAr: 'توقيت خاص: ريفاروكسابان (مع الوجبة لجرعات 15-20 mg)',
-                titleEn: 'Special Timing: Rivaroxaban (With Food for 15-20 mg)',
-                detailAr: 'جرعات 15 mg و 20 mg من Rivaroxaban يجب تناولها مع وجبة رئيسية لضمان الامتصاص الكامل والفعالية الوقائية من الجلطات.',
-                detailEn: 'Rivaroxaban 15 mg and 20 mg doses must be taken with a main meal to ensure optimal bioavailability and clot protection.'
-            },
-            {
-                id: 'timing_omega3',
-                key: 'omega3',
-                type: 'note',
-                coveredByIds: ['anticoag_omega3', 'nsaid_omega3'],
-                titleAr: 'توقيت مفضّل: أوميغا 3 (مع وجبة رئيسية)',
-                titleEn: 'Optimal Timing: Omega-3 (With a Main Meal)',
-                detailAr: 'تناول كبسولات أوميغا 3 مع وجبة رئيسية تحتوي على دهون صحية يحسّن الامتصاص ويقلل التجشؤ بطعم السمك.',
-                detailEn: 'Take Omega-3 capsules with a main fat-containing meal to maximize absorption and minimize fishy aftertaste.'
-            }
-        ];
+        // Externalized to ./data/clinical-rules.js (MED_SPECIAL_TIMING_RULES)
 
         function getActiveSessionMedications() {
             const list = [];
@@ -11170,12 +10560,7 @@
             return { activeMeds, findings };
         }
 
-        // ===== LAB-DRUG CLINICAL CROSS-ALERT ENGINE =====
-        const LAB_MED_ALERT_FIELD_IDS = new Set([
-            'chemCreatinine', 'chemBUN', 'chemPotassium', 'chemSodium',
-            'chemALT', 'chemAST', 'mineralMg', 'vitaminB12', 'anemiaPLT', 'anemiaHb'
-        ]);
-
+        // ===== LAB-DRUG CLINICAL CROSS-ALERT ENGINE (rules loaded from ./data/clinical-rules.js) =====
         function evaluateLabMedicationAlerts(medsOverride, labSnapshotOverride) {
             const rawMeds = Array.isArray(medsOverride) ? medsOverride : getActiveSessionMedications();
             const activeMeds = rawMeds
@@ -11202,149 +10587,48 @@
                 return r && r.valid ? r.value : null;
             };
 
-            const eGFR = hasOverride
-                ? toNum(labSnapshotOverride.eGFR !== undefined ? labSnapshotOverride.eGFR : labSnapshotOverride.egfr)
-                : (typeof activeCalculatorResults !== 'undefined' && activeCalculatorResults && activeCalculatorResults.renal && Number.isFinite(activeCalculatorResults.renal.egfr)
-                    ? activeCalculatorResults.renal.egfr
-                    : null);
-            const chemCreatinine = readVal('chemCreatinine');
-            const chemBUN        = readVal('chemBUN');
-            const chemPotassium  = readVal('chemPotassium');
-            const chemSodium     = readVal('chemSodium');
-            const chemALT        = readVal('chemALT');
-            const chemAST        = readVal('chemAST');
-            const mineralMg      = readVal('mineralMg');
-            const vitaminB12     = readVal('vitaminB12');
-            const anemiaPLT      = readVal('anemiaPLT');
-            const anemiaHb       = readVal('anemiaHb');
+            const labMap = {
+                eGFR: hasOverride
+                    ? toNum(labSnapshotOverride.eGFR !== undefined ? labSnapshotOverride.eGFR : labSnapshotOverride.egfr)
+                    : (typeof activeCalculatorResults !== 'undefined' && activeCalculatorResults && activeCalculatorResults.renal && Number.isFinite(activeCalculatorResults.renal.egfr)
+                        ? activeCalculatorResults.renal.egfr
+                        : null),
+                chemCreatinine: readVal('chemCreatinine'),
+                chemBUN:        readVal('chemBUN'),
+                chemPotassium:  readVal('chemPotassium'),
+                chemSodium:     readVal('chemSodium'),
+                chemALT:        readVal('chemALT'),
+                chemAST:        readVal('chemAST'),
+                mineralMg:      readVal('mineralMg'),
+                vitaminB12:     readVal('vitaminB12'),
+                anemiaPLT:      readVal('anemiaPLT'),
+                anemiaHb:       readVal('anemiaHb')
+            };
 
             const alerts = [];
-
-            // 1. metformin_renal (warning)
-            if (hasAny(['metformin']) && ((eGFR !== null && eGFR < 45) || (chemCreatinine !== null && chemCreatinine > 1.5))) {
+            (LAB_MED_ALERT_RULES || []).forEach(rule => {
+                if (!rule || !hasAny(rule.medKeys || [])) return;
                 const triggers = [];
-                if (eGFR !== null && eGFR < 45) triggers.push(`eGFR ${eGFR} mL/min/1.73m²`);
-                if (chemCreatinine !== null && chemCreatinine > 1.5) triggers.push(`SCr ${chemCreatinine} mg/dL`);
-                const trigStr = triggers.join(' / ');
-                alerts.push({
-                    id: 'metformin_renal',
-                    severity: 'warning',
-                    titleAr: 'الميتفورمين مع ضعف وظائف الكلى (مراجعة الجرعة)',
-                    titleEn: 'Metformin with Impaired Renal Function (Dose Review)',
-                    detailAr: `تم رصد (${trigStr}) مع الميتفورمين: يتطلب الميتفورمين مراجعة الجرعة الكلوية عند eGFR أقل من 45، ويُمنع استخدامه عند eGFR أقل من 30 mL/min/1.73m² لتفادي خطر الحماض اللاكتيكي — استشر الطبيب.`,
-                    detailEn: `Detected (${trigStr}) with Metformin: requires renal dose review/reduction when eGFR < 45 and is contraindicated when eGFR < 30 mL/min/1.73m² due to lactic acidosis risk — consult a physician.`
+                (rule.conditions || []).forEach(cond => {
+                    const val = labMap[cond.field];
+                    if (val === null || val === undefined) return;
+                    const hit = cond.op === '<' ? (val < cond.threshold) : (cond.op === '>' ? (val > cond.threshold) : false);
+                    if (hit) {
+                        triggers.push(cond.label ? `${cond.label} ${val} ${cond.unit}` : `${val} ${cond.unit}`);
+                    }
                 });
-            }
-
-            // 2. metformin_b12 (note)
-            if (hasAny(['metformin']) && vitaminB12 !== null && vitaminB12 < 300) {
-                alerts.push({
-                    id: 'metformin_b12',
-                    severity: 'note',
-                    titleAr: 'الميتفورمين وانخفاض/حدّية فيتامين ب12',
-                    titleEn: 'Metformin & Low/Borderline Vitamin B12',
-                    detailAr: `فيتامين ب12 (${vitaminB12} pg/mL) منخفض أو حدودي (< 300 pg/mL) مع استخدام الميتفورمين: يرتبط الاستخدام طويل الأمد للميتفورمين بانخفاض امتصاص B12 — يُنصح بمناقشة المتابعة أو التعويض مع الطبيب.`,
-                    detailEn: `Vitamin B12 (${vitaminB12} pg/mL) is low/borderline (< 300 pg/mL) alongside Metformin: long-term Metformin therapy is associated with Vitamin B12 depletion — discuss monitoring or supplementation.`
-                });
-            }
-
-            // 3. raas_k_hyperkalemia (warning)
-            if (hasAny(['lisinopril', 'losartan', 'valsartan', 'codiovan', 'spironolactone', 'potassium']) && ((chemPotassium !== null && chemPotassium > 5.1) || (eGFR !== null && eGFR < 30))) {
-                const triggers = [];
-                if (chemPotassium !== null && chemPotassium > 5.1) triggers.push(`K⁺ ${chemPotassium} mmol/L`);
-                if (eGFR !== null && eGFR < 30) triggers.push(`eGFR ${eGFR} mL/min/1.73m²`);
-                const trigStr = triggers.join(' / ');
-                alerts.push({
-                    id: 'raas_k_hyperkalemia',
-                    severity: 'warning',
-                    titleAr: 'أدوية RAAS / سبيرونولاكتون / البوتاسيوم وخطر فرط البوتاسيوم',
-                    titleEn: 'RAAS / Spironolactone / Potassium & Hyperkalemia Risk',
-                    detailAr: `تم رصد (${trigStr}) مع أدوية قد ترفع البوتاسيوم (ACEi/ARB أو سبيرونولاكتون أو مكمل بوتاسيوم): يُنصح بمراقبة البوتاسيوم ووظائف الكلى ومراجعة الطبيب قريباً لتفادي فرط البوتاسيوم.`,
-                    detailEn: `Detected (${trigStr}) alongside potassium-elevating therapy (ACEi/ARB, spironolactone, or potassium supplement): close potassium and renal monitoring with prompt physician review is advised.`
-                });
-            }
-
-            // 4. loop_thiazide_electrolytes (warning)
-            if (hasAny(['furosemide', 'hctz', 'codiovan']) && ((chemPotassium !== null && chemPotassium < 3.5) || (chemSodium !== null && chemSodium < 136) || (mineralMg !== null && mineralMg < 1.6))) {
-                const triggers = [];
-                if (chemPotassium !== null && chemPotassium < 3.5) triggers.push(`K⁺ ${chemPotassium} mmol/L`);
-                if (chemSodium !== null && chemSodium < 136) triggers.push(`Na⁺ ${chemSodium} mmol/L`);
-                if (mineralMg !== null && mineralMg < 1.6) triggers.push(`Mg ${mineralMg} mg/dL`);
-                const trigStr = triggers.join(' / ');
-                alerts.push({
-                    id: 'loop_thiazide_electrolytes',
-                    severity: 'warning',
-                    titleAr: 'مدرات البول وانخفاض الشوارد (البوتاسيوم / الصوديوم / المغنيسيوم)',
-                    titleEn: 'Loop/Thiazide Diuretics & Electrolyte Depletion',
-                    detailAr: `تم رصد انخفاض في الشوارد (${trigStr}) مع استخدام مدرات البول (فورسيميد أو ثيازيد): قد تسبب هذه الأدوية فقدان الشوارد — يُنصح بمراجعة الطبيب لتقييم التعويض أو تعديل الخطة العلاجية.`,
-                    detailEn: `Detected electrolyte depletion (${trigStr}) with loop/thiazide diuretic therapy: diuretics commonly deplete K⁺, Na⁺, and Mg²⁺ — consult a physician for monitoring or replacement.`
-                });
-            }
-
-            // 5. nsaid_renal (warning)
-            if (hasAny(['ibuprofen', 'diclofenac']) && ((eGFR !== null && eGFR < 60) || (chemCreatinine !== null && chemCreatinine > 1.3) || (chemBUN !== null && chemBUN > 20))) {
-                const triggers = [];
-                if (eGFR !== null && eGFR < 60) triggers.push(`eGFR ${eGFR} mL/min/1.73m²`);
-                if (chemCreatinine !== null && chemCreatinine > 1.3) triggers.push(`SCr ${chemCreatinine} mg/dL`);
-                if (chemBUN !== null && chemBUN > 20) triggers.push(`BUN ${chemBUN} mg/dL`);
-                const trigStr = triggers.join(' / ');
-                alerts.push({
-                    id: 'nsaid_renal',
-                    severity: 'warning',
-                    titleAr: 'المسكنات المضادة للالتهاب (NSAIDs) وضعف/إجهاد الكلى',
-                    titleEn: 'Systemic NSAIDs with Impaired Renal Markers',
-                    detailAr: `تم رصد (${trigStr}) مع استخدام مسكنات NSAIDs (إيبوبروفين أو ديكلوفيناك): يُنصح بتجنّب المسكنات الجهازية عند انخفاض eGFR أو ارتفاع الكرياتينين/BUN لتفادي تدهور وظائف الكلى، واستشارة الطبيب لاختيار بديل آمن.`,
-                    detailEn: `Detected (${trigStr}) alongside systemic NSAID therapy (ibuprofen/diclofenac): avoid systemic NSAIDs in impaired renal function or elevated SCr/BUN due to AKI risk — consult a physician for safer analgesia.`
-                });
-            }
-
-            // 6. statin_liver (warning)
-            if (hasAny(['atorvastatin', 'rosuvastatin']) && ((chemALT !== null && chemALT > 55) || (chemAST !== null && chemAST > 40))) {
-                const triggers = [];
-                if (chemALT !== null && chemALT > 55) triggers.push(`ALT ${chemALT} U/L`);
-                if (chemAST !== null && chemAST > 40) triggers.push(`AST ${chemAST} U/L`);
-                const trigStr = triggers.join(' / ');
-                alerts.push({
-                    id: 'statin_liver',
-                    severity: 'warning',
-                    titleAr: 'أدوية الستاتين مع ارتفاع إنزيمات الكبد (ALT / AST)',
-                    titleEn: 'Statin Therapy with Elevated Liver Transaminases',
-                    detailAr: `تم رصد ارتفاع إنزيمات الكبد (${trigStr}) مع استخدام الستاتين (أتورفاستاتين أو روزوفاستاتين): يُنصح بمراجعة الطبيب لتقييم سبب الارتفاع وتحديد ما إذا كانت الجرعة أو المتابعة بحاجة لتعديل — لا توقف الدواء فجأة دون استشارة.`,
-                    detailEn: `Detected elevated liver enzymes (${trigStr}) alongside statin therapy (atorvastatin/rosuvastatin): advise medical review of transaminases before adjusting therapy; do not abruptly discontinue without physician guidance.`
-                });
-            }
-
-            // 7. anticoag_bleeding_labs (warning)
-            if (hasAny(['warfarin', 'apixaban', 'rivaroxaban', 'dabigatran', 'aspirin', 'clopidogrel']) && ((anemiaPLT !== null && anemiaPLT < 150) || (anemiaHb !== null && anemiaHb < 10))) {
-                const triggers = [];
-                if (anemiaPLT !== null && anemiaPLT < 150) triggers.push(`PLT ${anemiaPLT} ×10³/µL`);
-                if (anemiaHb !== null && anemiaHb < 10) triggers.push(`Hb ${anemiaHb} g/dL`);
-                const trigStr = triggers.join(' / ');
-                alerts.push({
-                    id: 'anticoag_bleeding_labs',
-                    severity: 'warning',
-                    titleAr: 'مضادات التخثر / الصفائح مع نقص الصفائح أو فقر دم ملحوظ',
-                    titleEn: 'Antithrombotic Therapy with Thrombocytopenia or Significant Anemia',
-                    detailAr: `تم رصد (${trigStr}) مع استخدام أدوية مسيّلة للدم أو مضادة للصفائح: قد يزيد ذلك خطر النزيف أو يشير لنزيف خفي — يُنصح بمراجعة الطبيب عاجلاً وتجنّب إيقاف أو تعديل الجرعة ذاتياً.`,
-                    detailEn: `Detected (${trigStr}) alongside anticoagulant/antiplatelet therapy: thrombocytopenia (PLT < 150) or significant anemia (Hb < 10 g/dL) increases bleeding concern — prompt medical evaluation is advised.`
-                });
-            }
-
-            // 8. ppi_b12_mg_low (note)
-            if (hasAny(['omeprazole', 'pantoprazole']) && ((vitaminB12 !== null && vitaminB12 < 300) || (mineralMg !== null && mineralMg < 1.6))) {
-                const triggers = [];
-                if (vitaminB12 !== null && vitaminB12 < 300) triggers.push(`Vitamin B12 ${vitaminB12} pg/mL`);
-                if (mineralMg !== null && mineralMg < 1.6) triggers.push(`Mg ${mineralMg} mg/dL`);
-                const trigStr = triggers.join(' / ');
-                alerts.push({
-                    id: 'ppi_b12_mg_low',
-                    severity: 'note',
-                    titleAr: 'مثبطات مضخة البروتون (PPI) وانخفاض B12 أو المغنيسيوم',
-                    titleEn: 'Chronic PPI Therapy & Low Vitamin B12 / Magnesium',
-                    detailAr: `تم رصد (${trigStr}) مع استخدام PPI (أوميبرازول أو بانتوبرازول): قد يرتبط الاستخدام طويل الأمد لـ PPI بانخفاض فيتامين ب12 أو المغنيسيوم — يُنصح بمراجعة الحاجة للاستمرار والمتابعة مع الطبيب.`,
-                    detailEn: `Detected (${trigStr}) alongside PPI therapy (omeprazole/pantoprazole): chronic PPI use is associated with low Vitamin B12 and hypomagnesemia — discuss monitoring and ongoing need with a physician.`
-                });
-            }
+                if (triggers.length > 0) {
+                    const trigStr = triggers.join(' / ');
+                    alerts.push({
+                        id: rule.id,
+                        severity: rule.severity,
+                        titleAr: rule.titleAr,
+                        titleEn: rule.titleEn,
+                        detailAr: String(rule.detailArTemplate || '').replace('{triggers}', trigStr),
+                        detailEn: String(rule.detailEnTemplate || '').replace('{triggers}', trigStr)
+                    });
+                }
+            });
 
             alerts.sort((a, b) => (a.severity === 'warning' ? 1 : 2) - (b.severity === 'warning' ? 1 : 2));
             return { alerts };
