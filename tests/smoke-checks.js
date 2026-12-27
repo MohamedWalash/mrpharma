@@ -1986,6 +1986,157 @@ function runPharmDSmokeChecks(options) {
         };
     });
 
+    runSafe('ocr_report_review_gate_and_provenance_tags', 'ocr', () => {
+        const helpersOk = typeof isFieldOcrOrigin === 'function'
+            && typeof getUnreviewedOcrFields === 'function'
+            && typeof confirmOcrField === 'function'
+            && typeof confirmAllOcrReviewFields === 'function'
+            && typeof getOcrProvenanceLabel === 'function'
+            && typeof buildOcrProvenanceTagHtml === 'function';
+        if (!helpersOk) return { pass: false, detail: 'Missing OCR provenance/gate helpers' };
+
+        const ids = ['lipidLDL', 'diabetesHbA1c', 'anemiaHb'];
+        const snapInputs = ids.map(id => {
+            const el = document.getElementById(id);
+            return { id, el, value: el ? el.value : '', userEdited: el && el.dataset ? el.dataset.userEdited : undefined };
+        });
+        const snapMeta = {};
+        Object.keys(ocrFieldMeta || {}).forEach(k => { snapMeta[k] = { ...ocrFieldMeta[k] }; });
+        const snapLang = currentLang;
+        const alertOverlay = document.getElementById('alertOverlay');
+        const alertTitle = document.getElementById('alertTitle');
+        const alertMessage = document.getElementById('alertMessage');
+        const reportModal = document.getElementById('reportModal');
+        const reportBody = document.getElementById('reportBody');
+        const snapAlertOpen = alertOverlay ? alertOverlay.classList.contains('show') : false;
+        const snapAlertTitle = alertTitle ? alertTitle.textContent : '';
+        const snapAlertMsg = alertMessage ? alertMessage.textContent : '';
+        const snapReportOpen = reportModal ? reportModal.classList.contains('show') : false;
+        const snapReportHtml = reportBody ? reportBody.innerHTML : '';
+        const snapOverflow = document.body.style.overflow;
+        const snapSplitActive = ocrSplitReviewState.activeModule;
+        const snapSplitExpanded = ocrSplitReviewState.expanded;
+        const snapSplitFilter = ocrSplitReviewState.filterMode;
+
+        const rowHasOcrTag = (container, testName) => {
+            const rows = Array.from(container.querySelectorAll('tr'));
+            const match = rows.find(r => r.textContent.includes(testName));
+            return Boolean(match && match.querySelector('.report-ocr-tag'));
+        };
+
+        try {
+            // Reset target fields for isolated test
+            Object.keys(ocrFieldMeta).forEach(k => delete ocrFieldMeta[k]);
+            ocrSplitReviewState.activeModule = null;
+            const ldlEl = document.getElementById('lipidLDL');
+            const a1cEl = document.getElementById('diabetesHbA1c');
+            const hbEl = document.getElementById('anemiaHb');
+            if (!ldlEl || !a1cEl || !hbEl) return { pass: false, detail: 'Required lab input elements missing' };
+
+            // Populate 1 unreviewed OCR field + 1 manually edited field
+            ldlEl.value = '165';
+            delete ldlEl.dataset.userEdited;
+            ocrFieldMeta.lipidLDL = { value: 165, confidence: 70, unitStatus: 'ok', needsReview: true };
+
+            a1cEl.value = '6.2';
+            a1cEl.dataset.userEdited = 'true';
+
+            hbEl.value = '';
+            delete hbEl.dataset.userEdited;
+
+            // 1. Report generation BLOCKED in EN & AR when unreviewed OCR field exists
+            currentLang = 'en';
+            const pendingBefore = getUnreviewedOcrFields();
+            const blockedEn = generateReport() === false
+                && !reportModal.classList.contains('show')
+                && alertOverlay.classList.contains('show')
+                && /review/i.test(alertMessage.textContent)
+                && /LDL/i.test(alertMessage.textContent);
+
+            currentLang = 'ar';
+            const blockedAr = generateReport() === false
+                && !reportModal.classList.contains('show')
+                && /مراجعة/.test(alertMessage.textContent);
+
+            // 2. Confirming OCR field clears lock while preserving OCR provenance
+            const confirmOk = confirmOcrField('lipidLDL') === true
+                && getUnreviewedOcrFields().length === 0
+                && isFieldOcrOrigin('lipidLDL') === true
+                && isFieldOcrOrigin('diabetesHbA1c') === false;
+
+            // 3. Report opens & tags OCR row ONLY (modal, printable HTML, WhatsApp text) in BOTH EN & AR
+            currentLang = 'en';
+            const openedEn = generateReport() === true && reportModal.classList.contains('show');
+            const modalTagEnOk = rowHasOcrTag(reportBody, 'LDL Cholesterol') && !rowHasOcrTag(reportBody, 'HbA1c');
+            const dataEn = collectReportData();
+            const printWrapEn = document.createElement('div');
+            printWrapEn.innerHTML = buildPrintableReportBody(dataEn, [], true, { activeMeds: [], findings: [] }, new Date(2026, 11, 27));
+            const printTagEnOk = rowHasOcrTag(printWrapEn, 'LDL Cholesterol') && !rowHasOcrTag(printWrapEn, 'HbA1c');
+            const waEn = extractTextFromReport(reportBody);
+            const waLinesEn = waEn.split('\n');
+            const waTagEnOk = waLinesEn.some(l => l.includes('LDL Cholesterol') && l.includes('[OCR]'))
+                && waLinesEn.filter(l => l.includes('HbA1c')).every(l => !l.includes('[OCR]'));
+
+            currentLang = 'ar';
+            const openedAr = generateReport() === true && reportModal.classList.contains('show');
+            const modalTagArOk = rowHasOcrTag(reportBody, 'LDL Cholesterol') && !rowHasOcrTag(reportBody, 'HbA1c');
+            const dataAr = collectReportData();
+            const printWrapAr = document.createElement('div');
+            printWrapAr.innerHTML = buildPrintableReportBody(dataAr, [], false, { activeMeds: [], findings: [] }, new Date(2026, 11, 27));
+            const printTagArOk = rowHasOcrTag(printWrapAr, 'LDL Cholesterol') && !rowHasOcrTag(printWrapAr, 'HbA1c');
+            const waAr = extractTextFromReport(reportBody);
+            const waLinesAr = waAr.split('\n');
+            const waTagArOk = waLinesAr.some(l => l.includes('LDL Cholesterol') && l.includes('مستخرج آلياً') && l.includes('OCR'))
+                && waLinesAr.filter(l => l.includes('HbA1c')).every(l => !l.includes('مستخرج آلياً'));
+
+            // 4. Manual edit clears unreviewed lock AND removes OCR provenance tag
+            hbEl.value = '21.5';
+            delete hbEl.dataset.userEdited;
+            ocrFieldMeta.anemiaHb = { value: 21.5, confidence: 60, needsReview: true };
+            currentLang = 'en';
+            const blockedHb = generateReport() === false && getUnreviewedOcrFields().some(f => f.fieldId === 'anemiaHb');
+            updateFieldFromOcrSplitReview('anemiaHb', '11.4');
+            const manualUnlocked = isFieldOcrOrigin('anemiaHb') === false
+                && getUnreviewedOcrFields().length === 0
+                && generateReport() === true
+                && !rowHasOcrTag(reportBody, 'Hemoglobin')
+                && rowHasOcrTag(reportBody, 'LDL Cholesterol');
+
+            // 5. Provenance tag helper returns empty for non-OCR and escaped HTML for OCR
+            const tagSafeOk = buildOcrProvenanceTagHtml({ fromOcr: false }, true, false) === ''
+                && buildOcrProvenanceTagHtml({ fromOcr: true }, true, false).includes('[OCR]')
+                && buildOcrProvenanceTagHtml({ fromOcr: true }, false, true).includes('مستخرج آلياً');
+
+            const pass = pendingBefore.length === 1 && blockedEn && blockedAr && confirmOk
+                && openedEn && modalTagEnOk && printTagEnOk && waTagEnOk
+                && openedAr && modalTagArOk && printTagArOk && waTagArOk
+                && blockedHb && manualUnlocked && tagSafeOk;
+            return {
+                pass,
+                detail: `blocked=(en:${blockedEn},ar:${blockedAr}), confirm=${confirmOk}, tagsEn=(m:${modalTagEnOk},p:${printTagEnOk},wa:${waTagEnOk}), tagsAr=(m:${modalTagArOk},p:${printTagArOk},wa:${waTagArOk}), manualUnlock=${blockedHb && manualUnlocked}, tagSafe=${tagSafeOk}`
+            };
+        } finally {
+            snapInputs.forEach(({ el, value, userEdited }) => {
+                if (!el) return;
+                el.value = value;
+                if (userEdited !== undefined) el.dataset.userEdited = userEdited;
+                else delete el.dataset.userEdited;
+            });
+            Object.keys(ocrFieldMeta).forEach(k => delete ocrFieldMeta[k]);
+            Object.keys(snapMeta).forEach(k => { ocrFieldMeta[k] = snapMeta[k]; });
+            currentLang = snapLang;
+            if (alertOverlay) alertOverlay.classList.toggle('show', snapAlertOpen);
+            if (alertTitle) alertTitle.textContent = snapAlertTitle;
+            if (alertMessage) alertMessage.textContent = snapAlertMsg;
+            if (reportModal) reportModal.classList.toggle('show', snapReportOpen);
+            if (reportBody) reportBody.innerHTML = snapReportHtml;
+            document.body.style.overflow = snapOverflow;
+            ocrSplitReviewState.activeModule = snapSplitActive;
+            ocrSplitReviewState.expanded = snapSplitExpanded;
+            ocrSplitReviewState.filterMode = snapSplitFilter;
+        }
+    });
+
     const passed = checks.filter(c => c.pass).length;
     const failed = checks.length - passed;
     const goldenCases = (!(options && options.skipGolden) && typeof window !== 'undefined' && typeof window.runClinicalGoldenCases === 'function')

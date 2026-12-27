@@ -5796,6 +5796,7 @@
 
             activeFields.forEach(fid => {
                 const m = ocrFieldMeta[fid];
+                if (m && m.reviewed === true) return;
                 const lblObj = OCR_FIELD_LABELS[fid];
                 const fieldLabel = lblObj ? (isEn ? lblObj.en : lblObj.ar) : fid;
                 if (m.comparator) {
@@ -5857,13 +5858,21 @@
                 ? (isEn ? '⚠️ Clinical OCR Verification Recommended' : '⚠️ يرجى التحقق السريري من نتائج القراءة الضوئية')
                 : (isEn ? 'ℹ️ OCR Verification Check' : 'ℹ️ مراجعة القيم المستخرجة');
 
-            const actionBtns = skipped.length > 0
-                ? `<div class="ocr-verify-actions">${skipped.map(s => {
-                    const lblObj = OCR_FIELD_LABELS[s.fieldId];
-                    const name = lblObj ? (isEn ? lblObj.en : lblObj.ar) : s.fieldId;
-                    const btnTxt = isEn ? `Apply OCR: ${name} (${s.value})` : `تطبيق قراءة OCR: ${name} (${s.value})`;
-                    return `<button type="button" class="ocr-apply-btn" data-ocr-module="${_escHtml(module)}" data-ocr-field="${_escHtml(s.fieldId)}" onclick="applyPendingOcrValue(this.dataset.ocrModule, this.dataset.ocrField)">${_escHtml(btnTxt)}</button>`;
-                }).join('')}</div>`
+            const unreviewedForBanner = getUnreviewedOcrFields(module);
+            const actionBtnsParts = skipped.map(s => {
+                const lblObj = OCR_FIELD_LABELS[s.fieldId];
+                const name = lblObj ? (isEn ? lblObj.en : lblObj.ar) : s.fieldId;
+                const btnTxt = isEn ? `Apply OCR: ${name} (${s.value})` : `تطبيق قراءة OCR: ${name} (${s.value})`;
+                return `<button type="button" class="ocr-apply-btn" data-ocr-module="${_escHtml(module)}" data-ocr-field="${_escHtml(s.fieldId)}" onclick="applyPendingOcrValue(this.dataset.ocrModule, this.dataset.ocrField)">${_escHtml(btnTxt)}</button>`;
+            });
+            if (unreviewedForBanner.length > 0) {
+                const confirmTxt = isEn
+                    ? `✓ Confirm Reviewed OCR Values (${unreviewedForBanner.length})`
+                    : `✓ تأكيد مراجعة قيم OCR (${unreviewedForBanner.length})`;
+                actionBtnsParts.push(`<button type="button" class="ocr-apply-btn" data-ocr-module="${_escHtml(module)}" onclick="confirmAllOcrReviewFields(this.dataset.ocrModule)">${_escHtml(confirmTxt)}</button>`);
+            }
+            const actionBtns = actionBtnsParts.length > 0
+                ? `<div class="ocr-verify-actions">${actionBtnsParts.join('')}</div>`
                 : '';
 
             banner.className = 'ocr-verify-banner show' + (hasWarn ? '' : ' info');
@@ -5927,7 +5936,7 @@
                     `تم الحفاظ على تعديلك اليدوي (قرأ OCR: ${o.ocrValue})`,
                     `Protected manual edit kept (OCR read: ${o.ocrValue})`);
             }
-            if (meta) {
+            if (meta && !(meta.reviewed === true && !o.rejected && !o.skippedManual)) {
                 if (meta.droppedDecimalSuspected || meta.needsReview) {
                     const decFallback = detectOcrDroppedDecimalSuspicion(fieldId, meta.value);
                     const hintAr = meta.droppedDecimalHintAr || (decFallback.suspicious ? decFallback.hintAr : 'قيمة تحتاج مراجعة دقيقة من التقرير الأصلي');
@@ -5976,6 +5985,85 @@
                 reasonsAr,
                 reasonsEn
             };
+        }
+
+        function isFieldOcrOrigin(fieldId) {
+            if (!fieldId || typeof ocrFieldMeta !== 'object' || !ocrFieldMeta[fieldId]) return false;
+            const el = (typeof document !== 'undefined') ? document.getElementById(fieldId) : null;
+            if (!el || String(el.value || '').trim() === '') return false;
+            if (el.dataset && el.dataset.userEdited === 'true') return false;
+            return true;
+        }
+
+        function getUnreviewedOcrFields(moduleFilter) {
+            const list = [];
+            Object.keys(ocrFieldMeta || {}).forEach(fieldId => {
+                const mod = OCR_FIELD_TO_MODULE[fieldId] || '';
+                if (moduleFilter && moduleFilter !== 'global' && mod !== moduleFilter) return;
+                if (!isFieldOcrOrigin(fieldId)) return;
+                const parsed = readLabNumber(fieldId);
+                if (!parsed || !parsed.valid) return;
+                const meta = ocrFieldMeta[fieldId];
+                if (!meta || meta.reviewed === true) return;
+                const flags = evaluateOcrFieldReviewFlags(fieldId, meta);
+                if (!flags.needsReview) return;
+                const el = document.getElementById(fieldId);
+                const lblObj = OCR_FIELD_LABELS[fieldId];
+                list.push({
+                    fieldId,
+                    module: mod,
+                    labelAr: lblObj ? lblObj.ar : fieldId,
+                    labelEn: lblObj ? lblObj.en : fieldId,
+                    value: String(el ? el.value : '').trim(),
+                    severity: flags.severity,
+                    reasonsAr: flags.reasonsAr,
+                    reasonsEn: flags.reasonsEn
+                });
+            });
+            return list;
+        }
+
+        function confirmOcrField(fieldId) {
+            if (!fieldId || !ocrFieldMeta[fieldId]) return false;
+            ocrFieldMeta[fieldId] = { ...ocrFieldMeta[fieldId], reviewed: true, needsReview: false };
+            if (INPUT_BADGE_MAP[fieldId]) updateBadge(fieldId, INPUT_BADGE_MAP[fieldId]);
+            const mod = OCR_FIELD_TO_MODULE[fieldId];
+            if (mod) renderOcrVerifyBanner(mod);
+            if (ocrSplitReviewState && ocrSplitReviewState.activeModule) {
+                renderOcrSplitReview(ocrSplitReviewState.activeModule);
+            }
+            return true;
+        }
+
+        function confirmAllOcrReviewFields(moduleFilter) {
+            const pending = getUnreviewedOcrFields(moduleFilter);
+            if (pending.length === 0) return 0;
+            const touchedMods = new Set();
+            pending.forEach(item => {
+                if (ocrFieldMeta[item.fieldId]) {
+                    ocrFieldMeta[item.fieldId] = { ...ocrFieldMeta[item.fieldId], reviewed: true, needsReview: false };
+                    if (INPUT_BADGE_MAP[item.fieldId]) updateBadge(item.fieldId, INPUT_BADGE_MAP[item.fieldId]);
+                    if (item.module) touchedMods.add(item.module);
+                }
+            });
+            touchedMods.forEach(mod => renderOcrVerifyBanner(mod));
+            if (ocrSplitReviewState && ocrSplitReviewState.activeModule) {
+                renderOcrSplitReview(ocrSplitReviewState.activeModule);
+            }
+            return pending.length;
+        }
+
+        function getOcrProvenanceLabel(isEn) {
+            return isEn ? '[OCR]' : 'مستخرج آلياً (OCR)';
+        }
+
+        function buildOcrProvenanceTagHtml(item, isEn, forPrint) {
+            if (!item || !item.fromOcr) return '';
+            const label = getOcrProvenanceLabel(isEn);
+            const innerHtml = isEn ? _escHtml(label) : formatBidiSafeHtml(label, false);
+            const fontSize = forPrint ? '9.5px' : '0.68rem';
+            const pad = forPrint ? '1px 5px' : '1px 6px';
+            return `<span class="report-ocr-tag" style="display:inline-block;margin-inline-start:5px;padding:${pad};font-size:${fontSize};font-weight:600;line-height:1.3;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;border-radius:999px;vertical-align:middle;white-space:nowrap;">${innerHtml}</span>`;
         }
 
         function buildOcrSplitReviewHtml(scanData, isEn) {
@@ -6036,6 +6124,8 @@
                     badgeHtml = `<span class="ocr-review-badge ${bCls}">⚠️ ${isEn ? 'Needs Review' : 'تحتاج مراجعة'}</span>`;
                 } else if (isUserEdited) {
                     badgeHtml = `<span class="ocr-review-badge manual">✏️ ${isEn ? 'Manual Edit Protected' : 'تعديل يدوي محفوظ'}</span>`;
+                } else if (meta && meta.reviewed) {
+                    badgeHtml = `<span class="ocr-review-badge ok">✅ ${isEn ? 'Confirmed (OCR)' : 'مؤكّد (OCR)'}</span>`;
                 } else {
                     badgeHtml = `<span class="ocr-review-badge ok">✅ ${isEn ? 'Extracted OK' : 'مقروء بدقة'}</span>`;
                 }
@@ -6055,6 +6145,10 @@
                     ? `<button type="button" class="ocr-apply-btn" data-ocr-module="${_escHtml(fieldMod)}" data-ocr-field="${_escHtml(fid)}" onclick="applyPendingOcrValue(this.dataset.ocrModule, this.dataset.ocrField)">${isEn ? `Apply OCR (${_escHtml(skip.value)})` : `تطبيق OCR (${_escHtml(skip.value)})`}</button>`
                     : '';
 
+                const confirmBtn = (flags.needsReview && !rej && !skip && String(liveVal).trim() !== '' && ocrFieldMeta[fid])
+                    ? `<button type="button" class="ocr-apply-btn" data-ocr-field="${_escHtml(fid)}" onclick="confirmOcrField(this.dataset.ocrField)">${isEn ? '✓ Confirm' : '✓ تأكيد'}</button>`
+                    : '';
+
                 const rowHtml = `<div class="ocr-split-row${rowClass}" data-ocr-review-field="${_escHtml(fid)}">
                     <div class="ocr-split-row-head">
                         <span class="ocr-split-field-label">${modPillHtml}${_escHtml(label)}${expectedUnit ? ` <small dir="ltr" style="unicode-bidi:isolate;color:#64748b;font-weight:600;">(${_escHtml(expectedUnit)})</small>` : ''}</span>
@@ -6068,6 +6162,7 @@
                             data-ocr-field="${_escHtml(fid)}"
                             oninput="updateFieldFromOcrSplitReview(this.dataset.ocrField, this.value)">
                         <button type="button" class="ocr-split-clear-btn" data-ocr-field="${_escHtml(fid)}" onclick="clearFieldFromOcrSplitReview(this.dataset.ocrField)" title="${isEn ? 'Clear field' : 'مسح الحقل'}">✕</button>
+                        ${confirmBtn}
                         ${applySkipBtn}
                     </div>
                     ${reasonsHtml}
@@ -6179,6 +6274,7 @@
                 : `<div class="ocr-split-pane">
                     <div class="ocr-split-pane-title">
                         <span>🧪 ${_escHtml(fieldsPaneTitle)}</span>
+                        ${reviewCount > 0 ? `<button type="button" class="ocr-apply-btn" data-ocr-module="${_escHtml(mod)}" onclick="confirmAllOcrReviewFields(this.dataset.ocrModule)">${isEn ? '✓ Confirm All Flagged' : '✓ تأكيد كل القيم المعلّمة'}</button>` : ''}
                     </div>
                     <div class="ocr-split-fields">${rowsHtml || emptyFieldsMsg}</div>
                     ${hiddenNoteHtml}
@@ -7785,7 +7881,9 @@
                         if (mod) renderOcrVerifyBanner(mod);
                     }
                     const modForSplit = OCR_FIELD_TO_MODULE[fieldId];
-                    if (modForSplit && ocrSplitReviewState.activeModule === modForSplit) {
+                    if (ocrSplitReviewState.activeModule === 'global') {
+                        renderOcrSplitReview('global');
+                    } else if (modForSplit && ocrSplitReviewState.activeModule === modForSplit) {
                         renderOcrSplitReview(modForSplit);
                     }
                 });
@@ -11751,10 +11849,32 @@
         }
 
         function generateReport() {
+            const isEn = currentLang === 'en';
+            const unreviewedOcr = getUnreviewedOcrFields();
+            if (unreviewedOcr.length > 0) {
+                const modalEl = document.getElementById('reportModal');
+                if (modalEl) modalEl.classList.remove('show');
+                document.body.style.overflow = '';
+                const listLines = unreviewedOcr
+                    .map(f => `• ${(isEn ? f.labelEn : f.labelAr)} (${f.value})`)
+                    .join('\n');
+                showAlert(
+                    isEn ? '⚠️ OCR Review Required Before Report' : '⚠️ يجب مراجعة قيم OCR قبل إصدار التقرير',
+                    isEn
+                        ? `${unreviewedOcr.length} OCR-extracted field(s) still need review before generating the clinical report:\n${listLines}\n\nPlease confirm each flagged value in the OCR Review panel or edit it manually to unlock report generation.`
+                        : `توجد ${unreviewedOcr.length} قيمة مستخرجة آلياً (OCR) لا تزال بحاجة إلى مراجعة قبل إصدار التقرير:\n${listLines}\n\nيرجى تأكيد كل قيمة معلّمة في لوحة مراجعة OCR أو تعديلها يدوياً للمتابعة.`
+                );
+                if (ocrSplitReviewState && ocrSplitReviewState.activeModule) {
+                    ocrSplitReviewState.filterMode = 'needsReview';
+                    ocrSplitReviewState.expanded = true;
+                    renderOcrSplitReview(ocrSplitReviewState.activeModule);
+                }
+                return false;
+            }
+
             const reportData = collectReportData();
             const invalidLabs = collectInvalidLabEntries();
             const medEval = evaluateMedicationInteractions();
-            const isEn = currentLang === 'en';
             const calcSnapshotHtml = buildActiveCalculatorSummaryHtml(isEn, false);
 
             if (reportData.length === 0 && medEval.activeMeds.length === 0 && !calcSnapshotHtml) {
@@ -11764,7 +11884,7 @@
                 } else {
                     showAlert('⚠️', isEn ? 'No data entered. Please fill in at least one lab module or select medications first.' : 'لا توجد بيانات مدخلة لإصدار التقرير. يرجى إدخال قيم في أحد الموديولات أو اختيار أدوية أولاً.');
                 }
-                return;
+                return false;
             }
 
             const meta = getReportExportMetadata(reportData, medEval, isEn);
@@ -11813,11 +11933,12 @@
                     const stat  = isEn ? (item.statusEn || item.status) : item.status;
                     const hint  = isEn ? (item.hintEn || '') : (item.hintAr || '');
                     const hintHtml = hint ? `<div class="report-lab-hint">${formatBidiSafeHtml(hint, isEn)}</div>` : '';
+                    const ocrTagHtml = buildOcrProvenanceTagHtml(item, isEn, false);
                     const refBandHtml = buildCompactRefBandHtml(item, false);
                     html += `<tr>
                         <td style="text-align:${align};word-break:normal;overflow-wrap:break-word;"><strong>${formatBidiSafeHtml(mod, isEn)}</strong></td>
                         <td style="text-align:${align};"><span class="report-test-name" dir="ltr" style="unicode-bidi:isolate;">${_escHtml(item.test)}</span>${hintHtml}</td>
-                        <td style="text-align:${align};"><span class="report-val-text" dir="ltr" style="unicode-bidi:isolate;font-weight:600;">${_escHtml(item.value)}</span>${refBandHtml}</td>
+                        <td style="text-align:${align};"><span class="report-val-text" dir="ltr" style="unicode-bidi:isolate;font-weight:600;">${_escHtml(item.value)}</span>${ocrTagHtml}${refBandHtml}</td>
                         <td style="text-align:${align};color:${_escHtml(item.color)};font-weight:700;word-break:normal;overflow-wrap:break-word;"><span class="report-status-text">${formatBidiSafeHtml(stat, isEn)}</span></td>
                     </tr>`;
                 });
@@ -11855,6 +11976,7 @@
             document.getElementById('reportBody').innerHTML = html;
             document.getElementById('reportModal').classList.add('show');
             document.body.style.overflow = 'hidden';
+            return true;
         }
 
         function closeReportModal() {
@@ -11882,8 +12004,9 @@
                 const res = readLabNumber(id);
                 return res.valid ? res.value : null;
             };
-            const pushRow = (module, moduleEn, test, value, status, statusEn, severity, color) => {
+            const pushRow = (module, moduleEn, test, value, status, statusEn, severity, color, fieldId) => {
                 const hintObj = CBC_LAYMAN_HINTS[test] || null;
+                const fromOcr = Boolean(fieldId && isFieldOcrOrigin(fieldId));
                 data.push({
                     module,
                     moduleEn,
@@ -11893,6 +12016,9 @@
                     statusEn,
                     severity,
                     color,
+                    fieldId: fieldId || null,
+                    fromOcr,
+                    ocrReviewed: fromOcr ? Boolean(ocrFieldMeta[fieldId] && ocrFieldMeta[fieldId].reviewed) : false,
                     hintAr: hintObj ? hintObj.ar : '',
                     hintEn: hintObj ? hintObj.en : ''
                 });
@@ -11908,25 +12034,25 @@
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (lipidTotal >= 240) { status = 'مرتفع جداً'; statusEn = 'Very High'; severity = 'danger'; color = '#e74c3c'; }
                 else if (lipidTotal >= 200) { status = 'حدودي'; statusEn = 'Borderline'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('الدهون', 'Lipids', 'Total Cholesterol', lipidTotal + ' mg/dL', status, statusEn, severity, color);
+                pushRow('الدهون', 'Lipids', 'Total Cholesterol', lipidTotal + ' mg/dL', status, statusEn, severity, color, 'lipidTotal');
             }
             if (lipidLDL !== null) {
                 const ev = evaluateLdlStatus(lipidLDL);
-                pushRow('الدهون', 'Lipids', 'LDL Cholesterol', lipidLDL + ' mg/dL', ev.ar, ev.en, ev.status, ev.color);
+                pushRow('الدهون', 'Lipids', 'LDL Cholesterol', lipidLDL + ' mg/dL', ev.ar, ev.en, ev.status, ev.color, 'lipidLDL');
             }
             if (lipidHDL !== null) {
                 const hdlMin = getGenderRanges(getEffectiveGender(false)).hdl.min;
                 let status = 'مثالي', statusEn = 'Optimal', severity = 'normal', color = '#27ae60';
                 if (lipidHDL < hdlMin) { status = 'منخفض'; statusEn = 'Low'; severity = 'danger'; color = '#e74c3c'; }
                 else if (lipidHDL < 60) { status = 'مقبول'; statusEn = 'Acceptable'; severity = 'normal'; color = '#27ae60'; }
-                pushRow('الدهون', 'Lipids', 'HDL Cholesterol', lipidHDL + ' mg/dL', status, statusEn, severity, color);
+                pushRow('الدهون', 'Lipids', 'HDL Cholesterol', lipidHDL + ' mg/dL', status, statusEn, severity, color, 'lipidHDL');
             }
             if (lipidTG !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (lipidTG >= 500) { status = 'مرتفع جداً'; statusEn = 'Very High'; severity = 'danger'; color = '#e74c3c'; }
                 else if (lipidTG >= 200) { status = 'مرتفع'; statusEn = 'High'; severity = 'warning'; color = '#f39c12'; }
                 else if (lipidTG >= 150) { status = 'حدودي'; statusEn = 'Borderline'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('الدهون', 'Lipids', 'Triglycerides', lipidTG + ' mg/dL', status, statusEn, severity, color);
+                pushRow('الدهون', 'Lipids', 'Triglycerides', lipidTG + ' mg/dL', status, statusEn, severity, color, 'lipidTG');
             }
 
             // Diabetes
@@ -11936,15 +12062,15 @@
 
             if (diabetesFBS !== null) {
                 const ev = evaluateDiabetesStatus('fbs', diabetesFBS);
-                pushRow('السكري', 'Diabetes', 'Fasting Blood Sugar', diabetesFBS + ' mg/dL', ev.ar, ev.en, ev.status, ev.color);
+                pushRow('السكري', 'Diabetes', 'Fasting Blood Sugar', diabetesFBS + ' mg/dL', ev.ar, ev.en, ev.status, ev.color, 'diabetesFBS');
             }
             if (diabetesHbA1c !== null) {
                 const ev = evaluateDiabetesStatus('hba1c', diabetesHbA1c);
-                pushRow('السكري', 'Diabetes', 'HbA1c', diabetesHbA1c + '%', ev.ar, ev.en, ev.status, ev.color);
+                pushRow('السكري', 'Diabetes', 'HbA1c', diabetesHbA1c + '%', ev.ar, ev.en, ev.status, ev.color, 'diabetesHbA1c');
             }
             if (diabetesRBS !== null) {
                 const ev = evaluateDiabetesStatus('rbs', diabetesRBS);
-                pushRow('السكري', 'Diabetes', 'Random Blood Sugar', diabetesRBS + ' mg/dL', ev.ar, ev.en, ev.status, ev.color);
+                pushRow('السكري', 'Diabetes', 'Random Blood Sugar', diabetesRBS + ' mg/dL', ev.ar, ev.en, ev.status, ev.color, 'diabetesRBS');
             }
 
             // CBC & Iron Stores (unified gender-specific thresholds matching analyzeAnemia)
@@ -11965,63 +12091,63 @@
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (anemiaHb < anemiaRanges.hb.danger) { status = 'منخفض — أنيميا'; statusEn = 'Low — Anemia'; severity = 'danger'; color = '#e74c3c'; }
                 else if (anemiaHb < anemiaRanges.hb.warning) { status = 'حدودي منخفض'; statusEn = 'Borderline Low'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('صورة الدم (CBC)', 'CBC', 'Hemoglobin', anemiaHb + ' g/dL', status, statusEn, severity, color);
+                pushRow('صورة الدم (CBC)', 'CBC', 'Hemoglobin', anemiaHb + ' g/dL', status, statusEn, severity, color, 'anemiaHb');
             }
             if (anemiaHct !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (anemiaHct < anemiaRanges.hct.danger) { status = 'منخفض'; statusEn = 'Low'; severity = 'danger'; color = '#e74c3c'; }
                 else if (anemiaHct > anemiaRanges.hct.max) { status = 'مرتفع'; statusEn = 'High'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('صورة الدم (CBC)', 'CBC', 'Hematocrit', anemiaHct + '%', status, statusEn, severity, color);
+                pushRow('صورة الدم (CBC)', 'CBC', 'Hematocrit', anemiaHct + '%', status, statusEn, severity, color, 'anemiaHct');
             }
             if (anemiaRBC !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (anemiaRBC < anemiaRanges.rbc.min) { status = 'منخفض'; statusEn = 'Low'; severity = 'danger'; color = '#e74c3c'; }
                 else if (anemiaRBC > anemiaRanges.rbc.max) { status = 'مرتفع'; statusEn = 'High'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('صورة الدم (CBC)', 'CBC', 'RBC', anemiaRBC + ' ×10⁶/µL', status, statusEn, severity, color);
+                pushRow('صورة الدم (CBC)', 'CBC', 'RBC', anemiaRBC + ' ×10⁶/µL', status, statusEn, severity, color, 'anemiaRBC');
             }
             if (anemiaMCV !== null) {
                 const mcvEv = evaluateMcvStatus(anemiaMCV, anemiaHb, anemiaFerritin, anemiaRanges);
-                pushRow('صورة الدم (CBC)', 'CBC', 'MCV', anemiaMCV + ' fL', mcvEv.ar, mcvEv.en, mcvEv.status, mcvEv.color);
+                pushRow('صورة الدم (CBC)', 'CBC', 'MCV', anemiaMCV + ' fL', mcvEv.ar, mcvEv.en, mcvEv.status, mcvEv.color, 'anemiaMCV');
             }
             if (anemiaMCH !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (anemiaMCH < 27.0) { status = 'منخفض (Hypochromic)'; statusEn = 'Low (Hypochromic)'; severity = anemiaMCH < 24.0 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
                 else if (anemiaMCH > 33.0) { status = 'مرتفع (Hyperchromic)'; statusEn = 'High (Hyperchromic)'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('صورة الدم (CBC)', 'CBC', 'MCH', anemiaMCH + ' pg', status, statusEn, severity, color);
+                pushRow('صورة الدم (CBC)', 'CBC', 'MCH', anemiaMCH + ' pg', status, statusEn, severity, color, 'anemiaMCH');
             }
             if (anemiaMCHC !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (anemiaMCHC < 32.0) { status = 'منخفض (Hypochromic)'; statusEn = 'Low (Hypochromic)'; severity = anemiaMCHC < 30.0 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
                 else if (anemiaMCHC > 36.0) { status = 'مرتفع'; statusEn = 'High'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('صورة الدم (CBC)', 'CBC', 'MCHC', anemiaMCHC + ' g/dL', status, statusEn, severity, color);
+                pushRow('صورة الدم (CBC)', 'CBC', 'MCHC', anemiaMCHC + ' g/dL', status, statusEn, severity, color, 'anemiaMCHC');
             }
             if (anemiaRDW !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (anemiaRDW > 14.5) { status = 'مرتفع (Anisocytosis)'; statusEn = 'Elevated (Anisocytosis)'; severity = anemiaRDW > 16.5 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
                 else if (anemiaRDW < 11.5) { status = 'منخفض'; statusEn = 'Low'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('صورة الدم (CBC)', 'CBC', 'RDW-CV', anemiaRDW + '%', status, statusEn, severity, color);
+                pushRow('صورة الدم (CBC)', 'CBC', 'RDW-CV', anemiaRDW + '%', status, statusEn, severity, color, 'anemiaRDW');
             }
             if (anemiaWBC !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (anemiaWBC < 4.0) { status = 'منخفض — نقص كريات بيضاء (Leukopenia)'; statusEn = 'Low — Leukopenia'; severity = 'danger'; color = '#e74c3c'; }
                 else if (anemiaWBC > 11.0) { status = 'مرتفع — زيادة كريات بيضاء (Leukocytosis)'; statusEn = 'High — Leukocytosis'; severity = 'danger'; color = '#e74c3c'; }
-                pushRow('صورة الدم (CBC)', 'CBC', 'WBC', anemiaWBC + ' ×10³/µL', status, statusEn, severity, color);
+                pushRow('صورة الدم (CBC)', 'CBC', 'WBC', anemiaWBC + ' ×10³/µL', status, statusEn, severity, color, 'anemiaWBC');
             }
             if (anemiaPLT !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (anemiaPLT < 150) { status = 'منخفض — نقص صفائح (Thrombocytopenia)'; statusEn = 'Low — Thrombocytopenia'; severity = 'danger'; color = '#e74c3c'; }
                 else if (anemiaPLT > 450) { status = 'مرتفع — زيادة صفائح (Thrombocytosis)'; statusEn = 'High — Thrombocytosis'; severity = anemiaPLT > 600 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
-                pushRow('صورة الدم (CBC)', 'CBC', 'Platelets', anemiaPLT + ' ×10³/µL', status, statusEn, severity, color);
+                pushRow('صورة الدم (CBC)', 'CBC', 'Platelets', anemiaPLT + ' ×10³/µL', status, statusEn, severity, color, 'anemiaPLT');
             }
             if (anemiaFerritin !== null) {
                 const ev = evaluateFerritinStatus(anemiaFerritin, anemiaRanges);
-                pushRow('صورة الدم (CBC)', 'CBC', 'Ferritin', anemiaFerritin + ' ng/mL', ev.ar, ev.en, ev.status, ev.color);
+                pushRow('صورة الدم (CBC)', 'CBC', 'Ferritin', anemiaFerritin + ' ng/mL', ev.ar, ev.en, ev.status, ev.color, 'anemiaFerritin');
             }
             if (anemiaIron !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (anemiaIron < 65) { status = 'منخفض'; statusEn = 'Low'; severity = anemiaIron < 45 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
                 else if (anemiaIron > 175) { status = 'مرتفع'; statusEn = 'High'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('صورة الدم (CBC)', 'CBC', 'Serum Iron', anemiaIron + ' µg/dL', status, statusEn, severity, color);
+                pushRow('صورة الدم (CBC)', 'CBC', 'Serum Iron', anemiaIron + ' µg/dL', status, statusEn, severity, color, 'anemiaIron');
             }
 
             // Uric Acid (unified gender-specific thresholds matching analyzeUric)
@@ -12032,7 +12158,7 @@
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (uricValue > uricRanges.max) { status = 'مرتفع'; statusEn = 'High'; severity = 'danger'; color = '#e74c3c'; }
                 else if (uricValue < uricRanges.min) { status = 'منخفض'; statusEn = 'Low'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('اليوريك', 'Uric Acid', 'Uric Acid', uricValue + ' mg/dL', status, statusEn, severity, color);
+                pushRow('اليوريك', 'Uric Acid', 'Uric Acid', uricValue + ' mg/dL', status, statusEn, severity, color, 'uricValue');
             }
 
             // Thyroid
@@ -12043,13 +12169,13 @@
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (thyroidTSH > 4.5) { status = 'خمول'; statusEn = 'Hypothyroid'; severity = 'danger'; color = '#e74c3c'; }
                 else if (thyroidTSH < 0.4) { status = 'نشاط'; statusEn = 'Hyperthyroid'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('الغدة', 'Thyroid', 'TSH', thyroidTSH + ' mIU/L', status, statusEn, severity, color);
+                pushRow('الغدة', 'Thyroid', 'TSH', thyroidTSH + ' mIU/L', status, statusEn, severity, color, 'thyroidTSH');
             }
             if (thyroidT4 !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (thyroidT4 < 0.8) { status = 'منخفض'; statusEn = 'Low'; severity = 'danger'; color = '#e74c3c'; }
                 else if (thyroidT4 > 1.8) { status = 'مرتفع'; statusEn = 'High'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('الغدة', 'Thyroid', 'Free T4', thyroidT4 + ' ng/dL', status, statusEn, severity, color);
+                pushRow('الغدة', 'Thyroid', 'Free T4', thyroidT4 + ' ng/dL', status, statusEn, severity, color, 'thyroidT4');
             }
 
             // Vitamins & Minerals
@@ -12061,20 +12187,20 @@
                 let status = 'كافٍ', statusEn = 'Sufficient', severity = 'normal', color = '#27ae60';
                 if (vitaminD < 20) { status = 'نقص حاد'; statusEn = 'Severe Deficiency'; severity = 'danger'; color = '#e74c3c'; }
                 else if (vitaminD < 30) { status = 'غير كافٍ'; statusEn = 'Insufficient'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('فيتامين د', 'Vitamin D', 'Vitamin D', vitaminD + ' ng/mL', status, statusEn, severity, color);
+                pushRow('فيتامين د', 'Vitamin D', 'Vitamin D', vitaminD + ' ng/mL', status, statusEn, severity, color, 'vitaminD');
             }
             if (vitaminB12 !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (vitaminB12 < 187) { status = 'منخفض — نقص B12'; statusEn = 'Low — Deficiency'; severity = 'danger'; color = '#e74c3c'; }
                 else if (vitaminB12 < 300) { status = 'حدودي منخفض'; statusEn = 'Borderline Low'; severity = 'warning'; color = '#f39c12'; }
                 else if (vitaminB12 > 883) { status = 'مرتفع'; statusEn = 'Elevated'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('الفيتامينات والمعادن', 'Vitamins & Minerals', 'Vitamin B12', vitaminB12 + ' pg/mL', status, statusEn, severity, color);
+                pushRow('الفيتامينات والمعادن', 'Vitamins & Minerals', 'Vitamin B12', vitaminB12 + ' pg/mL', status, statusEn, severity, color, 'vitaminB12');
             }
             if (mineralMg !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (mineralMg < 1.6) { status = 'منخفض'; statusEn = 'Low'; severity = mineralMg < 1.3 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
                 else if (mineralMg > 2.6) { status = 'مرتفع'; statusEn = 'High'; severity = mineralMg > 3.5 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
-                pushRow('الفيتامينات والمعادن', 'Vitamins & Minerals', 'Magnesium', mineralMg + ' mg/dL', status, statusEn, severity, color);
+                pushRow('الفيتامينات والمعادن', 'Vitamins & Minerals', 'Magnesium', mineralMg + ' mg/dL', status, statusEn, severity, color, 'mineralMg');
             }
 
             // Renal, Liver, Electrolytes & Inflammatory Markers
@@ -12091,19 +12217,19 @@
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (chemSodium < 136) { status = 'منخفض (Hyponatremia)'; statusEn = 'Low (Hyponatremia)'; severity = chemSodium < 130 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
                 else if (chemSodium > 145) { status = 'مرتفع (Hypernatremia)'; statusEn = 'High (Hypernatremia)'; severity = chemSodium > 150 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
-                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'Sodium (Na⁺)', chemSodium + ' mmol/L', status, statusEn, severity, color);
+                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'Sodium (Na⁺)', chemSodium + ' mmol/L', status, statusEn, severity, color, 'chemSodium');
             }
             if (chemPotassium !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (chemPotassium < 3.5) { status = 'منخفض (Hypokalemia)'; statusEn = 'Low (Hypokalemia)'; severity = chemPotassium < 3.0 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
                 else if (chemPotassium > 5.1) { status = 'مرتفع (Hyperkalemia)'; statusEn = 'High (Hyperkalemia)'; severity = chemPotassium > 5.5 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
-                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'Potassium (K⁺)', chemPotassium + ' mmol/L', status, statusEn, severity, color);
+                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'Potassium (K⁺)', chemPotassium + ' mmol/L', status, statusEn, severity, color, 'chemPotassium');
             }
             if (chemBUN !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (chemBUN > 20) { status = 'مرتفع'; statusEn = 'Elevated'; severity = chemBUN > 35 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
                 else if (chemBUN < 6) { status = 'منخفض'; statusEn = 'Low'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'BUN', chemBUN + ' mg/dL', status, statusEn, severity, color);
+                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'BUN', chemBUN + ' mg/dL', status, statusEn, severity, color, 'chemBUN');
             }
             if (chemCreatinine !== null) {
                 const crR = getGenderRanges(getEffectiveGender(false)).creatinine;
@@ -12111,30 +12237,30 @@
                 if (chemCreatinine > crR.markedHigh) { status = 'مرتفع بشكل ملحوظ'; statusEn = 'Markedly Elevated'; severity = 'danger'; color = '#e74c3c'; }
                 else if (chemCreatinine > crR.max) { status = 'مرتفع'; statusEn = 'Elevated'; severity = 'warning'; color = '#f39c12'; }
                 else if (chemCreatinine < crR.lowWarn) { status = 'منخفض'; statusEn = 'Low'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'Serum Creatinine', chemCreatinine + ' mg/dL', status, statusEn, severity, color);
+                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'Serum Creatinine', chemCreatinine + ' mg/dL', status, statusEn, severity, color, 'chemCreatinine');
             }
             if (chemALT !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (chemALT > 55) { status = 'مرتفع'; statusEn = 'Elevated'; severity = chemALT > 110 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
-                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'ALT (SGPT)', chemALT + ' U/L', status, statusEn, severity, color);
+                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'ALT (SGPT)', chemALT + ' U/L', status, statusEn, severity, color, 'chemALT');
             }
             if (chemAST !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (chemAST > 40) { status = 'مرتفع'; statusEn = 'Elevated'; severity = chemAST > 80 ? 'danger' : 'warning'; color = severity === 'danger' ? '#e74c3c' : '#f39c12'; }
-                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'AST (SGOT)', chemAST + ' U/L', status, statusEn, severity, color);
+                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'AST (SGOT)', chemAST + ' U/L', status, statusEn, severity, color, 'chemAST');
             }
             if (chemAlbumin !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (chemAlbumin < 2.8) { status = 'منخفض بشكل ملحوظ (Hypoalbuminemia)'; statusEn = 'Markedly Low (Hypoalbuminemia)'; severity = 'danger'; color = '#e74c3c'; }
                 else if (chemAlbumin < 3.5) { status = 'منخفض (Hypoalbuminemia)'; statusEn = 'Low (Hypoalbuminemia)'; severity = 'warning'; color = '#f39c12'; }
                 else if (chemAlbumin > 5.0) { status = 'مرتفع'; statusEn = 'Elevated'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'Serum Albumin', chemAlbumin + ' g/dL', status, statusEn, severity, color);
+                pushRow('الكلى والكبد والشوارد', 'Renal, Liver & Electrolytes', 'Serum Albumin', chemAlbumin + ' g/dL', status, statusEn, severity, color, 'chemAlbumin');
             }
             if (chemCRP !== null) {
                 let status = 'طبيعي', statusEn = 'Normal', severity = 'normal', color = '#27ae60';
                 if (chemCRP > 10.0) { status = 'مرتفع (مؤشر التهاب)'; statusEn = 'Elevated (Inflammation)'; severity = 'danger'; color = '#e74c3c'; }
                 else if (chemCRP >= 5.0) { status = 'حدودي / مرتفع قليلاً'; statusEn = 'Borderline / Mildly Elevated'; severity = 'warning'; color = '#f39c12'; }
-                pushRow('مؤشرات الالتهاب', 'Inflammatory Markers', 'CRP (C-Reactive Protein)', chemCRP + ' mg/L', status, statusEn, severity, color);
+                pushRow('مؤشرات الالتهاب', 'Inflammatory Markers', 'CRP (C-Reactive Protein)', chemCRP + ' mg/L', status, statusEn, severity, color, 'chemCRP');
             }
 
             return data;
@@ -12802,11 +12928,12 @@
                         ? `<div class="report-lab-hint" style="font-size:10.5px;color:#64748b;margin-top:2px;line-height:1.35;font-weight:400;letter-spacing:0;word-break:normal;overflow-wrap:break-word;">${formatBidiSafeHtml(hint, isEn)}</div>`
                         : '';
                     const bg = idx % 2 === 0 ? '#f8f9fa' : '#ffffff';
+                    const ocrTagHtml = buildOcrProvenanceTagHtml(item, isEn, true);
                     const refBandHtml = buildCompactRefBandHtml(item, true);
                     return `<tr style="background:${bg};break-inside:avoid;page-break-inside:avoid;">
                         <td style="padding:10px 10px;border-bottom:1px solid #e5e7eb;font-weight:700;color:#2c3e50;text-align:${align};word-break:normal;overflow-wrap:break-word;letter-spacing:0;vertical-align:top;">${formatBidiSafeHtml(mod, isEn)}</td>
                         <td style="padding:10px 10px;border-bottom:1px solid #e5e7eb;color:#2c3e50;text-align:${align};vertical-align:top;"><span class="report-test-name" dir="ltr" style="unicode-bidi:isolate;display:inline-block;word-break:normal;overflow-wrap:break-word;font-weight:600;">${_escHtml(item.test)}</span>${hintHtml}</td>
-                        <td style="padding:10px 10px;border-bottom:1px solid #e5e7eb;color:#2c3e50;font-weight:600;text-align:${align};vertical-align:top;"><span class="report-val-text" dir="ltr" style="unicode-bidi:isolate;">${_escHtml(item.value)}</span>${refBandHtml}</td>
+                        <td style="padding:10px 10px;border-bottom:1px solid #e5e7eb;color:#2c3e50;font-weight:600;text-align:${align};vertical-align:top;"><span class="report-val-text" dir="ltr" style="unicode-bidi:isolate;">${_escHtml(item.value)}</span>${ocrTagHtml}${refBandHtml}</td>
                         <td style="padding:10px 10px;border-bottom:1px solid #e5e7eb;color:${_escHtml(item.color)};font-weight:700;text-align:${align};word-break:normal;overflow-wrap:break-word;letter-spacing:0;vertical-align:top;"><span class="report-status-text">${formatBidiSafeHtml(stat, isEn)}</span></td>
                     </tr>`;
                 }).join('');
@@ -13178,9 +13305,10 @@
                     doc.setFontSize(8.5);
                     doc.setFont('helvetica', 'normal');
                     const band = getReportReferenceBand(item);
+                    const valBase = item.fromOcr ? `${sanitizeAscii(item.value)} [OCR]` : sanitizeAscii(item.value);
                     const valTextWithRef = band && band.rangeText
-                        ? `${sanitizeAscii(item.value)} (Ref: ${sanitizeAscii(band.rangeText)})`
-                        : sanitizeAscii(item.value);
+                        ? `${valBase} (Ref: ${sanitizeAscii(band.rangeText)})`
+                        : valBase;
                     const modLines  = doc.splitTextToSize(sanitizeAscii(item.moduleEn || item.module), 30);
                     const testLines = doc.splitTextToSize(sanitizeAscii(item.test), 46);
                     doc.setFontSize(7.2);
@@ -13570,6 +13698,10 @@
                         const testTxt = cleanLine(testNode.textContent);
                         const valTxt  = cleanLine(valNode.textContent);
                         const statTxt = cleanLine(statNode.textContent);
+                        const ocrTagNode = (cells[2] && typeof cells[2].querySelector === 'function') ? cells[2].querySelector('.report-ocr-tag') : null;
+                        const ocrTagTxt = ocrTagNode ? cleanLine(ocrTagNode.textContent) : '';
+                        const valWithTagEn = ocrTagTxt ? `${valTxt} ${ocrTagTxt}` : valTxt;
+                        const valWithTagAr = ocrTagTxt ? `\u200E${valTxt}\u200E · ${ocrTagTxt}` : `\u200E${valTxt}\u200E`;
                         const statColor = String(cells[3].style && cells[3].style.color || '').toLowerCase();
                         const isDanger = statColor.includes('231') || statColor.includes('e74c3c') || statColor.includes('c0392b');
                         const isWarn = !isDanger && (statColor.includes('243') || statColor.includes('f39c12') || statColor.includes('e67e22'));
@@ -13579,8 +13711,8 @@
                             flaggedLabs.push({
                                 icon,
                                 line: isEn
-                                    ? `*${testTxt}:* ${valTxt} — _${statTxt}_`
-                                    : `*\u200E${testTxt}\u200E:* \u200E${valTxt}\u200E — _${statTxt}_`
+                                    ? `*${testTxt}:* ${valWithTagEn} — _${statTxt}_`
+                                    : `*\u200E${testTxt}\u200E:* ${valWithTagAr} — _${statTxt}_`
                             });
                         }
 
@@ -13590,8 +13722,8 @@
                             panelOrder.push(pHdr);
                         }
                         panelGroups[pHdr].push(isEn
-                            ? `  ${icon} *${testTxt}:* ${valTxt} — _${statTxt}_`
-                            : `\u200F  ${icon} *\u200E${testTxt}\u200E:* \u200E${valTxt}\u200E — _${statTxt}_`);
+                            ? `  ${icon} *${testTxt}:* ${valWithTagEn} — _${statTxt}_`
+                            : `\u200F  ${icon} *\u200E${testTxt}\u200E:* ${valWithTagAr} — _${statTxt}_`);
                     }
                 });
 
