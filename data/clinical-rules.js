@@ -217,8 +217,107 @@ var LAB_CLINICAL_THRESHOLDS = {
     basophils:   { low: 0.0, high: 0.2, unit: '×10³/µL', source: 'BSH / UpToDate', lastReviewed: '2026-12' }
 };
 
-// ── 3b. OCR Unit Conversion Factors (with reference metadata) ────────────────
+// ── 3b. OCR Unit Conversion Factors & Unified Lab Unit System (with metadata) ─
 var OCR_UNIT_CONVERSIONS = {
+    vitaminD: {
+        'nmol/L': {
+            factor: 1 / 2.496,
+            toUnit: 'ng/mL',
+            decimals: 1,
+            source: 'Endocrine Society',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from nmol/L to ng/mL (÷ 2.496)',
+            noteAr: 'تم التحويل من nmol/L إلى ng/mL (÷ 2.496)'
+        }
+    },
+    hormoneTestosterone: {
+        'nmol/L': {
+            factor: 28.84,
+            toUnit: 'ng/dL',
+            decimals: 1,
+            source: 'AUA / Endocrine Society',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from nmol/L to ng/dL (× 28.84)',
+            noteAr: 'تم التحويل من nmol/L إلى ng/dL (× 28.84)'
+        }
+    },
+    chemCreatinine: {
+        'µmol/L': {
+            factor: 1 / 88.4,
+            toUnit: 'mg/dL',
+            decimals: 2,
+            source: 'KDIGO',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from µmol/L to mg/dL (÷ 88.4)',
+            noteAr: 'تم التحويل من µmol/L إلى mg/dL (÷ 88.4)'
+        }
+    },
+    diabetesFBS: {
+        'mmol/L': {
+            factor: 18.018,
+            toUnit: 'mg/dL',
+            decimals: 1,
+            source: 'ADA',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from mmol/L to mg/dL (× 18.018)',
+            noteAr: 'تم التحويل من mmol/L إلى mg/dL (× 18.018)'
+        }
+    },
+    diabetesRBS: {
+        'mmol/L': {
+            factor: 18.018,
+            toUnit: 'mg/dL',
+            decimals: 1,
+            source: 'ADA',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from mmol/L to mg/dL (× 18.018, RBS/PPBS)',
+            noteAr: 'تم التحويل من mmol/L إلى mg/dL (× 18.018، عشوائي/بعد الأكل)'
+        }
+    },
+    lipidTotal: {
+        'mmol/L': {
+            factor: 38.67,
+            toUnit: 'mg/dL',
+            decimals: 1,
+            source: 'ACC/AHA',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from mmol/L to mg/dL (× 38.67, cholesterol factor)',
+            noteAr: 'تم التحويل من mmol/L إلى mg/dL (× 38.67، معامل الكوليسترول)'
+        }
+    },
+    lipidLDL: {
+        'mmol/L': {
+            factor: 38.67,
+            toUnit: 'mg/dL',
+            decimals: 1,
+            source: 'ACC/AHA',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from mmol/L to mg/dL (× 38.67, cholesterol factor)',
+            noteAr: 'تم التحويل من mmol/L إلى mg/dL (× 38.67، معامل الكوليسترول)'
+        }
+    },
+    lipidHDL: {
+        'mmol/L': {
+            factor: 38.67,
+            toUnit: 'mg/dL',
+            decimals: 1,
+            source: 'ACC/AHA',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from mmol/L to mg/dL (× 38.67, cholesterol factor)',
+            noteAr: 'تم التحويل من mmol/L إلى mg/dL (× 38.67، معامل الكوليسترول)'
+        }
+    },
+    lipidTG: {
+        'mmol/L': {
+            factor: 88.57,
+            toUnit: 'mg/dL',
+            decimals: 1,
+            source: 'ACC/AHA / Endocrine Society',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from mmol/L to mg/dL (× 88.57, triglycerides factor)',
+            noteAr: 'تم التحويل من mmol/L إلى mg/dL (× 88.57، معامل الدهون الثلاثية)'
+        }
+    },
     hormoneProlactin: {
         'mIU/L': {
             factor: 1 / 21.2,
@@ -228,18 +327,235 @@ var OCR_UNIT_CONVERSIONS = {
             lastReviewed: '2026-12',
             noteEn: 'Converted from mIU/L to ng/mL (÷ 21.2)',
             noteAr: 'تم التحويل من mIU/L إلى ng/mL (÷ 21.2)'
-        }
-    },
-    hormoneTestosterone: {
-        'nmol/L': {
-            factor: 28.84,
-            toUnit: 'ng/dL',
+        },
+        'µIU/mL': {
+            factor: 1 / 21.2,
+            toUnit: 'ng/mL',
             decimals: 1,
             source: 'Endocrine Society',
             lastReviewed: '2026-12',
-            noteEn: 'Converted from nmol/L to ng/dL (× 28.84)',
-            noteAr: 'تم التحويل من nmol/L إلى ng/dL (× 28.84)'
+            noteEn: 'Converted from µIU/mL to ng/mL (÷ 21.2)',
+            noteAr: 'تم التحويل من µIU/mL إلى ng/mL (÷ 21.2)'
         }
+    },
+    chemBUN: {
+        'mmol/L': {
+            factor: 2.801,
+            toUnit: 'mg/dL',
+            decimals: 1,
+            source: 'KDIGO / UpToDate',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from Urea/BUN mmol/L to BUN mg/dL (× 2.801)',
+            noteAr: 'تم التحويل من mmol/L إلى BUN بوحدة mg/dL (× 2.801)'
+        },
+        'Urea mmol/L': {
+            factor: 2.801,
+            ureaMgDlFactor: 6.006,
+            toUnit: 'mg/dL',
+            decimals: 1,
+            source: 'KDIGO / UpToDate',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from Urea mmol/L to BUN mg/dL (× 2.801; Urea mg/dL = × 6.006)',
+            noteAr: 'تم التحويل من Urea mmol/L إلى BUN بوحدة mg/dL (× 2.801؛ Urea mg/dL = × 6.006)'
+        },
+        'Urea mg/dL': {
+            factor: 1 / 2.14,
+            toUnit: 'mg/dL',
+            decimals: 1,
+            source: 'KDIGO / UpToDate',
+            lastReviewed: '2026-12',
+            noteEn: 'Converted from Urea mg/dL to BUN mg/dL (÷ 2.14)',
+            noteAr: 'تم التحويل من Urea mg/dL إلى BUN بوحدة mg/dL (÷ 2.14)'
+        }
+    }
+};
+
+var LAB_UNIT_SYSTEM = {
+    vitaminD: {
+        canonicalUnit: 'ng/mL',
+        source: 'Endocrine Society',
+        lastReviewed: '2026-12',
+        options: [
+            { unit: 'ng/mL',  labelEn: 'ng/mL',  labelAr: 'ng/mL',  toCanonicalFactor: 1,         fromCanonicalFactor: 1,     decimals: 1 },
+            { unit: 'nmol/L', labelEn: 'nmol/L', labelAr: 'nmol/L', toCanonicalFactor: 1 / 2.496, fromCanonicalFactor: 2.496, decimals: 1 }
+        ],
+        refRangeHints: [
+            { gender: 'any', unit: 'nmol/L', min: [50, 100], max: [150, 350] },
+            { gender: 'any', unit: 'ng/mL',  min: [20, 40],  max: [60, 120] }
+        ],
+        physiologicalGuard: [
+            { gender: 'any', min: 60,  max: 350, requireUnitUncertain: true,  altUnit: 'nmol/L', factor: 1 / 2.496, decimals: 1 },
+            { gender: 'any', min: 150, max: 350, requireUnitUncertain: false, altUnit: 'nmol/L', factor: 1 / 2.496, decimals: 1 }
+        ]
+    },
+    hormoneTestosterone: {
+        canonicalUnit: 'ng/dL',
+        source: 'AUA / Endocrine Society',
+        lastReviewed: '2026-12',
+        options: [
+            { unit: 'ng/dL',  labelEn: 'ng/dL',  labelAr: 'ng/dL',  toCanonicalFactor: 1,     fromCanonicalFactor: 1,        decimals: 1 },
+            { unit: 'nmol/L', labelEn: 'nmol/L', labelAr: 'nmol/L', toCanonicalFactor: 28.84, fromCanonicalFactor: 1 / 28.84, decimals: 1 }
+        ],
+        refRangeHints: [
+            { gender: 'male',   unit: 'nmol/L', min: [5, 15],    max: [20, 45] },
+            { gender: 'male',   unit: 'ng/dL',  min: [180, 400], max: [700, 1300] },
+            { gender: 'female', unit: 'nmol/L', min: [0, 1.5],   max: [0.5, 4.0] },
+            { gender: 'female', unit: 'ng/dL',  min: [5, 30],    max: [45, 100] }
+        ],
+        physiologicalGuard: [
+            { gender: 'male', min: 3, max: 45, requireUnitUncertain: false, altUnit: 'nmol/L', factor: 28.84, decimals: 1 }
+        ]
+    },
+    chemCreatinine: {
+        canonicalUnit: 'mg/dL',
+        source: 'KDIGO',
+        lastReviewed: '2026-12',
+        options: [
+            { unit: 'mg/dL',  labelEn: 'mg/dL',  labelAr: 'mg/dL',  toCanonicalFactor: 1,        fromCanonicalFactor: 1,    decimals: 2 },
+            { unit: 'µmol/L', labelEn: 'µmol/L', labelAr: 'µmol/L', toCanonicalFactor: 1 / 88.4, fromCanonicalFactor: 88.4, decimals: 1 }
+        ],
+        refRangeHints: [
+            { gender: 'any', unit: 'µmol/L', min: [35, 80],   max: [85, 150] },
+            { gender: 'any', unit: 'mg/dL',  min: [0.4, 1.0], max: [0.9, 1.6] }
+        ],
+        physiologicalGuard: [
+            { gender: 'any', min: 30, max: 1500, requireUnitUncertain: false, altUnit: 'µmol/L', factor: 1 / 88.4, decimals: 2 }
+        ]
+    },
+    diabetesFBS: {
+        canonicalUnit: 'mg/dL',
+        source: 'ADA',
+        lastReviewed: '2026-12',
+        options: [
+            { unit: 'mg/dL',  labelEn: 'mg/dL',  labelAr: 'mg/dL',  toCanonicalFactor: 1,      fromCanonicalFactor: 1,          decimals: 1 },
+            { unit: 'mmol/L', labelEn: 'mmol/L', labelAr: 'mmol/L', toCanonicalFactor: 18.018, fromCanonicalFactor: 1 / 18.018, decimals: 2 }
+        ],
+        refRangeHints: [
+            { gender: 'any', unit: 'mmol/L', min: [2.5, 6.5], max: [4.5, 12.0] },
+            { gender: 'any', unit: 'mg/dL',  min: [55, 115],  max: [85, 220] }
+        ],
+        physiologicalGuard: [
+            { gender: 'any', min: 1.5, max: 35, requireUnitUncertain: false, altUnit: 'mmol/L', factor: 18.018, decimals: 1 }
+        ]
+    },
+    diabetesRBS: {
+        canonicalUnit: 'mg/dL',
+        source: 'ADA',
+        lastReviewed: '2026-12',
+        options: [
+            { unit: 'mg/dL',  labelEn: 'mg/dL',  labelAr: 'mg/dL',  toCanonicalFactor: 1,      fromCanonicalFactor: 1,          decimals: 1 },
+            { unit: 'mmol/L', labelEn: 'mmol/L', labelAr: 'mmol/L', toCanonicalFactor: 18.018, fromCanonicalFactor: 1 / 18.018, decimals: 2 }
+        ],
+        refRangeHints: [
+            { gender: 'any', unit: 'mmol/L', min: [2.5, 6.5], max: [4.5, 12.0] },
+            { gender: 'any', unit: 'mg/dL',  min: [55, 115],  max: [85, 220] }
+        ],
+        physiologicalGuard: [
+            { gender: 'any', min: 1.5, max: 35, requireUnitUncertain: false, altUnit: 'mmol/L', factor: 18.018, decimals: 1 }
+        ]
+    },
+    lipidTotal: {
+        canonicalUnit: 'mg/dL',
+        source: 'ACC/AHA',
+        lastReviewed: '2026-12',
+        options: [
+            { unit: 'mg/dL',  labelEn: 'mg/dL',  labelAr: 'mg/dL',  toCanonicalFactor: 1,     fromCanonicalFactor: 1,         decimals: 1 },
+            { unit: 'mmol/L', labelEn: 'mmol/L', labelAr: 'mmol/L', toCanonicalFactor: 38.67, fromCanonicalFactor: 1 / 38.67, decimals: 2 }
+        ],
+        refRangeHints: [
+            { gender: 'any', unit: 'mmol/L', min: [0, 5.5],  max: [0.5, 8.0] },
+            { gender: 'any', unit: 'mg/dL',  min: [0, 180],  max: [35, 300] }
+        ],
+        physiologicalGuard: [
+            { gender: 'any', min: 1.5, max: 15, requireUnitUncertain: false, altUnit: 'mmol/L', factor: 38.67, decimals: 1 }
+        ]
+    },
+    lipidLDL: {
+        canonicalUnit: 'mg/dL',
+        source: 'ACC/AHA',
+        lastReviewed: '2026-12',
+        options: [
+            { unit: 'mg/dL',  labelEn: 'mg/dL',  labelAr: 'mg/dL',  toCanonicalFactor: 1,     fromCanonicalFactor: 1,         decimals: 1 },
+            { unit: 'mmol/L', labelEn: 'mmol/L', labelAr: 'mmol/L', toCanonicalFactor: 38.67, fromCanonicalFactor: 1 / 38.67, decimals: 2 }
+        ],
+        refRangeHints: [
+            { gender: 'any', unit: 'mmol/L', min: [0, 4.0],  max: [0.5, 8.0] },
+            { gender: 'any', unit: 'mg/dL',  min: [0, 130],  max: [35, 300] }
+        ],
+        physiologicalGuard: [
+            { gender: 'any', min: 0.5, max: 12, requireUnitUncertain: false, altUnit: 'mmol/L', factor: 38.67, decimals: 1 }
+        ]
+    },
+    lipidHDL: {
+        canonicalUnit: 'mg/dL',
+        source: 'ACC/AHA',
+        lastReviewed: '2026-12',
+        options: [
+            { unit: 'mg/dL',  labelEn: 'mg/dL',  labelAr: 'mg/dL',  toCanonicalFactor: 1,     fromCanonicalFactor: 1,         decimals: 1 },
+            { unit: 'mmol/L', labelEn: 'mmol/L', labelAr: 'mmol/L', toCanonicalFactor: 38.67, fromCanonicalFactor: 1 / 38.67, decimals: 2 }
+        ],
+        refRangeHints: [
+            { gender: 'any', unit: 'mmol/L', min: [0, 2.5],  max: [0.5, 8.0] },
+            { gender: 'any', unit: 'mg/dL',  min: [0, 80],   max: [35, 300] }
+        ],
+        physiologicalGuard: [
+            { gender: 'any', min: 0.3, max: 4.5, requireUnitUncertain: false, altUnit: 'mmol/L', factor: 38.67, decimals: 1 }
+        ]
+    },
+    lipidTG: {
+        canonicalUnit: 'mg/dL',
+        source: 'ACC/AHA / Endocrine Society',
+        lastReviewed: '2026-12',
+        options: [
+            { unit: 'mg/dL',  labelEn: 'mg/dL',  labelAr: 'mg/dL',  toCanonicalFactor: 1,     fromCanonicalFactor: 1,         decimals: 1 },
+            { unit: 'mmol/L', labelEn: 'mmol/L', labelAr: 'mmol/L', toCanonicalFactor: 88.57, fromCanonicalFactor: 1 / 88.57, decimals: 2 }
+        ],
+        refRangeHints: [
+            { gender: 'any', unit: 'mmol/L', min: [0, 2.5],  max: [0.5, 8.0] },
+            { gender: 'any', unit: 'mg/dL',  min: [0, 150],  max: [35, 300] }
+        ],
+        physiologicalGuard: [
+            { gender: 'any', min: 0.2, max: 15, requireUnitUncertain: false, altUnit: 'mmol/L', factor: 88.57, decimals: 1 }
+        ]
+    },
+    hormoneProlactin: {
+        canonicalUnit: 'ng/mL',
+        source: 'Endocrine Society',
+        lastReviewed: '2026-12',
+        options: [
+            { unit: 'ng/mL', labelEn: 'ng/mL', labelAr: 'ng/mL', toCanonicalFactor: 1,        fromCanonicalFactor: 1,    decimals: 1 },
+            { unit: 'mIU/L', labelEn: 'mIU/L', labelAr: 'mIU/L', toCanonicalFactor: 1 / 21.2, fromCanonicalFactor: 21.2, decimals: 1 }
+        ],
+        refRangeHints: [
+            { gender: 'any', unit: 'mIU/L', min: [0, 150], max: [250, 800] },
+            { gender: 'any', unit: 'ng/mL', min: [0, 8],   max: [12, 35] }
+        ],
+        physiologicalGuard: [
+            { gender: 'any', min: 150, max: 5000, requireUnitUncertain: true,  altUnit: 'mIU/L', factor: 1 / 21.2, decimals: 1 },
+            { gender: 'any', min: 500, max: 5000, requireUnitUncertain: false, altUnit: 'mIU/L', factor: 1 / 21.2, decimals: 1 }
+        ]
+    },
+    chemBUN: {
+        canonicalUnit: 'mg/dL',
+        source: 'KDIGO / UpToDate',
+        lastReviewed: '2026-12',
+        options: [
+            { unit: 'mg/dL',       labelEn: 'BUN mg/dL',   labelAr: 'BUN mg/dL',   toCanonicalFactor: 1,        fromCanonicalFactor: 1,          decimals: 1 },
+            { unit: 'Urea mg/dL',  labelEn: 'Urea mg/dL',  labelAr: 'Urea mg/dL',  toCanonicalFactor: 1 / 2.14, fromCanonicalFactor: 2.14,       decimals: 1 },
+            { unit: 'Urea mmol/L', labelEn: 'Urea mmol/L', labelAr: 'Urea mmol/L', toCanonicalFactor: 2.801,    fromCanonicalFactor: 1 / 2.801,  decimals: 2 }
+        ],
+        directFactors: {
+            'Urea mmol/L->Urea mg/dL': 6.006,
+            'Urea mg/dL->Urea mmol/L': 1 / 6.006
+        },
+        refRangeHints: [
+            { gender: 'any', unit: 'Urea mmol/L', min: [1.5, 4.5], max: [6.0, 10.0] },
+            { gender: 'any', unit: 'mg/dL',       min: [5, 10],    max: [18, 26] },
+            { gender: 'any', unit: 'Urea mg/dL',  min: [10, 22],   max: [38, 55] }
+        ],
+        physiologicalGuard: [
+            { gender: 'any', min: 1.5, max: 5.5, requireUnitUncertain: true, altUnit: 'Urea mmol/L', factor: 2.801, decimals: 1 }
+        ]
     }
 };
 
@@ -1184,6 +1500,7 @@ if (typeof window !== 'undefined') {
         OCR_RANGES: OCR_RANGES,
         OCR_RANGES_META: OCR_RANGES_META,
         OCR_UNIT_CONVERSIONS: OCR_UNIT_CONVERSIONS,
+        LAB_UNIT_SYSTEM: LAB_UNIT_SYSTEM,
         LAB_GENDER_RANGES: LAB_GENDER_RANGES,
         LAB_CLINICAL_THRESHOLDS: LAB_CLINICAL_THRESHOLDS,
         MED_SEVERITY_META: MED_SEVERITY_META,

@@ -2292,7 +2292,7 @@ function runPharmDSmokeChecks(options) {
             const waEn = extractTextFromReport(reportBody);
             const reportEnOk = openedEn
                 && Boolean(prlRow && prlRow.fromOcr && psaRow && !psaRow.fromOcr && ancRow && ancRow.severity === 'danger')
-                && recsEn.some(r => /pregnancy/i.test(r))
+                && recsEn.some(r => /prolactin/i.test(r)) && !recsEn.some(r => /pregnancy|lactation/i.test(r))
                 && recsEn.some(r => /BPH|prostatitis/i.test(r))
                 && recsEn.some(r => /severe neutropenia/i.test(r))
                 && printEn.includes('Prolactin') && printEn.includes('[OCR]')
@@ -2329,6 +2329,400 @@ function runPharmDSmokeChecks(options) {
             currentLang = snapLang;
             userGender = snapGender;
             if (reportModal) reportModal.classList.toggle('show', snapReportOpen);
+            if (reportBody) reportBody.innerHTML = snapReportHtml;
+            document.body.style.overflow = snapOverflow;
+        }
+    });
+
+    runSafe('step9_testosterone_nmol_transparent_report', 'ocr', () => {
+        const el = document.getElementById('hormoneTestosterone');
+        const unitSel = document.getElementById('hormoneTestosteroneUnit');
+        const snapVal = el ? el.value : '';
+        const snapUser = el && el.dataset ? el.dataset.userEdited : undefined;
+        const snapUnit = unitSel ? unitSel.value : 'ng/dL';
+        const snapActive = unitSel && unitSel.dataset ? unitSel.dataset.activeUnit : 'ng/dL';
+        const snapMeta = ocrFieldMeta.hormoneTestosterone ? { ...ocrFieldMeta.hormoneTestosterone } : null;
+        const snapLang = currentLang;
+        const snapGender = userGender;
+        const reportModal = document.getElementById('reportModal');
+        const reportBody = document.getElementById('reportBody');
+        const snapOpen = reportModal ? reportModal.classList.contains('show') : false;
+        const snapHtml = reportBody ? reportBody.innerHTML : '';
+        const snapOverflow = document.body.style.overflow;
+        try {
+            userGender = 'male';
+            const parsed = parseLabTextDetailed('Total Testosterone 17.2 nmol/L (8.6 - 29.0)', getAllLabOcrKeywords(), [], 95, { globalMode: true });
+            const val = parsed.values.hormoneTestosterone;
+            const meta = parsed.meta.hormoneTestosterone;
+            const ocrOk = Math.abs((val || 0) - 496.0) <= 0.5
+                && meta.convertedFromUnit === 'nmol/L'
+                && meta.originalRawValue === 17.2
+                && meta.originalValue === 17.2
+                && meta.originalUnit === 'nmol/L'
+                && Boolean(meta.printedRefRange && /8\.6/.test(meta.printedRefRange) && /29/.test(meta.printedRefRange))
+                && meta.unitMismatchSuspected === false;
+
+            safeSetOcrValue('hormoneTestosterone', val, { ...meta, reviewed: true, needsReview: false });
+
+            currentLang = 'en';
+            const openEn = generateReport() === true;
+            const dataEn = collectReportData();
+            const rowEn = dataEn.find(r => r.test === 'Total Testosterone');
+            const recsEn = getClinicalResponses(dataEn);
+            const modalEn = reportBody ? reportBody.innerHTML : '';
+            const printEn = buildPrintableReportBody(dataEn, recsEn, true, { activeMeds: [], findings: [] }, new Date(2026, 11, 28));
+            const waEn = extractTextFromReport(reportBody);
+
+            const enOk = openEn
+                && Boolean(rowEn && rowEn.severity === 'normal' && rowEn.fromOcr && rowEn.originalValue === 17.2 && rowEn.originalUnit === 'nmol/L')
+                && modalEn.includes('Original: 17.2 nmol/L = 496')
+                && printEn.includes('Original: 17.2 nmol/L = 496')
+                && waEn.includes('Original: 17.2 nmol/L = 496');
+
+            currentLang = 'ar';
+            const openAr = generateReport() === true;
+            const printAr = buildPrintableReportBody(dataEn, getClinicalResponses(dataEn), false, { activeMeds: [], findings: [] }, new Date(2026, 11, 28));
+            const waAr = extractTextFromReport(reportBody);
+            const arOk = openAr
+                && /الأصلي:/.test(printAr) && /17\.2/.test(printAr) && /nmol\/L/.test(printAr) && /496/.test(printAr)
+                && /الأصلي:/.test(waAr) && /17\.2/.test(waAr) && /nmol\/L/.test(waAr);
+
+            return {
+                pass: ocrOk && enOk && arOk,
+                detail: `ocr=${ocrOk}(val=${val},ref=${meta && meta.printedRefRange}), en=${enOk}, ar=${arOk}`
+            };
+        } finally {
+            if (el) {
+                el.value = snapVal;
+                if (snapUser !== undefined) el.dataset.userEdited = snapUser;
+                else delete el.dataset.userEdited;
+                el.style.border = '';
+            }
+            if (unitSel) {
+                unitSel.value = snapUnit;
+                unitSel.dataset.activeUnit = snapActive;
+            }
+            if (snapMeta) ocrFieldMeta.hormoneTestosterone = snapMeta;
+            else delete ocrFieldMeta.hormoneTestosterone;
+            currentLang = snapLang;
+            userGender = snapGender;
+            if (reportModal) reportModal.classList.toggle('show', snapOpen);
+            if (reportBody) reportBody.innerHTML = snapHtml;
+            document.body.style.overflow = snapOverflow;
+        }
+    });
+
+    runSafe('step9_physiological_guard_and_ref_inference', 'ocr', () => {
+        const snapGender = userGender;
+        const snapLang = currentLang;
+        const trackedIds = ['hormoneTestosterone', 'diabetesFBS', 'chemCreatinine', 'vitaminD'];
+        const snapFields = trackedIds.map(id => {
+            const el = document.getElementById(id);
+            const sel = document.getElementById(id + 'Unit');
+            return {
+                id, el, sel,
+                value: el ? el.value : '',
+                userEdited: el && el.dataset ? el.dataset.userEdited : undefined,
+                border: el ? el.style.border : '',
+                unit: sel ? sel.value : '',
+                activeUnit: sel && sel.dataset ? sel.dataset.activeUnit : '',
+                meta: ocrFieldMeta[id] ? { ...ocrFieldMeta[id] } : null
+            };
+        });
+        const reportModal = document.getElementById('reportModal');
+        const reportBody = document.getElementById('reportBody');
+        const snapOpen = reportModal ? reportModal.classList.contains('show') : false;
+        const snapHtml = reportBody ? reportBody.innerHTML : '';
+        const snapOverflow = document.body.style.overflow;
+        const origShowAlert = showAlert;
+        try {
+            showAlert = () => {};
+            userGender = 'male';
+            currentLang = 'en';
+            const allKw = getAllLabOcrKeywords();
+
+            // 1. Male Testosterone 17.2 ng/dL (wrong unit) -> guard flags needsReview, blocks report, suppresses abnormal badge, converts on click
+            const wrongUnit = parseLabTextDetailed('Total Testosterone 17.2 ng/dL', allKw, [], 95, { globalMode: true });
+            const wuMeta = wrongUnit.meta.hormoneTestosterone;
+            const guardWrongOk = Boolean(wuMeta && wuMeta.unitMismatchSuspected === true && wuMeta.needsReview === true && wuMeta.suggestedAltUnit === 'nmol/L' && Math.abs(wuMeta.suggestedConvertedValue - 496) <= 0.5);
+
+            // 2. Male Testosterone 17.2 missing unit (no ref range) -> guard flags needsReview
+            const noUnit = parseLabTextDetailed('Total Testosterone 17.2', allKw, [], 95, { globalMode: true });
+            const nuMeta = noUnit.meta.hormoneTestosterone;
+            const guardNoUnitOk = Boolean(nuMeta && nuMeta.unitMismatchSuspected === true && nuMeta.needsReview === true && nuMeta.suggestedAltUnit === 'nmol/L');
+
+            // 3. Apply through safeSetOcrValue -> badge must NOT say Low/Abnormal, generateReport must return false
+            safeSetOcrValue('hormoneTestosterone', wrongUnit.values.hormoneTestosterone, wuMeta);
+            const tContainer = document.getElementById('hormoneTestosterone').closest('.form-group');
+            const badgeTxt = tContainer ? (tContainer.querySelector('.badge-container') || {}).textContent || '' : '';
+            const suppressedAbnormalOk = /Unit check required/i.test(badgeTxt) && !/— Low|— High|status-badge danger/i.test(badgeTxt);
+            const blockedOk = generateReport() === false;
+            const convertedOk = applySuggestedOcrUnitConversion('hormoneTestosterone') === true
+                && Math.abs(parseFloat(document.getElementById('hormoneTestosterone').value) - 496.0) <= 0.5
+                && ocrFieldMeta.hormoneTestosterone.originalUnit === 'nmol/L'
+                && ocrFieldMeta.hormoneTestosterone.reviewed === true;
+            const unlockedOk = generateReport() === true;
+
+            // 4. Unitless Testosterone 17.2 with printed ref range (8.6 - 29.0) -> unambiguously infers nmol/L
+            const refInf = parseLabTextDetailed('Total Testosterone 17.2 (8.6 - 29.0)', allKw, [], 95, { globalMode: true });
+            const refInfOk = Math.abs((refInf.values.hormoneTestosterone || 0) - 496.0) <= 0.5
+                && refInf.meta.hormoneTestosterone.unitInferredFromRefRange === true
+                && refInf.meta.hormoneTestosterone.convertedFromUnit === 'nmol/L';
+
+            // 5. Glucose 5.5, Creatinine 88, Vitamin D 75/120 (missing unit) flagged cleanly; Cat B Creatinine 88 blocks report
+            const glu = parseLabTextDetailed('Fasting Blood Sugar 5.5', allKw, [], 95, { globalMode: true });
+            const cr = parseLabTextDetailed('Serum Creatinine 88', allKw, [], 95, { globalMode: true });
+            const vd = parseLabTextDetailed('Vitamin D 75', allKw, [], 95, { globalMode: true });
+            const catBSetOk = safeSetOcrValue('chemCreatinine', cr.values.chemCreatinine, cr.meta.chemCreatinine) === true
+                && document.getElementById('chemCreatinine').value === '88'
+                && generateReport() === false;
+            const othersOk = Boolean(glu.meta.diabetesFBS && glu.meta.diabetesFBS.unitMismatchSuspected && glu.meta.diabetesFBS.suggestedAltUnit === 'mmol/L')
+                && Boolean(cr.meta.chemCreatinine && cr.meta.chemCreatinine.unitMismatchSuspected && cr.meta.chemCreatinine.suggestedAltUnit === 'µmol/L')
+                && Boolean(vd.meta.vitaminD && vd.meta.vitaminD.unitMismatchSuspected && vd.meta.vitaminD.suggestedAltUnit === 'nmol/L')
+                && catBSetOk;
+
+            // 6. Female Testosterone 17.2 ng/dL is NORMAL — must NOT trigger guard
+            userGender = 'female';
+            const fem = parseLabTextDetailed('Total Testosterone 17.2 ng/dL', allKw, [], 95, { globalMode: true });
+            const femOk = fem.values.hormoneTestosterone === 17.2
+                && fem.meta.hormoneTestosterone.unitMismatchSuspected === false;
+
+            return {
+                pass: guardWrongOk && guardNoUnitOk && suppressedAbnormalOk && blockedOk && convertedOk && unlockedOk && refInfOk && othersOk && femOk,
+                detail: `wrong=${guardWrongOk}, noUnit=${guardNoUnitOk}, suppress=${suppressedAbnormalOk}, block=${blockedOk}, conv=${convertedOk}, unlock=${unlockedOk}, refInf=${refInfOk}, others=${othersOk}, femOk=${femOk}`
+            };
+        } finally {
+            showAlert = origShowAlert;
+            userGender = snapGender;
+            currentLang = snapLang;
+            snapFields.forEach(s => {
+                if (s.el) {
+                    s.el.value = s.value;
+                    if (s.userEdited !== undefined) s.el.dataset.userEdited = s.userEdited;
+                    else delete s.el.dataset.userEdited;
+                    s.el.style.border = s.border;
+                }
+                if (s.sel) {
+                    s.sel.value = s.unit;
+                    s.sel.dataset.activeUnit = s.activeUnit;
+                }
+                if (s.meta) ocrFieldMeta[s.id] = s.meta;
+                else delete ocrFieldMeta[s.id];
+                if (INPUT_BADGE_MAP[s.id]) updateBadge(s.id, INPUT_BADGE_MAP[s.id]);
+            });
+            if (reportModal) reportModal.classList.toggle('show', snapOpen);
+            if (reportBody) reportBody.innerHTML = snapHtml;
+            document.body.style.overflow = snapOverflow;
+        }
+    });
+
+    runSafe('step9_all_unit_conversions_and_lipids_separation', 'ocr', () => {
+        const allKw = getAllLabOcrKeywords();
+        const metaOk = typeof LAB_UNIT_SYSTEM === 'object'
+            && Object.keys(LAB_UNIT_SYSTEM).length === 11
+            && Object.keys(LAB_UNIT_SYSTEM).every(k => LAB_UNIT_SYSTEM[k].source && LAB_UNIT_SYSTEM[k].lastReviewed === '2026-12')
+            && Object.keys(OCR_UNIT_CONVERSIONS).every(k => Object.values(OCR_UNIT_CONVERSIONS[k]).every(r => r.source && r.lastReviewed === '2026-12'));
+
+        const sample = [
+            'Total Cholesterol 5.2 mmol/L',
+            'LDL Cholesterol 3.0 mmol/L',
+            'HDL Cholesterol 1.3 mmol/L',
+            'Triglycerides 2.0 mmol/L',
+            'Fasting Blood Sugar 5.5 mmol/L',
+            'Serum Creatinine 88.4 µmol/L',
+            'Vitamin D 75 nmol/L',
+            'Prolactin 636 mIU/L'
+        ].join('\n');
+        const p = parseLabTextDetailed(sample, allKw, [], 95, { globalMode: true });
+        const v = p.values;
+        const lipidOk = Math.abs(v.lipidTotal - 201.1) <= 0.2
+            && Math.abs(v.lipidLDL - 116.0) <= 0.2
+            && Math.abs(v.lipidHDL - 50.3) <= 0.2
+            && Math.abs(v.lipidTG - 177.1) <= 0.2;
+        const otherOk = Math.abs(v.diabetesFBS - 99.1) <= 0.2
+            && Math.abs(v.chemCreatinine - 1.0) <= 0.02
+            && Math.abs(v.vitaminD - 30.0) <= 0.2
+            && Math.abs(v.hormoneProlactin - 30.0) <= 0.2;
+
+        // Urea / BUN conversions
+        const pUreaMmol = parseLabTextDetailed('Serum Urea 7.0 mmol/L', allKw, [], 95, { globalMode: true });
+        const pUreaMg = parseLabTextDetailed('Serum Urea 42.8 mg/dL', allKw, [], 95, { globalMode: true });
+        const ureaMmolToMgDl = convertLabValueBetweenUnits('chemBUN', 7.0, 'Urea mmol/L', 'Urea mg/dL');
+        const bunOk = Math.abs(pUreaMmol.values.chemBUN - 19.6) <= 0.2
+            && pUreaMmol.meta.chemBUN.convertedFromUnit === 'Urea mmol/L'
+            && Math.abs(pUreaMg.values.chemBUN - 20.0) <= 0.2
+            && pUreaMg.meta.chemBUN.convertedFromUnit === 'Urea mg/dL'
+            && Math.abs(ureaMmolToMgDl - 42.0) <= 0.2;
+
+        return {
+            pass: metaOk && lipidOk && otherOk && ureaMmolToMgDl > 0 && bunOk,
+            detail: `meta=${metaOk}, lipids=${lipidOk}(TC=${v.lipidTotal},TG=${v.lipidTG}), others=${otherOk}(FBS=${v.diabetesFBS},Cr=${v.chemCreatinine},VD=${v.vitaminD}), bun=${bunOk}(uMmol=${pUreaMmol.values.chemBUN},uMg=${pUreaMg.values.chemBUN},uMmolToMg=${ureaMmolToMgDl})`
+        };
+    });
+
+    runSafe('step9_manual_unit_toggle_and_storage_privacy', 'contracts', () => {
+        const expectedFields = ['lipidTotal','lipidLDL','lipidHDL','lipidTG','diabetesFBS','diabetesRBS','hormoneProlactin','hormoneTestosterone','vitaminD','chemBUN','chemCreatinine'];
+        const togglesExist = expectedFields.every(id => Boolean(document.getElementById(id + 'Unit')) && Boolean(document.getElementById(id + 'UnitEquiv')));
+        const snapPrefs = _safeStorageGet('local', 'pharmd_unit_prefs', null);
+        const snapVd = document.getElementById('vitaminD').value;
+        const snapVdUnit = document.getElementById('vitaminDUnit').value;
+        const snapVdActive = document.getElementById('vitaminDUnit').dataset.activeUnit;
+        const snapBun = document.getElementById('chemBUN').value;
+        const snapBunUnit = document.getElementById('chemBUNUnit').value;
+        const snapBunActive = document.getElementById('chemBUNUnit').dataset.activeUnit;
+        const snapLang = currentLang;
+        try {
+            currentLang = 'en';
+            const vdEl = document.getElementById('vitaminD');
+            const vdSel = document.getElementById('vitaminDUnit');
+            const vdEquiv = document.getElementById('vitaminDUnitEquiv');
+            vdSel.value = 'ng/mL';
+            vdSel.dataset.activeUnit = 'ng/mL';
+            vdEl.value = '30';
+            vdSel.value = 'nmol/L';
+            onLabUnitToggleChange('vitaminD');
+            const vdConverted = parseFloat(vdEl.value);
+            const vdRead = readLabNumber('vitaminD');
+            const vdOk = Math.abs(vdConverted - 74.9) <= 0.2
+                && Math.abs(vdRead.value - 30.0) <= 0.2
+                && vdRead.convertedFromInput === true
+                && vdEquiv.style.display !== 'none'
+                && /ng\/mL/.test(vdEquiv.textContent);
+
+            // Urea mmol/L <-> Urea mg/dL direct factor 6.006
+            const bunEl = document.getElementById('chemBUN');
+            const bunSel = document.getElementById('chemBUNUnit');
+            bunSel.value = 'Urea mmol/L';
+            bunSel.dataset.activeUnit = 'Urea mmol/L';
+            bunEl.value = '5';
+            bunSel.value = 'Urea mg/dL';
+            onLabUnitToggleChange('chemBUN');
+            const bunConvOk = Math.abs(parseFloat(bunEl.value) - 30.0) <= 0.2
+                && Math.abs(readLabNumber('chemBUN').value - 14.0) <= 0.2;
+
+            // localStorage privacy: contains ONLY unit strings, zero numeric/health values
+            const rawPrefs = _safeStorageGet('local', 'pharmd_unit_prefs', '');
+            const parsedPrefs = rawPrefs ? JSON.parse(rawPrefs) : {};
+            const privacyOk = Boolean(rawPrefs)
+                && parsedPrefs.vitaminD === 'nmol/L'
+                && parsedPrefs.chemBUN === 'Urea mg/dL'
+                && Object.values(parsedPrefs).every(v => typeof v === 'string' && !/^\d/.test(v))
+                && !rawPrefs.includes('74.9') && !rawPrefs.includes('30');
+
+            return {
+                pass: togglesExist && vdOk && bunConvOk && privacyOk,
+                detail: `toggles=${togglesExist}, vd=${vdOk}(val=${vdEl.value},canon=${vdRead.value}), bun=${bunConvOk}(val=${bunEl.value}), privacy=${privacyOk}`
+            };
+        } finally {
+            document.getElementById('vitaminD').value = snapVd;
+            document.getElementById('vitaminDUnit').value = snapVdUnit;
+            document.getElementById('vitaminDUnit').dataset.activeUnit = snapVdActive;
+            updateLabUnitEquivalentDisplay('vitaminD');
+            document.getElementById('chemBUN').value = snapBun;
+            document.getElementById('chemBUNUnit').value = snapBunUnit;
+            document.getElementById('chemBUNUnit').dataset.activeUnit = snapBunActive;
+            updateLabUnitEquivalentDisplay('chemBUN');
+            if (snapPrefs !== null) _safeStorageSet('local', 'pharmd_unit_prefs', snapPrefs);
+            else { try { window.localStorage.removeItem('pharmd_unit_prefs'); } catch (e) {} }
+            currentLang = snapLang;
+        }
+    });
+
+    runSafe('step9_prolactin_gender_aware_notes', 'contracts', () => {
+        const el = document.getElementById('hormoneProlactin');
+        const sel = document.getElementById('hormoneProlactinUnit');
+        const resContent = document.getElementById('thyroidResultContent');
+        const reportModal = document.getElementById('reportModal');
+        const reportBody = document.getElementById('reportBody');
+        const snapVal = el ? el.value : '';
+        const snapUser = el && el.dataset ? el.dataset.userEdited : undefined;
+        const snapUnit = sel ? sel.value : 'ng/mL';
+        const snapActive = sel && sel.dataset ? sel.dataset.activeUnit : 'ng/mL';
+        const snapLang = currentLang;
+        const snapGender = userGender;
+        const snapResHtml = resContent ? resContent.innerHTML : '';
+        const snapOpen = reportModal ? reportModal.classList.contains('show') : false;
+        const snapReportHtml = reportBody ? reportBody.innerHTML : '';
+        const snapOverflow = document.body.style.overflow;
+        const snapMeta = ocrFieldMeta.hormoneProlactin ? { ...ocrFieldMeta.hormoneProlactin } : null;
+        try {
+            delete ocrFieldMeta.hormoneProlactin;
+            el.value = '25';
+            el.dataset.userEdited = 'true';
+            sel.value = 'ng/mL';
+            sel.dataset.activeUnit = 'ng/mL';
+
+            // Male EN & AR: NO pregnancy/lactation/الحمل/الرضاعة anywhere
+            userGender = 'male';
+            currentLang = 'en';
+            analyzeThyroid();
+            const maleUiEn = resContent ? resContent.textContent : '';
+            generateReport();
+            const maleDataEn = collectReportData();
+            const maleRecsEn = getClinicalResponses(maleDataEn);
+            const malePrintEn = buildPrintableReportBody(maleDataEn, maleRecsEn, true, { activeMeds: [], findings: [] }, new Date(2026, 11, 28));
+            const maleWaEn = extractTextFromReport(reportBody);
+
+            currentLang = 'ar';
+            analyzeThyroid();
+            const maleUiAr = resContent ? resContent.textContent : '';
+            generateReport();
+            const malePrintAr = buildPrintableReportBody(maleDataEn, getClinicalResponses(maleDataEn), false, { activeMeds: [], findings: [] }, new Date(2026, 11, 28));
+            const maleWaAr = extractTextFromReport(reportBody);
+
+            const maleAbsentOk = !/pregnancy|lactation/i.test(maleUiEn)
+                && !/pregnancy|lactation/i.test(malePrintEn)
+                && !/pregnancy|lactation/i.test(maleWaEn)
+                && !/الحمل|الرضاعة/.test(maleUiAr)
+                && !/الحمل|الرضاعة/.test(malePrintAr)
+                && !/الحمل|الرضاعة/.test(maleWaAr)
+                && /prolactin/i.test(maleUiEn)
+                && /البرولاكتين/.test(maleUiAr);
+
+            // Female EN & AR: MUST include pregnancy & lactation / الحمل والرضاعة
+            userGender = 'female';
+            currentLang = 'en';
+            analyzeThyroid();
+            const femUiEn = resContent ? resContent.textContent : '';
+            generateReport();
+            const femDataEn = collectReportData();
+            const femRecsEn = getClinicalResponses(femDataEn);
+            const femPrintEn = buildPrintableReportBody(femDataEn, femRecsEn, true, { activeMeds: [], findings: [] }, new Date(2026, 11, 28));
+            const femWaEn = extractTextFromReport(reportBody);
+
+            currentLang = 'ar';
+            analyzeThyroid();
+            const femUiAr = resContent ? resContent.textContent : '';
+            generateReport();
+            const femPrintAr = buildPrintableReportBody(femDataEn, getClinicalResponses(femDataEn), false, { activeMeds: [], findings: [] }, new Date(2026, 11, 28));
+            const femWaAr = extractTextFromReport(reportBody);
+
+            const femalePresentOk = /pregnancy/i.test(femUiEn) && /lactation/i.test(femUiEn)
+                && /pregnancy/i.test(femPrintEn) && /lactation/i.test(femPrintEn)
+                && /pregnancy/i.test(femWaEn) && /lactation/i.test(femWaEn)
+                && /الحمل/.test(femUiAr) && /الرضاعة/.test(femUiAr)
+                && /الحمل/.test(femPrintAr) && /الرضاعة/.test(femPrintAr)
+                && /الحمل/.test(femWaAr) && /الرضاعة/.test(femWaAr);
+
+            return {
+                pass: maleAbsentOk && femalePresentOk,
+                detail: `maleAbsent=${maleAbsentOk}, femalePresent=${femalePresentOk}`
+            };
+        } finally {
+            if (el) {
+                el.value = snapVal;
+                if (snapUser !== undefined) el.dataset.userEdited = snapUser;
+                else delete el.dataset.userEdited;
+            }
+            if (sel) {
+                sel.value = snapUnit;
+                sel.dataset.activeUnit = snapActive;
+            }
+            if (snapMeta) ocrFieldMeta.hormoneProlactin = snapMeta;
+            currentLang = snapLang;
+            userGender = snapGender;
+            if (resContent) resContent.innerHTML = snapResHtml;
+            if (reportModal) reportModal.classList.toggle('show', snapOpen);
             if (reportBody) reportBody.innerHTML = snapReportHtml;
             document.body.style.overflow = snapOverflow;
         }
