@@ -3174,25 +3174,25 @@
                     <div class="form-group">
                         <label class="form-label" for="calcLiquidPreset" data-ar="الدواء / الإعداد السريع" data-en="Medication / Quick Preset">الدواء / الإعداد السريع</label>
                         <select id="calcLiquidPreset" class="form-select" onchange="applyLiquidDosePreset()">
-                            <optgroup label="خافضات الحرارة ومسكنات الأطفال" data-label-ar="خافضات الحرارة ومسكنات الأطفال" data-label-en="Pediatric Antipyretics &amp; Analgesics">
-                                <option value="paracetamol_120" data-ar="باراسيتامول شراب (120 mg / 5 mL — 10–15 mg/kg)" data-en="Paracetamol Suspension (120 mg/5 mL — 10–15 mg/kg)">باراسيتامول شراب (120 mg / 5 mL — 10–15 mg/kg)</option>
-                                <option value="paracetamol_250" data-ar="باراسيتامول شراب (250 mg / 5 mL — 10–15 mg/kg)" data-en="Paracetamol Suspension (250 mg/5 mL — 10–15 mg/kg)">باراسيتامول شراب (250 mg / 5 mL — 10–15 mg/kg)</option>
-                                <option value="paracetamol_drops" data-ar="باراسيتامول نقط للرضّع (100 mg / 1 mL — 10–15 mg/kg)" data-en="Paracetamol Infant Drops (100 mg/mL — 10–15 mg/kg)">باراسيتامول نقط للرضّع (100 mg / 1 mL — 10–15 mg/kg)</option>
-                                <option value="ibuprofen_100" data-ar="إيبوبروفين شراب (100 mg / 5 mL — 5–10 mg/kg)" data-en="Ibuprofen Suspension (100 mg/5 mL — 5–10 mg/kg)">إيبوبروفين شراب (100 mg / 5 mL — 5–10 mg/kg)</option>
+                            <optgroup label="مسكنات وخافض حرارة" data-label-ar="مسكنات وخافض حرارة" data-label-en="Analgesics &amp; Antipyretics">
+                                <option value="paracetamol_120" data-ar="باراسيتامول 120" data-en="Paracetamol 120">باراسيتامول 120</option>
+                                <option value="paracetamol_250" data-ar="باراسيتامول 250" data-en="Paracetamol 250">باراسيتامول 250</option>
+                                <option value="paracetamol_drops" data-ar="باراسيتامول نقط 100" data-en="Paracetamol Drops 100">باراسيتامول نقط 100</option>
+                                <option value="ibuprofen_100" data-ar="إيبوبروفين 100" data-en="Ibuprofen 100">إيبوبروفين 100</option>
                             </optgroup>
-                            <optgroup label="المضادات الحيوية السائلة للأطفال" data-label-ar="المضادات الحيوية السائلة للأطفال" data-label-en="Pediatric Antibiotic Suspensions">
-                                <option value="amoxicillin_125_std" data-ar="أموكسيسيلين (125 mg/5 mL — قياسي 40–50 mg/kg/day)" data-en="Amoxicillin (125 mg/5 mL — Standard 40–50 mg/kg/day)">أموكسيسيلين (125 mg/5 mL — قياسي 40–50 mg/kg/day)</option>
-                                <option value="amoxicillin_250_std" data-ar="أموكسيسيلين (250 mg/5 mL — قياسي 40–50 mg/kg/day)" data-en="Amoxicillin (250 mg/5 mL — Standard 40–50 mg/kg/day)">أموكسيسيلين (250 mg/5 mL — قياسي 40–50 mg/kg/day)</option>
-                                <option value="amoxicillin_250_high" data-ar="أموكسيسيلين (250 mg/5 mL — جرعة عالية AOM 80–90 mg/kg/day)" data-en="Amoxicillin (250 mg/5 mL — High-Dose AOM 80–90 mg/kg/day)">أموكسيسيلين (250 mg/5 mL — جرعة عالية AOM 80–90 mg/kg/day)</option>
-                                <option value="coamoxiclav_156" data-ar="كو-أموكسيكلاف 156 mg/5 mL (125/31.25 — 4:1، q8h)" data-en="Co-amoxiclav 156 mg/5 mL (125/31.25 — 4:1, q8h)">كو-أموكسيكلاف 156 mg/5 mL (125/31.25 — 4:1، q8h)</option>
-                                <option value="coamoxiclav_228" data-ar="كو-أموكسيكلاف 228 mg/5 mL (200/28.5 — 7:1، q12h)" data-en="Co-amoxiclav 228 mg/5 mL (200/28.5 — 7:1, q12h)">كو-أموكسيكلاف 228 mg/5 mL (200/28.5 — 7:1، q12h)</option>
-                                <option value="coamoxiclav_457" data-ar="كو-أموكسيكلاف 457 mg/5 mL (400/57 — 7:1، q12h)" data-en="Co-amoxiclav 457 mg/5 mL (400/57 — 7:1, q12h)">كو-أموكسيكلاف 457 mg/5 mL (400/57 — 7:1، q12h)</option>
-                                <option value="coamoxiclav_600_es" data-ar="كو-أموكسيكلاف ES 600/42.9 mg/5 mL (14:1 — جرعة عالية q12h)" data-en="Co-amoxiclav ES 600/42.9 mg/5 mL (14:1 — High-Dose q12h)">كو-أموكسيكلاف ES 600/42.9 mg/5 mL (14:1 — جرعة عالية q12h)</option>
-                                <option value="azithromycin_200" data-ar="أزيثرومايسين (200 mg/5 mL — 10 mg/kg/day q24h)" data-en="Azithromycin (200 mg/5 mL — 10 mg/kg/day q24h)">أزيثرومايسين (200 mg/5 mL — 10 mg/kg/day q24h)</option>
-                                <option value="cefixime_100" data-ar="سيفيكسيم (100 mg/5 mL — 8 mg/kg/day q24h/q12h)" data-en="Cefixime (100 mg/5 mL — 8 mg/kg/day q24h/q12h)">سيفيكسيم (100 mg/5 mL — 8 mg/kg/day q24h/q12h)</option>
+                            <optgroup label="مضادات حيوية" data-label-ar="مضادات حيوية" data-label-en="Antibiotics">
+                                <option value="amoxicillin_125_std" data-ar="أموكسيسيلين 125 (قياسي)" data-en="Amoxicillin 125 (Standard)">أموكسيسيلين 125 (قياسي)</option>
+                                <option value="amoxicillin_250_std" data-ar="أموكسيسيلين 250 (قياسي)" data-en="Amoxicillin 250 (Standard)">أموكسيسيلين 250 (قياسي)</option>
+                                <option value="amoxicillin_250_high" data-ar="أموكسيسيلين 250 (جرعة عالية)" data-en="Amoxicillin 250 (High-Dose)">أموكسيسيلين 250 (جرعة عالية)</option>
+                                <option value="coamoxiclav_156" data-ar="أموكسكلاف 156" data-en="Co-amoxiclav 156">أموكسكلاف 156</option>
+                                <option value="coamoxiclav_228" data-ar="أموكسكلاف 228" data-en="Co-amoxiclav 228">أموكسكلاف 228</option>
+                                <option value="coamoxiclav_457" data-ar="أموكسكلاف 457" data-en="Co-amoxiclav 457">أموكسكلاف 457</option>
+                                <option value="coamoxiclav_600_es" data-ar="أموكسكلاف 600 ES" data-en="Co-amoxiclav 600 ES">أموكسكلاف 600 ES</option>
+                                <option value="azithromycin_200" data-ar="أزيثرومايسين 200" data-en="Azithromycin 200">أزيثرومايسين 200</option>
+                                <option value="cefixime_100" data-ar="سيفيكسيم 100" data-en="Cefixime 100">سيفيكسيم 100</option>
                             </optgroup>
-                            <optgroup label="أخرى" data-label-ar="أخرى" data-label-en="Other">
-                                <option value="custom" data-ar="شراب مخصّص (Custom Suspension)" data-en="Custom Liquid / Suspension">شراب مخصّص (Custom Suspension)</option>
+                            <optgroup label="مخصص" data-label-ar="مخصص" data-label-en="Custom">
+                                <option value="custom" data-ar="شراب مخصّص" data-en="Custom Suspension">شراب مخصّص</option>
                             </optgroup>
                         </select>
                     </div>
@@ -10264,36 +10264,42 @@
             const hintEl = document.getElementById('calcLiquidPresetHint');
 
             if (spec.doseBasis === 'perDay') {
+                const rng = Array.isArray(spec.rangeDailyMgKg)
+                    ? (spec.rangeDailyMgKg[0] === spec.rangeDailyMgKg[1]
+                        ? `${spec.rangeDailyMgKg[0]}`
+                        : `${spec.rangeDailyMgKg[0]}–${spec.rangeDailyMgKg[1]}`)
+                    : `${spec.defaultDailyMgKg}`;
                 if (labelEl) {
                     labelEl.dataset.ar = 'الجرعة اليومية بالوزن (mg/kg/day)';
                     labelEl.dataset.en = 'Total Daily Dose (mg/kg/day)';
                     labelEl.textContent = isEn ? labelEl.dataset.en : labelEl.dataset.ar;
                 }
                 if (doseEl && spec.defaultDailyMgKg != null) {
-                    const rng = Array.isArray(spec.rangeDailyMgKg)
-                        ? (spec.rangeDailyMgKg[0] === spec.rangeDailyMgKg[1]
-                            ? `${spec.rangeDailyMgKg[0]}`
-                            : `${spec.rangeDailyMgKg[0]}–${spec.rangeDailyMgKg[1]}`)
-                        : `${spec.defaultDailyMgKg}`;
                     doseEl.dataset.phAr = `افتراضي: ${spec.defaultDailyMgKg} (${rng} mg/kg/day)`;
                     doseEl.dataset.phEn = `Default: ${spec.defaultDailyMgKg} (${rng} mg/kg/day)`;
                     doseEl.placeholder = isEn ? doseEl.dataset.phEn : doseEl.dataset.phAr;
                 }
                 if (hintEl) {
-                    const parts = [];
+                    const freqLabelMap = { 4: 'q6h', 3: 'q8h', 2: 'q12h', 1: 'q24h' };
+                    const freqList = Array.isArray(spec.allowedFrequencies) && spec.allowedFrequencies.length > 0
+                        ? spec.allowedFrequencies.map(f => freqLabelMap[f] || `${f}×/day`).join(' / ')
+                        : (freqLabelMap[spec.dosesPerDay] || `${spec.dosesPerDay}×/day`);
+                    const strengthLabel = isEn
+                        ? (spec.totalLabelStrengthEn || `${spec.strengthMg} ${spec.strengthUnit === 'mg/mL' ? 'mg/mL' : 'mg/5 mL'}`)
+                        : (spec.totalLabelStrengthAr || `${spec.strengthMg} ${spec.strengthUnit === 'mg/mL' ? 'mg/mL' : 'mg/5 mL'}`);
+                    const maxPart = spec.maxDailyMg != null
+                        ? (isEn ? ` · Adult max ${spec.maxDailyMg} mg/day` : ` · الحد الأقصى ${spec.maxDailyMg} mg/day`)
+                        : '';
+                    const summaryText = `${strengthLabel} · ${rng} mg/kg/day · ${freqList}${maxPart}`;
+                    const parts = [`<div style="margin-bottom:4px;"><strong>${formatBidiSafeHtml(summaryText, isEn)}</strong></div>`];
                     if (isEn ? spec.clinicalNoteEn : spec.clinicalNoteAr) {
                         parts.push(`<div>💊 ${formatBidiSafeHtml(isEn ? spec.clinicalNoteEn : spec.clinicalNoteAr, isEn)}</div>`);
                     }
                     if (isEn ? spec.minAgeNoteEn : spec.minAgeNoteAr) {
                         parts.push(`<div style="margin-top:4px;"><strong>👶 ${formatBidiSafeHtml(isEn ? spec.minAgeNoteEn : spec.minAgeNoteAr, isEn)}</strong></div>`);
                     }
-                    if (parts.length > 0) {
-                        hintEl.innerHTML = parts.join('');
-                        hintEl.style.display = 'block';
-                    } else {
-                        hintEl.style.display = 'none';
-                        hintEl.innerHTML = '';
-                    }
+                    hintEl.innerHTML = parts.join('');
+                    hintEl.style.display = 'block';
                 }
             } else {
                 if (labelEl) {
@@ -10307,8 +10313,26 @@
                     doseEl.placeholder = isEn ? doseEl.dataset.phEn : doseEl.dataset.phAr;
                 }
                 if (hintEl) {
-                    hintEl.style.display = 'none';
-                    hintEl.innerHTML = '';
+                    if (spec.drugClass !== 'custom' && spec.strengthMg != null && Array.isArray(spec.rangeMgKg)) {
+                        const freqLabelMap = { 4: 'q6h', 3: 'q8h', 2: 'q12h', 1: 'q24h' };
+                        const unitLabel = spec.strengthUnit === 'mg/mL' ? 'mg/mL' : 'mg/5 mL';
+                        const interval = freqLabelMap[spec.dosesPerDay] || `${spec.dosesPerDay}×/day`;
+                        const rng = spec.rangeMgKg[0] === spec.rangeMgKg[1]
+                            ? `${spec.rangeMgKg[0]}`
+                            : `${spec.rangeMgKg[0]}–${spec.rangeMgKg[1]}`;
+                        const maxParts = [];
+                        if (spec.maxDailyMgKg != null) maxParts.push(`${spec.maxDailyMgKg} mg/kg/day`);
+                        if (spec.maxDailyMg != null) maxParts.push(`${spec.maxDailyMg} mg/day`);
+                        const maxText = maxParts.length > 0
+                            ? (isEn ? ` · Max ${maxParts.join(' / ')}` : ` · الحد الأقصى ${maxParts.join(' / ')}`)
+                            : '';
+                        const summaryText = `${spec.strengthMg} ${unitLabel} · ${rng} mg/kg/dose · ${interval}${maxText}`;
+                        hintEl.innerHTML = `<div><strong>💊 ${formatBidiSafeHtml(summaryText, isEn)}</strong></div>`;
+                        hintEl.style.display = 'block';
+                    } else {
+                        hintEl.style.display = 'none';
+                        hintEl.innerHTML = '';
+                    }
                 }
             }
         }

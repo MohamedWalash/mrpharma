@@ -2,6 +2,14 @@
 
 All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this file.
 
+## [Unreleased] — 2026-12-28
+
+### Liquid-Dose Preset Menu UX Cleanup (Step 8)
+- **Grouped Bilingual `<optgroup>` Headers (`index.html`):** Reorganized `#calcLiquidPreset` into 3 concise bilingual `<optgroup>` sections using `data-label-ar` / `data-label-en` (`مسكنات وخافض حرارة` / `Analgesics & Antipyretics`, `مضادات حيوية` / `Antibiotics`, `مخصص` / `Custom`), preserving all 14 `<option value="...">` IDs and default `paracetamol_120` unchanged.
+- **Shortened Dropdown Labels (`index.html`):** Trimmed every option label to drug name + strength/regimen tag only (e.g., `أموكسكلاف 457` / `Co-amoxiclav 457`, `أموكسيسيلين 250 (قياسي)` / `Amoxicillin 250 (Standard)`, `أموكسيسيلين 250 (جرعة عالية)` / `Amoxicillin 250 (High-Dose)`), keeping all labels concise and readable on `360px` mobile screens in both AR (RTL) and EN (LTR).
+- **Rich Regimen Summary Info Box (`index.html`):** Enhanced `syncLiquidDoseInputLabels()` so `#calcLiquidPresetHint` displays a bold regimen summary line (strength/clavulanate ratio `4:1`/`7:1`/`14:1`, `mg/kg/day` or `mg/kg/dose`, `q6h`/`q8h`/`q12h`/`q24h`, and adult/daily max) plus full clinical & minimum-age notes for antibiotics and a concise 1-line summary for antipyretics, sanitized via `formatBidiSafeHtml()`, and hidden for `custom`.
+- **Zero Clinical/Logic Changes:** Dosing formulas, `LIQUID_DOSE_PRESETS` numeric rules, `data/clinical-rules.js`, `tests/smoke-checks.js` (**55/55**), `tests/golden-cases.js` (**48/48**), and `sw.js` remain completely untouched.
+
 ## [Unreleased] — 2026-12-27
 
 ### Expanded Lab Analytes: Hormones, MPV & Absolute WBC Differential (Step 7)
