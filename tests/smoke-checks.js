@@ -2647,7 +2647,7 @@ function runPharmDSmokeChecks(options) {
         const snapMeta = ocrFieldMeta.hormoneProlactin ? { ...ocrFieldMeta.hormoneProlactin } : null;
         try {
             delete ocrFieldMeta.hormoneProlactin;
-            el.value = '25';
+            el.value = '45';
             el.dataset.userEdited = 'true';
             sel.value = 'ng/mL';
             sel.dataset.activeUnit = 'ng/mL';
@@ -2939,6 +2939,101 @@ function runPharmDSmokeChecks(options) {
             dRes.innerHTML = snap.dHtml; cRes.innerHTML = snap.cHtml;
             const rm = document.getElementById('reportModal'); if (rm) rm.classList.remove('show');
             document.body.style.overflow = '';
+        }
+    });
+
+    runSafe('prolactin_psa_notes_elevation_gated_and_wording', 'contracts', () => {
+        const prlEl = document.getElementById('hormoneProlactin');
+        const prlSel = document.getElementById('hormoneProlactinUnit');
+        const psaEl = document.getElementById('hormonePSA');
+        const resContent = document.getElementById('thyroidResultContent');
+        const reportModal = document.getElementById('reportModal');
+        const reportBody = document.getElementById('reportBody');
+        const snap = {
+            lang: currentLang, gender: userGender,
+            prlVal: prlEl.value, prlUser: prlEl.dataset.userEdited, prlUnit: prlSel.value, prlActive: prlSel.dataset.activeUnit,
+            psaVal: psaEl.value, psaUser: psaEl.dataset.userEdited,
+            prlMeta: ocrFieldMeta.hormoneProlactin ? { ...ocrFieldMeta.hormoneProlactin } : null,
+            psaMeta: ocrFieldMeta.hormonePSA ? { ...ocrFieldMeta.hormonePSA } : null,
+            resHtml: resContent.innerHTML,
+            open: reportModal.classList.contains('show'),
+            rHtml: reportBody.innerHTML,
+            overflow: document.body.style.overflow
+        };
+        const collectOutputs = (g, l) => {
+            userGender = g;
+            currentLang = l;
+            analyzeThyroid();
+            const ui = resContent.textContent || '';
+            generateReport();
+            const modal = reportBody.textContent || '';
+            const data = collectReportData();
+            const recs = getClinicalResponses(data);
+            const print = buildPrintableReportBody(data, recs, l === 'en', { activeMeds: [], findings: [] }, new Date(2026, 11, 28));
+            const printText = print.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+            const wa = extractTextFromReport(reportBody);
+            return { ui, modal, print: printText, wa, all: [ui, modal, printText, wa] };
+        };
+        try {
+            delete ocrFieldMeta.hormoneProlactin;
+            delete ocrFieldMeta.hormonePSA;
+            prlSel.value = 'ng/mL';
+            prlSel.dataset.activeUnit = 'ng/mL';
+            prlEl.dataset.userEdited = 'true';
+            psaEl.dataset.userEdited = 'true';
+
+            // 1. Normal Male Prolactin (10) & Normal Male Total PSA (1.5) -> NEITHER elevation note appears
+            prlEl.value = '10';
+            psaEl.value = '1.5';
+            const nEn = collectOutputs('male', 'en');
+            const nAr = collectOutputs('male', 'ar');
+            const normalHiddenOk = nEn.all.every(t => !/Prolactin note:/i.test(t) && !/Total PSA note:/i.test(t))
+                && nAr.all.every(t => !/ملاحظة البرولاكتين/.test(t) && !/ملاحظة Total PSA/.test(t) && !/هرمون الحليب/.test(t));
+
+            // 2. Elevated Male Prolactin (35) -> note appears with هرمون البرولاكتين, NEVER هرمون الحليب, NEVER pregnancy/lactation
+            prlEl.value = '35';
+            psaEl.value = '1.5';
+            const emEn = collectOutputs('male', 'en');
+            const emAr = collectOutputs('male', 'ar');
+            const maleElevPrlOk = emEn.all.every(t => /Prolactin note:/i.test(t) && !/pregnancy|lactation/i.test(t) && !/Total PSA note:/i.test(t))
+                && emAr.all.every(t => /ملاحظة البرولاكتين/.test(t) && /هرمون البرولاكتين/.test(t) && !/هرمون الحليب/.test(t) && !/الحمل|الرضاعة/.test(t) && !/ملاحظة Total PSA/.test(t));
+
+            // 3. Elevated Female Prolactin (45) -> note appears with هرمون البرولاكتين AND includes pregnancy/lactation
+            prlEl.value = '45';
+            psaEl.value = '';
+            const efEn = collectOutputs('female', 'en');
+            const efAr = collectOutputs('female', 'ar');
+            const femElevPrlOk = efEn.all.every(t => /Prolactin note:/i.test(t) && /pregnancy/i.test(t) && /lactation/i.test(t))
+                && efAr.all.every(t => /ملاحظة البرولاكتين/.test(t) && /هرمون البرولاكتين/.test(t) && !/هرمون الحليب/.test(t) && /الحمل/.test(t) && /الرضاعة/.test(t));
+
+            // 4. Elevated Male Total PSA (6.5) with normal Prolactin (10) -> ONLY PSA elevation note appears
+            prlEl.value = '10';
+            psaEl.value = '6.5';
+            const psaEn = collectOutputs('male', 'en');
+            const psaAr = collectOutputs('male', 'ar');
+            const maleElevPsaOk = psaEn.all.every(t => /Total PSA note:/i.test(t) && /BPH|prostatitis/i.test(t) && !/Prolactin note:/i.test(t))
+                && psaAr.all.every(t => /ملاحظة Total PSA/.test(t) && /BPH|التهاب البروستاتا/.test(t) && !/ملاحظة البرولاكتين/.test(t) && !/هرمون الحليب/.test(t));
+
+            // Also verify Arabic OCR_FIELD_LABELS uses neutral wording
+            const labelNeutralOk = OCR_FIELD_LABELS.hormoneProlactin.ar.includes('هرمون البرولاكتين')
+                && !OCR_FIELD_LABELS.hormoneProlactin.ar.includes('هرمون الحليب');
+
+            return {
+                pass: normalHiddenOk && maleElevPrlOk && femElevPrlOk && maleElevPsaOk && labelNeutralOk,
+                detail: `normalHidden=${normalHiddenOk}, maleElevPrl=${maleElevPrlOk}, femElevPrl=${femElevPrlOk}, maleElevPsa=${maleElevPsaOk}, label=${labelNeutralOk}`
+            };
+        } finally {
+            currentLang = snap.lang; userGender = snap.gender;
+            prlEl.value = snap.prlVal; prlSel.value = snap.prlUnit; prlSel.dataset.activeUnit = snap.prlActive;
+            psaEl.value = snap.psaVal;
+            if (snap.prlUser !== undefined) prlEl.dataset.userEdited = snap.prlUser; else delete prlEl.dataset.userEdited;
+            if (snap.psaUser !== undefined) psaEl.dataset.userEdited = snap.psaUser; else delete psaEl.dataset.userEdited;
+            if (snap.prlMeta) ocrFieldMeta.hormoneProlactin = snap.prlMeta; else delete ocrFieldMeta.hormoneProlactin;
+            if (snap.psaMeta) ocrFieldMeta.hormonePSA = snap.psaMeta; else delete ocrFieldMeta.hormonePSA;
+            resContent.innerHTML = snap.resHtml;
+            reportModal.classList.toggle('show', snap.open);
+            reportBody.innerHTML = snap.rHtml;
+            document.body.style.overflow = snap.overflow;
         }
     });
 

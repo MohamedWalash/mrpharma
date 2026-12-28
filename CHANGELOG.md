@@ -4,6 +4,13 @@ All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this f
 
 ## [Unreleased] — 2026-12-28
 
+### Prolactin & Total PSA Clinical Notes Refinement
+- **Neutral Arabic Prolactin Wording (`index.html`):** Replaced `هرمون الحليب` with **`هرمون البرولاكتين`** across `OCR_FIELD_LABELS` and `getProlactinClinicalNote()` so male patients never see "هرمون الحليب" in UI labels or reports. Existing gender awareness (pregnancy/lactation hidden for Male, shown only for Female) is preserved.
+- **Elevation-Only Display Across All 4 Outputs (`index.html`):** Gated Prolactin and Total PSA clinical notes inside both `analyzeThyroid()` and `getClinicalResponses()` (covering live UI, Report modal, Printable/PDF, and WhatsApp exports):
+  - **Prolactin:** Shown **only** when elevated above sex-specific upper limit (`> 18.0 ng/mL` Male, `> 29.0 ng/mL` Female, per `LAB_GENDER_RANGES.prolactin`).
+  - **Total PSA (Male only):** Shown **only** when elevated (`>= 4.0 ng/mL`, matching `< 4.0 ng/mL` normal cutoff).
+- **Regression Tests & CI (`tests/smoke-checks.js`, `.github/workflows/smoke-tests.yml`):** Updated `step9_prolactin_gender_aware_notes` fixture to elevated Prolactin (`45 ng/mL`), added `prolactin_psa_notes_elevation_gated_and_wording` covering normal vs elevated AR & EN outputs across all 4 surfaces (**65/65** smoke checks + **48/48** golden cases), and raised the CI minimum smoke-check threshold from `64` to **`65`**.
+
 ### Unread-Unit Guard Hardening & Interactive Unit Selector UI
 - **Hard-Block Judgment on Unread Unit + Implausible Value (`index.html`):** Added `isFieldUnitUnread()` and `isFieldUnitUnverifiedBlocked()` helpers. When OCR reads a convertible analyte with an unread/unconfirmed unit AND a physiologically implausible value under the canonical default, live badges show a neutral warning (`Unit unverified — confirm unit` / `الوحدة غير مؤكدة — تأكد من الوحدة`) instead of Low/High, `readLabFieldsMap()` / module analyzers (`analyzeLipids`, `analyzeDiabetes`, `analyzeThyroid`, `analyzeVitaminD`, `analyzeChemistry`) pause judgment with an amber alert card, `collectReportData()` excludes the unverified field, and `generateReport()` remains blocked until confirmed or converted.
 - **Prominent One-Click Bilingual Conversion CTA (`index.html`):** Added `buildSuggestedUnitConvertBtnHtml()` across inline field notices, module analyzer pause cards, OCR verify banners, and the OCR split-review drawer (`Is X in unit? (Convert to ~Y canon)` / `X دي unit؟ (تحويل إلى ~Y canon)`). Clicking converts transparently, refreshes open module analysis boxes to Normal, clears the review lock, and unlocks report generation.

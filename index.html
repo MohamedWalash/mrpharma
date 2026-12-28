@@ -5503,7 +5503,7 @@
             chemAST:        { ar: 'إنزيم الكبد AST',           en: 'AST (SGOT)' },
             chemAlbumin:         { ar: 'الألبومين (Albumin)',                en: 'Serum Albumin' },
             chemCRP:             { ar: 'بروتين سي التفاعلي (CRP)',           en: 'CRP (C-Reactive Protein)' },
-            hormoneProlactin:    { ar: 'هرمون الحليب (Prolactin)',           en: 'Prolactin' },
+            hormoneProlactin:    { ar: 'هرمون البرولاكتين (Prolactin)',      en: 'Prolactin' },
             hormonePSA:          { ar: 'مستضد البروستاتا الكلي (Total PSA)', en: 'Total PSA' },
             hormoneTestosterone: { ar: 'التستوستيرون الكلي (Testosterone)',  en: 'Total Testosterone' },
             anemiaMPV:           { ar: 'متوسط حجم الصفائح (MPV)',            en: 'MPV' },
@@ -9730,7 +9730,9 @@
                 const gNote = `(${isMale ? T('male_ref') : (isEn ? 'Female non-pregnant' : 'أنثى غير حامل')}: ${r.rangeText} ng/mL)`;
                 html += `<div class="result-item"><span class="result-label">Prolactin <small style="color:#aaa">${gNote}</small></span><span class="result-value ${statusClass}">${prl} ng/mL — ${statusText}</span></div>`;
                 html += makeGauge(prl, r.scaleMin, r.scaleMax, r.min, r.max, 'ng/mL', 'Prolactin', 'range_bad');
-                recommendations.push(getProlactinClinicalNote(isMale, isEn, false));
+                if (prl > r.max) {
+                    recommendations.push(getProlactinClinicalNote(isMale, isEn, false));
+                }
             }
 
             if (testo !== null) {
@@ -9761,9 +9763,11 @@
                     }
                     html += `<div class="result-item"><span class="result-label">Total PSA <small style="color:#aaa">(&lt;${t.normalMax.toFixed(1)} ng/mL)</small></span><span class="result-value ${statusClass}">${psa} ng/mL — ${statusText}</span></div>`;
                     html += makeGauge(psa, 0, 15, t.normalMax, t.highAlert, 'ng/mL', 'Total PSA', 'high_bad');
-                    recommendations.push(isEn
-                        ? 'Total PSA note: Age-specific reference ranges apply. Elevated PSA is not specific for cancer — benign prostatic hyperplasia (BPH), prostatitis, or recent manipulation/cycling can also elevate levels.'
-                        : 'ملاحظة Total PSA: تُطبّق نطاقات مرجعية حسب العمر، وارتفاع PSA غير خاص بالسرطان وحده — فقد يرتفع بسبب تضخم البروستاتا الحميد (BPH) أو التهاب البروستاتا أو الفحص/المجهود الحديث.');
+                    if (psa >= t.normalMax) {
+                        recommendations.push(isEn
+                            ? 'Total PSA note: Age-specific reference ranges apply. Elevated PSA is not specific for cancer — benign prostatic hyperplasia (BPH), prostatitis, or recent manipulation/cycling can also elevate levels.'
+                            : 'ملاحظة Total PSA: تُطبّق نطاقات مرجعية حسب العمر، وارتفاع PSA غير خاص بالسرطان وحده — فقد يرتفع بسبب تضخم البروستاتا الحميد (BPH) أو التهاب البروستاتا أو الفحص/المجهود الحديث.');
+                    }
                 }
             }
 
@@ -13660,20 +13664,20 @@
                 if (compact) {
                     return isEn
                         ? 'Prolactin note: Stress, hypothyroidism, pituitary causes, or certain medications (e.g., antipsychotics, metoclopramide) can elevate prolactin.'
-                        : 'ملاحظة البرولاكتين: قد يرتفع هرمون الحليب بسبب التوتر أو خمول الغدة الدرقية أو أسباب نخامية أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد.';
+                        : 'ملاحظة البرولاكتين: قد يرتفع هرمون البرولاكتين بسبب التوتر أو خمول الغدة الدرقية أو أسباب نخامية أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد.';
                 }
                 return isEn
                     ? 'Prolactin note: Stress, hypothyroidism, pituitary causes, and certain medications (e.g., antipsychotics, metoclopramide) can elevate prolactin (1 ng/mL ≈ 21.2 mIU/L).'
-                    : 'ملاحظة البرولاكتين: قد يرتفع هرمون الحليب بسبب التوتر أو خمول الغدة الدرقية أو أسباب نخامية أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد (1 ng/mL ≈ 21.2 mIU/L).';
+                    : 'ملاحظة البرولاكتين: قد يرتفع هرمون البرولاكتين بسبب التوتر أو خمول الغدة الدرقية أو أسباب نخامية أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد (1 ng/mL ≈ 21.2 mIU/L).';
             }
             if (compact) {
                 return isEn
                     ? 'Prolactin note: Pregnancy and lactation markedly elevate prolactin; stress, hypothyroidism, or certain medications can also raise levels.'
-                    : 'ملاحظة البرولاكتين: يرتفع هرمون الحليب بشكل ملحوظ في الحمل والرضاعة، كما قد يرتفع بسبب التوتر أو خمول الغدة أو بعض الأدوية.';
+                    : 'ملاحظة البرولاكتين: يرتفع هرمون البرولاكتين بشكل ملحوظ في الحمل والرضاعة، كما قد يرتفع بسبب التوتر أو خمول الغدة أو بعض الأدوية.';
             }
             return isEn
                 ? 'Prolactin note: Pregnancy and lactation markedly elevate prolactin; stress, hypothyroidism, and certain medications (e.g., antipsychotics, metoclopramide) can also raise levels (1 ng/mL ≈ 21.2 mIU/L).'
-                : 'ملاحظة البرولاكتين: يرتفع هرمون الحليب بشكل ملحوظ أثناء الحمل والرضاعة، كما قد يرتفع بسبب التوتر أو خمول الغدة أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد (1 ng/mL ≈ 21.2 mIU/L).';
+                : 'ملاحظة البرولاكتين: يرتفع هرمون البرولاكتين بشكل ملحوظ أثناء الحمل والرضاعة، كما قد يرتفع بسبب التوتر أو خمول الغدة أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد (1 ng/mL ≈ 21.2 mIU/L).';
         }
 
         function getClinicalResponses(reportData) {
@@ -13862,11 +13866,17 @@
                             ? 'Abnormal Free T4 — interpret together with TSH and thyroid symptoms or levothyroxine/antithyroid dosing with your physician.'
                             : 'قيمة Free T4 خارج النطاق المعتاد — يُفسّر دائماً مع TSH وأعراض الغدة أو جرعة أدوية الغدة الدرقية مع الطبيب.');
                     } else if (item.test === 'Prolactin') {
-                        addRec(getProlactinClinicalNote(getEffectiveGender(false) !== 'female', langKey === 'en', true));
+                        const prlR = cbcRanges.prolactin;
+                        if (prlR && val > prlR.max) {
+                            addRec(getProlactinClinicalNote(getEffectiveGender(false) !== 'female', langKey === 'en', true));
+                        }
                     } else if (item.test === 'Total PSA' && getEffectiveGender(false) !== 'female') {
-                        addRec(langKey === 'en'
-                            ? 'Total PSA note: Age-specific ranges apply; elevated PSA is not specific for cancer (BPH, prostatitis, or recent manipulation can elevate it).'
-                            : 'ملاحظة Total PSA: تُطبّق نطاقات عمرية؛ وارتفاع PSA غير خاص بالسرطان وحده (قد يرتفع مع BPH أو التهاب البروستاتا أو الفحص الحديث).');
+                        const psaMax = (typeof LAB_CLINICAL_THRESHOLDS !== 'undefined' && LAB_CLINICAL_THRESHOLDS.psa) ? LAB_CLINICAL_THRESHOLDS.psa.normalMax : 4.0;
+                        if (val >= psaMax) {
+                            addRec(langKey === 'en'
+                                ? 'Total PSA note: Age-specific ranges apply; elevated PSA is not specific for cancer (BPH, prostatitis, or recent manipulation can elevate it).'
+                                : 'ملاحظة Total PSA: تُطبّق نطاقات عمرية؛ وارتفاع PSA غير خاص بالسرطان وحده (قد يرتفع مع BPH أو التهاب البروستاتا أو الفحص الحديث).');
+                        }
                     } else if (item.test === 'Total Testosterone') {
                         const tR = cbcRanges.testosterone;
                         if (tR && (val < tR.min || val > tR.max)) {
