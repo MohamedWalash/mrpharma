@@ -13799,7 +13799,7 @@
                 return _escHtml(str);
             }
             const unitAtom = '(?:×10[³⁶]\\/[µμ]L|mg\\/dL|mg\\/L|mmol\\/L|mEq\\/L|mIU\\/L|[µμ]IU\\/mL|ng\\/mL|ng\\/dL|pg\\/mL|[µμ]g\\/dL|g\\/dL|g\\/L|U\\/L|IU|fL|pg|mL\\/min\\/1\\.73\\s*m²|mL\\/min|mL|mg\\/kg\\/day|mg\\/kg|mg|kg\\/m²|kg|cm|%)';
-            const tokenAtom = `(?:[A-Za-z][A-Za-z0-9]*(?:[./:+−–-][A-Za-z0-9µμ³⁶⁺%]+)*|\\d+(?:[.,]\\d+)?(?:\\s*[–-]\\s*\\d+(?:[.,]\\d+)?)?(?:\\s*${unitAtom})?)`;
+            const tokenAtom = `(?:[A-Za-z][A-Za-z0-9]*(?:[./:+−–-][A-Za-z0-9µμ³⁶⁺%]+)*|\\d+(?:[.,]\\d+)?(?::\\d+(?:\\.\\d+)?|\\s*[–-]\\s*\\d+(?:[.,]\\d+)?)?(?:\\s*${unitAtom})?)`;
             const parenLtrRe = '\\([^()\\n\\u0600-\\u06FF]*[A-Za-z0-9][^()\\n\\u0600-\\u06FF]*\\)';
             const parenRtlRe = '\\([^()\\n]*[\\u0600-\\u06FF][^()\\n]*\\)';
             const bareLtrRe = `(?:(?:[<>]=?|[≥≤])\\s*)?${tokenAtom}(?:\\s+${tokenAtom})*`;

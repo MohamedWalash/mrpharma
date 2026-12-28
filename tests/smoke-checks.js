@@ -2728,6 +2728,85 @@ function runPharmDSmokeChecks(options) {
         }
     });
 
+    runSafe('bidi_numeric_ratios_atomic_in_arabic', 'contracts', () => {
+        const span = (t) => `<span dir="ltr" style="unicode-bidi:isolate;">${t}</span>`;
+        const ratiosHtml = formatBidiSafeHtml('نسبة 4:1 و 7:1 و 14:1 و 1:1 و 14.5:1', false);
+        const ratiosAtomicOk = ratiosHtml.includes(span('4:1'))
+            && ratiosHtml.includes(span('7:1'))
+            && ratiosHtml.includes(span('14:1'))
+            && ratiosHtml.includes(span('1:1'))
+            && ratiosHtml.includes(span('14.5:1'))
+            && !ratiosHtml.includes('</span>:<span');
+
+        // Normal Arabic label colons must remain outside LTR spans
+        const labelDose = formatBidiSafeHtml('الجرعة: 15 mg', false);
+        const labelOrig = formatBidiSafeHtml('الأصلي: 17.2 nmol/L', false);
+        const labelColonsOk = labelDose.includes(`الجرعة: ${span('15 mg')}`)
+            && labelOrig.includes(`الأصلي: ${span('17.2 nmol/L')}`)
+            && !labelDose.includes(span(':'))
+            && !labelOrig.includes(span(':'));
+
+        // XSS payload remains safely escaped via _escHtml() inside Arabic RTL text
+        const xssHtml = formatBidiSafeHtml('نسبة <img src=x onerror=alert(1)> مع 14:1', false);
+        const xssOk = xssHtml.includes('&lt;img') && !xssHtml.includes('<img') && xssHtml.includes(span('14:1'));
+
+        // Live AR UI check (#calcLiquidPresetHint & Co-amoxiclav high-dose warning)
+        const presetSel = document.getElementById('calcLiquidPreset');
+        const weightEl = document.getElementById('calcLiquidWeight');
+        const doseEl = document.getElementById('calcLiquidDoseMgKg');
+        const freqEl = document.getElementById('calcLiquidFreq');
+        const hintEl = document.getElementById('calcLiquidPresetHint');
+        const resContentEl = document.getElementById('calcLiquidResultContent');
+        const resBox = document.getElementById('calcLiquidResult');
+        const snap = {
+            lang: currentLang,
+            preset: presetSel ? presetSel.value : '',
+            weight: weightEl ? weightEl.value : '',
+            dose: doseEl ? doseEl.value : '',
+            freq: freqEl ? freqEl.value : '',
+            hintHtml: hintEl ? hintEl.innerHTML : '',
+            hintDisp: hintEl ? hintEl.style.display : '',
+            resHtml: resContentEl ? resContentEl.innerHTML : '',
+            resShow: resBox ? resBox.classList.contains('show') : false,
+            activeCalc: (typeof activeCalculatorResults !== 'undefined' && activeCalculatorResults) ? activeCalculatorResults.liquid : null
+        };
+        try {
+            currentLang = 'ar';
+            presetSel.value = 'coamoxiclav_457';
+            applyLiquidDosePreset();
+            const hintHtml = hintEl ? hintEl.innerHTML : '';
+            const hintOk = !hintHtml.includes('</span>:<span')
+                && (hintHtml.includes(span('7:1')) || /<span dir="ltr" style="unicode-bidi:isolate;">[^<]*7:1[^<]*<\/span>/.test(hintHtml))
+                && (hintHtml.includes(span('14:1')) || /<span dir="ltr" style="unicode-bidi:isolate;">[^<]*14:1[^<]*<\/span>/.test(hintHtml));
+
+            weightEl.value = '15';
+            doseEl.value = '90';
+            freqEl.value = '2';
+            runLiquidDoseCalculator();
+            const warnHtml = resContentEl ? resContentEl.innerHTML : '';
+            const warnOk = !warnHtml.includes('</span>:<span')
+                && (warnHtml.includes(span('7:1')) || /<span dir="ltr" style="unicode-bidi:isolate;">[^<]*7:1[^<]*<\/span>/.test(warnHtml))
+                && (warnHtml.includes(span('14:1')) || /<span dir="ltr" style="unicode-bidi:isolate;">[^<]*14:1[^<]*<\/span>/.test(warnHtml));
+
+            return {
+                pass: ratiosAtomicOk && labelColonsOk && xssOk && hintOk && warnOk,
+                detail: `atomic=${ratiosAtomicOk}, colons=${labelColonsOk}, xss=${xssOk}, hint=${hintOk}, warn=${warnOk}`
+            };
+        } finally {
+            currentLang = snap.lang;
+            if (presetSel) presetSel.value = snap.preset;
+            if (weightEl) weightEl.value = snap.weight;
+            if (doseEl) doseEl.value = snap.dose;
+            if (freqEl) freqEl.value = snap.freq;
+            if (hintEl) { hintEl.innerHTML = snap.hintHtml; hintEl.style.display = snap.hintDisp; }
+            if (resContentEl) resContentEl.innerHTML = snap.resHtml;
+            if (resBox) resBox.classList.toggle('show', snap.resShow);
+            if (typeof activeCalculatorResults !== 'undefined' && activeCalculatorResults) {
+                activeCalculatorResults.liquid = snap.activeCalc;
+            }
+        }
+    });
+
     const passed = checks.filter(c => c.pass).length;
     const failed = checks.length - passed;
     const goldenCases = (!(options && options.skipGolden) && typeof window !== 'undefined' && typeof window.runClinicalGoldenCases === 'function')
