@@ -1081,18 +1081,130 @@
         .lab-input-with-unit {
             display: flex;
             gap: 8px;
-            align-items: stretch;
+            align-items: flex-end;
         }
         .lab-input-with-unit .form-input {
             flex: 1;
             min-width: 0;
         }
-        .lab-input-with-unit .lab-unit-select {
-            width: 122px;
+        .lab-unit-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            width: 128px;
             flex-shrink: 0;
-            padding: 8px 6px;
+        }
+        .lab-unit-tag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #0369a1;
+            line-height: 1.1;
+            padding-inline: 2px;
+            letter-spacing: 0.02em;
+            text-align: start;
+        }
+        .lab-input-with-unit .lab-unit-select {
+            width: 100%;
+            min-height: 44px;
+            padding: 8px 26px 8px 8px;
             font-size: 0.84rem;
+            font-weight: 700;
+            color: #0c4a6e;
+            background-color: #f0f9ff;
+            border: 1.5px solid #0284c7;
+            border-radius: 10px;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 12px 12px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .lab-input-with-unit .lab-unit-select:hover {
+            background-color: #e0f2fe;
+            border-color: #0369a1;
+        }
+        .lab-input-with-unit .lab-unit-select:focus {
+            outline: none;
+            border-color: #0369a1;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
+        }
+        .lab-unit-wrap.lab-unit-unread .lab-unit-tag {
+            color: #b45309;
+        }
+        .lab-input-with-unit .lab-unit-select.lab-unit-unread,
+        .lab-unit-wrap.lab-unit-unread .lab-unit-select {
+            color: #92400e;
+            background-color: #fffbeb;
+            border: 2px solid #d97706;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b45309' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        }
+        .dark-mode .lab-unit-tag {
+            color: #7dd3fc;
+        }
+        .dark-mode .lab-input-with-unit .lab-unit-select {
+            color: #e0f2fe;
+            background-color: rgba(14, 116, 144, 0.22);
+            border-color: #38bdf8;
+        }
+        .dark-mode .lab-unit-wrap.lab-unit-unread .lab-unit-tag {
+            color: #fcd34d;
+        }
+        .dark-mode .lab-input-with-unit .lab-unit-select.lab-unit-unread,
+        .dark-mode .lab-unit-wrap.lab-unit-unread .lab-unit-select {
+            color: #fef3c7;
+            background-color: rgba(217, 119, 6, 0.24);
+            border-color: #f59e0b;
+        }
+        .ocr-unit-suggest-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 4px;
+            margin-inline-end: 6px;
+            padding: 6px 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, #d97706, #b45309);
+            border: 1px solid #92400e;
+            border-radius: 8px;
+            cursor: pointer;
+            line-height: 1.3;
+            box-shadow: 0 1px 3px rgba(180, 83, 9, 0.28);
+        }
+        .ocr-unit-suggest-btn:hover {
+            background: linear-gradient(135deg, #b45309, #92400e);
+        }
+        .ocr-unit-confirm-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+            padding: 6px 10px;
+            font-size: 0.76rem;
             font-weight: 600;
+            color: #0c4a6e;
+            background: #e0f2fe;
+            border: 1px solid #7dd3fc;
+            border-radius: 8px;
+            cursor: pointer;
+            line-height: 1.3;
+        }
+        .unit-blocked-card {
+            margin: 0 0 12px;
+            padding: 12px 14px;
+            background: #fffbeb;
+            border: 1.5px solid #f59e0b;
+            border-inline-start: 4px solid #d97706;
+            border-radius: 10px;
+            color: #78350f;
+            font-size: 0.86rem;
+            line-height: 1.55;
+            text-align: start;
         }
         .lab-unit-equiv {
             margin-top: 4px;
@@ -1114,9 +1226,12 @@
             line-height: 1.35;
         }
         @media (max-width: 420px) {
+            .lab-unit-wrap {
+                width: 112px;
+            }
             .lab-input-with-unit .lab-unit-select {
-                width: 108px;
                 font-size: 0.78rem;
+                padding: 8px 22px 8px 6px;
             }
         }
         .calc-kpi-grid {
@@ -2751,10 +2866,13 @@
                     <label class="form-label" for="lipidTotal">Total Cholesterol (mg/dL)</label>
                     <div class="lab-input-with-unit">
                         <input type="number" id="lipidTotal" class="form-input" step="any" placeholder="مثال: 200" oninput="updateBadge(&#39;lipidTotal&#39;, &#39;totalCholesterol&#39;)">
-                        <select id="lipidTotalUnit" class="form-select lab-unit-select" dir="ltr" aria-label="Total Cholesterol unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;lipidTotal&#39;)">
-                            <option value="mg/dL">mg/dL</option>
-                            <option value="mmol/L">mmol/L</option>
-                        </select>
+                        <div class="lab-unit-wrap">
+                            <span class="lab-unit-tag" data-ar="الوحدة" data-en="Unit">الوحدة</span>
+                            <select id="lipidTotalUnit" class="form-select lab-unit-select" dir="ltr" aria-label="وحدة Total Cholesterol" data-aria-ar="وحدة Total Cholesterol" data-aria-en="Total Cholesterol unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;lipidTotal&#39;)">
+                                <option value="mg/dL">mg/dL</option>
+                                <option value="mmol/L">mmol/L</option>
+                            </select>
+                        </div>
                     </div>
                     <div id="lipidTotalUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
@@ -2762,10 +2880,13 @@
                     <label class="form-label" for="lipidLDL">LDL Cholesterol (mg/dL)</label>
                     <div class="lab-input-with-unit">
                         <input type="number" id="lipidLDL" class="form-input" step="any" placeholder="مثال: 130" oninput="updateBadge(&#39;lipidLDL&#39;, &#39;ldl&#39;)">
-                        <select id="lipidLDLUnit" class="form-select lab-unit-select" dir="ltr" aria-label="LDL Cholesterol unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;lipidLDL&#39;)">
-                            <option value="mg/dL">mg/dL</option>
-                            <option value="mmol/L">mmol/L</option>
-                        </select>
+                        <div class="lab-unit-wrap">
+                            <span class="lab-unit-tag" data-ar="الوحدة" data-en="Unit">الوحدة</span>
+                            <select id="lipidLDLUnit" class="form-select lab-unit-select" dir="ltr" aria-label="وحدة LDL Cholesterol" data-aria-ar="وحدة LDL Cholesterol" data-aria-en="LDL Cholesterol unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;lipidLDL&#39;)">
+                                <option value="mg/dL">mg/dL</option>
+                                <option value="mmol/L">mmol/L</option>
+                            </select>
+                        </div>
                     </div>
                     <div id="lipidLDLUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
@@ -2773,10 +2894,13 @@
                     <label class="form-label" for="lipidHDL">HDL Cholesterol (mg/dL)</label>
                     <div class="lab-input-with-unit">
                         <input type="number" id="lipidHDL" class="form-input" step="any" placeholder="مثال: 50" oninput="updateBadge(&#39;lipidHDL&#39;, &#39;hdl&#39;)">
-                        <select id="lipidHDLUnit" class="form-select lab-unit-select" dir="ltr" aria-label="HDL Cholesterol unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;lipidHDL&#39;)">
-                            <option value="mg/dL">mg/dL</option>
-                            <option value="mmol/L">mmol/L</option>
-                        </select>
+                        <div class="lab-unit-wrap">
+                            <span class="lab-unit-tag" data-ar="الوحدة" data-en="Unit">الوحدة</span>
+                            <select id="lipidHDLUnit" class="form-select lab-unit-select" dir="ltr" aria-label="وحدة HDL Cholesterol" data-aria-ar="وحدة HDL Cholesterol" data-aria-en="HDL Cholesterol unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;lipidHDL&#39;)">
+                                <option value="mg/dL">mg/dL</option>
+                                <option value="mmol/L">mmol/L</option>
+                            </select>
+                        </div>
                     </div>
                     <div id="lipidHDLUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
@@ -2784,10 +2908,13 @@
                     <label class="form-label" for="lipidTG">Triglycerides (mg/dL)</label>
                     <div class="lab-input-with-unit">
                         <input type="number" id="lipidTG" class="form-input" step="any" placeholder="مثال: 150" oninput="updateBadge(&#39;lipidTG&#39;, &#39;tg&#39;)">
-                        <select id="lipidTGUnit" class="form-select lab-unit-select" dir="ltr" aria-label="Triglycerides unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;lipidTG&#39;)">
-                            <option value="mg/dL">mg/dL</option>
-                            <option value="mmol/L">mmol/L</option>
-                        </select>
+                        <div class="lab-unit-wrap">
+                            <span class="lab-unit-tag" data-ar="الوحدة" data-en="Unit">الوحدة</span>
+                            <select id="lipidTGUnit" class="form-select lab-unit-select" dir="ltr" aria-label="وحدة Triglycerides" data-aria-ar="وحدة Triglycerides" data-aria-en="Triglycerides unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;lipidTG&#39;)">
+                                <option value="mg/dL">mg/dL</option>
+                                <option value="mmol/L">mmol/L</option>
+                            </select>
+                        </div>
                     </div>
                     <div id="lipidTGUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
@@ -2811,10 +2938,13 @@
                     <label class="form-label" for="diabetesFBS">Fasting Blood Sugar (mg/dL)</label>
                     <div class="lab-input-with-unit">
                         <input type="number" id="diabetesFBS" class="form-input" step="any" placeholder="مثال: 110" oninput="updateBadge(&#39;diabetesFBS&#39;, &#39;fbs&#39;)">
-                        <select id="diabetesFBSUnit" class="form-select lab-unit-select" dir="ltr" aria-label="Fasting Blood Sugar unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;diabetesFBS&#39;)">
-                            <option value="mg/dL">mg/dL</option>
-                            <option value="mmol/L">mmol/L</option>
-                        </select>
+                        <div class="lab-unit-wrap">
+                            <span class="lab-unit-tag" data-ar="الوحدة" data-en="Unit">الوحدة</span>
+                            <select id="diabetesFBSUnit" class="form-select lab-unit-select" dir="ltr" aria-label="وحدة السكر الصائم" data-aria-ar="وحدة السكر الصائم" data-aria-en="Fasting Blood Sugar unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;diabetesFBS&#39;)">
+                                <option value="mg/dL">mg/dL</option>
+                                <option value="mmol/L">mmol/L</option>
+                            </select>
+                        </div>
                     </div>
                     <div id="diabetesFBSUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
@@ -2826,10 +2956,13 @@
                     <label class="form-label" for="diabetesRBS">Random / Postprandial Blood Sugar (mg/dL)</label>
                     <div class="lab-input-with-unit">
                         <input type="number" id="diabetesRBS" class="form-input" step="any" placeholder="مثال: 180" oninput="updateBadge(&#39;diabetesRBS&#39;, &#39;rbs&#39;)">
-                        <select id="diabetesRBSUnit" class="form-select lab-unit-select" dir="ltr" aria-label="Random Blood Sugar unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;diabetesRBS&#39;)">
-                            <option value="mg/dL">mg/dL</option>
-                            <option value="mmol/L">mmol/L</option>
-                        </select>
+                        <div class="lab-unit-wrap">
+                            <span class="lab-unit-tag" data-ar="الوحدة" data-en="Unit">الوحدة</span>
+                            <select id="diabetesRBSUnit" class="form-select lab-unit-select" dir="ltr" aria-label="وحدة السكر العشوائي" data-aria-ar="وحدة السكر العشوائي" data-aria-en="Random Blood Sugar unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;diabetesRBS&#39;)">
+                                <option value="mg/dL">mg/dL</option>
+                                <option value="mmol/L">mmol/L</option>
+                            </select>
+                        </div>
                     </div>
                     <div id="diabetesRBSUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
@@ -3003,10 +3136,13 @@
                     <label class="form-label" for="hormoneProlactin">Prolactin (ng/mL)</label>
                     <div class="lab-input-with-unit">
                         <input type="number" id="hormoneProlactin" class="form-input" step="any" placeholder="مثال: 12.0" oninput="updateBadge(&#39;hormoneProlactin&#39;, &#39;prolactin&#39;)">
-                        <select id="hormoneProlactinUnit" class="form-select lab-unit-select" dir="ltr" aria-label="Prolactin unit" data-active-unit="ng/mL" onchange="onLabUnitToggleChange(&#39;hormoneProlactin&#39;)">
-                            <option value="ng/mL">ng/mL</option>
-                            <option value="mIU/L">mIU/L</option>
-                        </select>
+                        <div class="lab-unit-wrap">
+                            <span class="lab-unit-tag" data-ar="الوحدة" data-en="Unit">الوحدة</span>
+                            <select id="hormoneProlactinUnit" class="form-select lab-unit-select" dir="ltr" aria-label="وحدة Prolactin" data-aria-ar="وحدة Prolactin" data-aria-en="Prolactin unit" data-active-unit="ng/mL" onchange="onLabUnitToggleChange(&#39;hormoneProlactin&#39;)">
+                                <option value="ng/mL">ng/mL</option>
+                                <option value="mIU/L">mIU/L</option>
+                            </select>
+                        </div>
                     </div>
                     <div id="hormoneProlactinUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
@@ -3014,10 +3150,13 @@
                     <label class="form-label" for="hormoneTestosterone">Total Testosterone (ng/dL)</label>
                     <div class="lab-input-with-unit">
                         <input type="number" id="hormoneTestosterone" class="form-input" step="any" placeholder="مثال: 520" oninput="updateBadge(&#39;hormoneTestosterone&#39;, &#39;testosterone&#39;)">
-                        <select id="hormoneTestosteroneUnit" class="form-select lab-unit-select" dir="ltr" aria-label="Total Testosterone unit" data-active-unit="ng/dL" onchange="onLabUnitToggleChange(&#39;hormoneTestosterone&#39;)">
-                            <option value="ng/dL">ng/dL</option>
-                            <option value="nmol/L">nmol/L</option>
-                        </select>
+                        <div class="lab-unit-wrap">
+                            <span class="lab-unit-tag" data-ar="الوحدة" data-en="Unit">الوحدة</span>
+                            <select id="hormoneTestosteroneUnit" class="form-select lab-unit-select" dir="ltr" aria-label="وحدة Total Testosterone" data-aria-ar="وحدة Total Testosterone" data-aria-en="Total Testosterone unit" data-active-unit="ng/dL" onchange="onLabUnitToggleChange(&#39;hormoneTestosterone&#39;)">
+                                <option value="ng/dL">ng/dL</option>
+                                <option value="nmol/L">nmol/L</option>
+                            </select>
+                        </div>
                     </div>
                     <div id="hormoneTestosteroneUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
@@ -3048,10 +3187,13 @@
                     <label class="form-label" for="vitaminD">Vitamin D (ng/mL)</label>
                     <div class="lab-input-with-unit">
                         <input type="number" id="vitaminD" class="form-input" step="any" placeholder="مثال: 25" oninput="updateBadge(&#39;vitaminD&#39;, &#39;vitaminD&#39;)">
-                        <select id="vitaminDUnit" class="form-select lab-unit-select" dir="ltr" aria-label="Vitamin D unit" data-active-unit="ng/mL" onchange="onLabUnitToggleChange(&#39;vitaminD&#39;)">
-                            <option value="ng/mL">ng/mL</option>
-                            <option value="nmol/L">nmol/L</option>
-                        </select>
+                        <div class="lab-unit-wrap">
+                            <span class="lab-unit-tag" data-ar="الوحدة" data-en="Unit">الوحدة</span>
+                            <select id="vitaminDUnit" class="form-select lab-unit-select" dir="ltr" aria-label="وحدة Vitamin D" data-aria-ar="وحدة Vitamin D" data-aria-en="Vitamin D unit" data-active-unit="ng/mL" onchange="onLabUnitToggleChange(&#39;vitaminD&#39;)">
+                                <option value="ng/mL">ng/mL</option>
+                                <option value="nmol/L">nmol/L</option>
+                            </select>
+                        </div>
                     </div>
                     <div id="vitaminDUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
@@ -3094,11 +3236,14 @@
                     <label class="form-label" for="chemBUN">BUN — Blood Urea Nitrogen (mg/dL)</label>
                     <div class="lab-input-with-unit">
                         <input type="number" id="chemBUN" class="form-input" step="any" placeholder="مثال: 14" oninput="updateBadge(&#39;chemBUN&#39;, &#39;bun&#39;)">
-                        <select id="chemBUNUnit" class="form-select lab-unit-select" dir="ltr" aria-label="BUN or Urea unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;chemBUN&#39;)">
-                            <option value="mg/dL">BUN mg/dL</option>
-                            <option value="Urea mg/dL">Urea mg/dL</option>
-                            <option value="Urea mmol/L">Urea mmol/L</option>
-                        </select>
+                        <div class="lab-unit-wrap">
+                            <span class="lab-unit-tag" data-ar="الوحدة" data-en="Unit">الوحدة</span>
+                            <select id="chemBUNUnit" class="form-select lab-unit-select" dir="ltr" aria-label="وحدة BUN أو Urea" data-aria-ar="وحدة BUN أو Urea" data-aria-en="BUN or Urea unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;chemBUN&#39;)">
+                                <option value="mg/dL">BUN mg/dL</option>
+                                <option value="Urea mg/dL">Urea mg/dL</option>
+                                <option value="Urea mmol/L">Urea mmol/L</option>
+                            </select>
+                        </div>
                     </div>
                     <div id="chemBUNUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
@@ -3106,10 +3251,13 @@
                     <label class="form-label" for="chemCreatinine" data-ar="الكرياتينين في المصل — Serum Creatinine (mg/dL)" data-en="Serum Creatinine (mg/dL)">الكرياتينين في المصل — Serum Creatinine (mg/dL)</label>
                     <div class="lab-input-with-unit">
                         <input type="number" id="chemCreatinine" class="form-input" step="any" placeholder="مثال: 1.0" oninput="updateBadge(&#39;chemCreatinine&#39;, &#39;creatinine&#39;)">
-                        <select id="chemCreatinineUnit" class="form-select lab-unit-select" dir="ltr" aria-label="Serum Creatinine unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;chemCreatinine&#39;)">
-                            <option value="mg/dL">mg/dL</option>
-                            <option value="µmol/L">µmol/L</option>
-                        </select>
+                        <div class="lab-unit-wrap">
+                            <span class="lab-unit-tag" data-ar="الوحدة" data-en="Unit">الوحدة</span>
+                            <select id="chemCreatinineUnit" class="form-select lab-unit-select" dir="ltr" aria-label="وحدة Serum Creatinine" data-aria-ar="وحدة Serum Creatinine" data-aria-en="Serum Creatinine unit" data-active-unit="mg/dL" onchange="onLabUnitToggleChange(&#39;chemCreatinine&#39;)">
+                                <option value="mg/dL">mg/dL</option>
+                                <option value="µmol/L">µmol/L</option>
+                            </select>
+                        </div>
                     </div>
                     <div id="chemCreatinineUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
@@ -4478,6 +4626,74 @@
             });
         }
 
+        function isFieldUnitUnread(fieldId) {
+            if (!fieldId || typeof ocrFieldMeta !== 'object' || !ocrFieldMeta[fieldId]) return false;
+            const el = (typeof document !== 'undefined') ? document.getElementById(fieldId) : null;
+            if (!el || String(el.value || '').trim() === '') return false;
+            if (el.dataset && el.dataset.userEdited === 'true') return false;
+            const m = ocrFieldMeta[fieldId];
+            if (m.reviewed === true) return false;
+            return Boolean(m.unitUnread || m.unitStatus === 'missing' || m.needsUnitConfirmation || m.unitMismatchSuspected);
+        }
+
+        function isFieldUnitUnverifiedBlocked(fieldId) {
+            if (!fieldId || typeof ocrFieldMeta !== 'object' || !ocrFieldMeta[fieldId]) return false;
+            const el = (typeof document !== 'undefined') ? document.getElementById(fieldId) : null;
+            if (!el || String(el.value || '').trim() === '') return false;
+            if (el.dataset && el.dataset.userEdited === 'true') return false;
+            const m = ocrFieldMeta[fieldId];
+            if (m.reviewed === true) return false;
+            return Boolean(m.unitMismatchSuspected);
+        }
+
+        function syncLabUnitSelectWarningState(fieldId) {
+            if (!fieldId || typeof document === 'undefined') return;
+            const sel = document.getElementById(fieldId + 'Unit');
+            if (!sel) return;
+            const wrap = sel.closest ? sel.closest('.lab-unit-wrap') : null;
+            const unread = isFieldUnitUnread(fieldId);
+            const isEn = typeof currentLang !== 'undefined' && currentLang === 'en';
+            sel.classList.toggle('lab-unit-unread', unread);
+            if (wrap) wrap.classList.toggle('lab-unit-unread', unread);
+            if (unread) {
+                sel.setAttribute('aria-invalid', 'true');
+                sel.title = isEn
+                    ? 'Unit was not read from OCR — please select or confirm the unit'
+                    : 'لم تُقرأ الوحدة من OCR — يرجى اختيار الوحدة أو تأكيدها';
+            } else {
+                sel.removeAttribute('aria-invalid');
+                sel.title = isEn ? 'Select lab unit' : 'اختر وحدة التحليل';
+            }
+        }
+
+        function buildSuggestedUnitConvertBtnHtml(fieldId, m, isEn) {
+            if (!fieldId || !m || !m.unitMismatchSuspected || !m.suggestedAltUnit || !Number.isFinite(m.suggestedConvertedValue)) return '';
+            const label = isEn
+                ? `🔄 Is ${m.value} in ${m.suggestedAltUnit}? (Convert to ~${m.suggestedConvertedValue} ${m.suggestedConvertedUnit})`
+                : `🔄 ${m.value} دي ${m.suggestedAltUnit}؟ (تحويل إلى ~${m.suggestedConvertedValue} ${m.suggestedConvertedUnit})`;
+            return `<button type="button" class="ocr-unit-suggest-btn" data-ocr-field="${_escHtml(fieldId)}" onclick="applySuggestedOcrUnitConversion(this.dataset.ocrField)">${formatBidiSafeHtml(label, isEn)}</button>`;
+        }
+
+        function buildUnitBlockedNoticeHtml(unitBlockedList, isEn) {
+            if (!Array.isArray(unitBlockedList) || unitBlockedList.length === 0) return '';
+            const title = isEn
+                ? '⚠️ Judgment Paused — Unit Confirmation Required'
+                : '⚠️ تم إيقاف التقييم مؤقتاً — يلزم تأكيد الوحدة';
+            const rows = unitBlockedList.map(item => {
+                const lbl = isEn ? item.labelEn : item.labelAr;
+                const m = item.meta || {};
+                const canonUnit = m.suggestedConvertedUnit || (getLabFieldUnitSpec(item.fieldId) ? getLabFieldUnitSpec(item.fieldId).canonicalUnit : '');
+                const convBtn = buildSuggestedUnitConvertBtnHtml(item.fieldId, m, isEn);
+                const confLabel = isEn ? `✓ Confirm ${canonUnit}` : `✓ تأكيد ${canonUnit}`;
+                const confBtn = `<button type="button" class="ocr-unit-confirm-btn" data-ocr-field="${_escHtml(item.fieldId)}" onclick="confirmOcrField(this.dataset.ocrField)">${formatBidiSafeHtml(confLabel, isEn)}</button>`;
+                const desc = isEn
+                    ? `${lbl} (${m.value}): unit unverified — not judged as Low/High until you confirm or convert.`
+                    : `${lbl} (${m.value}): الوحدة غير مؤكدة — لن يُحكم عليها كمنخفضة أو مرتفعة قبل التأكيد أو التحويل.`;
+                return `<div style="margin-top:6px;"><div>${formatBidiSafeHtml(desc, isEn)}</div><div>${convBtn}${confBtn}</div></div>`;
+            }).join('');
+            return `<div class="unit-blocked-card" role="alert"><strong>${_escHtml(title)}</strong>${rows}</div>`;
+        }
+
         function syncLabUnitSelectToCanonicalDomOnly(fieldId) {
             const spec = getLabFieldUnitSpec(fieldId);
             if (!spec || typeof document === 'undefined') return;
@@ -4487,6 +4703,7 @@
                 sel.dataset.activeUnit = spec.canonicalUnit;
             }
             updateLabUnitEquivalentDisplay(fieldId);
+            syncLabUnitSelectWarningState(fieldId);
         }
 
         function updateLabUnitEquivalentDisplay(fieldId) {
@@ -4551,6 +4768,7 @@
             }
             sel.dataset.activeUnit = nextUnit;
             saveLabUnitPreference(fieldId, nextUnit);
+            syncLabUnitSelectWarningState(fieldId);
             updateLabUnitEquivalentDisplay(fieldId);
             if (INPUT_BADGE_MAP[fieldId]) updateBadge(fieldId, INPUT_BADGE_MAP[fieldId]);
         }
@@ -4663,8 +4881,20 @@
         function readLabFieldsMap(fieldIds) {
             const values = {};
             const invalid = [];
+            const unitBlocked = [];
             let validCount = 0;
             (fieldIds || []).forEach(id => {
+                if (typeof isFieldUnitUnverifiedBlocked === 'function' && isFieldUnitUnverifiedBlocked(id)) {
+                    values[id] = null;
+                    const lblObj = (typeof OCR_FIELD_LABELS !== 'undefined' && OCR_FIELD_LABELS[id]) ? OCR_FIELD_LABELS[id] : null;
+                    unitBlocked.push({
+                        fieldId: id,
+                        meta: ocrFieldMeta[id],
+                        labelAr: lblObj ? lblObj.ar : id,
+                        labelEn: lblObj ? lblObj.en : id
+                    });
+                    return;
+                }
                 const res = readLabNumber(id);
                 if (res.valid) {
                     values[id] = res.value;
@@ -4674,7 +4904,7 @@
                     if (res.status !== 'empty') invalid.push(res);
                 }
             });
-            return { values, invalid, validCount };
+            return { values, invalid, unitBlocked, validCount };
         }
 
         function collectInvalidLabEntries() {
@@ -4720,17 +4950,14 @@
 
             let html = '';
             const ocrMeta = (typeof ocrFieldMeta !== 'undefined' && ocrFieldMeta[inputId]) ? ocrFieldMeta[inputId] : null;
-            const isOcrUnitMismatchPending = Boolean(
-                ocrMeta && ocrMeta.unitMismatchSuspected && ocrMeta.reviewed !== true
-                && !(input.dataset && input.dataset.userEdited === 'true')
-            );
+            const isOcrUnitMismatchPending = isFieldUnitUnverifiedBlocked(inputId);
             if (isOcrUnitMismatchPending) {
-                input.style.border = '2px solid #f59e0b';
+                input.style.border = '2px solid #d97706';
                 input.dataset.invalidLabBorder = 'true';
                 const warnTxt = isEn
-                    ? `⚠️ Unit check required — possible ${ocrMeta.suggestedAltUnit} (${ocrMeta.value} ${ocrMeta.suggestedAltUnit} ≈ ${ocrMeta.suggestedConvertedValue} ${ocrMeta.suggestedConvertedUnit})`
-                    : `⚠️ يرجى التحقق من الوحدة — قد تكون ${ocrMeta.suggestedAltUnit} (${ocrMeta.value} ${ocrMeta.suggestedAltUnit} ≈ ${ocrMeta.suggestedConvertedValue} ${ocrMeta.suggestedConvertedUnit})`;
-                html += `<span class="status-badge warning">${formatBidiSafeHtml(warnTxt, isEn)}</span>`;
+                    ? '⚠️ Unit unverified — confirm unit'
+                    : '⚠️ الوحدة غير مؤكدة — تأكد من الوحدة';
+                html += `<span class="status-badge warning">${_escHtml(warnTxt)}</span>`;
             } else if (parsed.valid) {
                 if (input.dataset && input.dataset.invalidLabBorder === 'true') {
                     input.style.border = '';
@@ -4756,6 +4983,9 @@
             } else if (input.dataset && input.dataset.invalidLabBorder === 'true') {
                 input.style.border = '';
                 delete input.dataset.invalidLabBorder;
+            }
+            if (typeof syncLabUnitSelectWarningState === 'function') {
+                syncLabUnitSelectWarningState(inputId);
             }
             if (typeof updateLabUnitEquivalentDisplay === 'function') {
                 updateLabUnitEquivalentDisplay(inputId);
@@ -5273,7 +5503,7 @@
             chemAST:        { ar: 'إنزيم الكبد AST',           en: 'AST (SGOT)' },
             chemAlbumin:         { ar: 'الألبومين (Albumin)',                en: 'Serum Albumin' },
             chemCRP:             { ar: 'بروتين سي التفاعلي (CRP)',           en: 'CRP (C-Reactive Protein)' },
-            hormoneProlactin:    { ar: 'هرمون الحليب (Prolactin)',           en: 'Prolactin' },
+            hormoneProlactin:    { ar: 'هرمون البرولاكتين (Prolactin)',      en: 'Prolactin' },
             hormonePSA:          { ar: 'مستضد البروستاتا الكلي (Total PSA)', en: 'Total PSA' },
             hormoneTestosterone: { ar: 'التستوستيرون الكلي (Testosterone)',  en: 'Total Testosterone' },
             anemiaMPV:           { ar: 'متوسط حجم الصفائح (MPV)',            en: 'MPV' },
@@ -5645,6 +5875,40 @@
         const ABS_WBC_DIFF_FIELDS = new Set([
             'anemiaANC', 'anemiaALC', 'anemiaMonocytes', 'anemiaEosinophils', 'anemiaBasophils'
         ]);
+
+        function detectTrailingStandaloneUnitForBlock(lines, startLineIdx, fieldId, allModuleKeywords) {
+            if (!Array.isArray(lines) || startLineIdx < 0 || !fieldId) return null;
+            const unitSpec = (typeof OCR_FIELD_UNITS !== 'undefined' && OCR_FIELD_UNITS[fieldId]) ? OCR_FIELD_UNITS[fieldId] : null;
+            if (!unitSpec) return null;
+            const allowedUnits = new Set([...(unitSpec.expected || []), ...(unitSpec.alt || [])]);
+            if (allowedUnits.size === 0) return null;
+            const stopHeaderRe = /^(?:department|laboratory|patient|name|age|sex|gender|id|national\s+id|specimen|verification|page\s+\d+|test\s+name|result|reference\s+range|indicator)\b/i;
+            const otherKeywords = [];
+            (allModuleKeywords || []).forEach(entry => {
+                if (!entry || entry.field === fieldId || !Array.isArray(entry.keys)) return;
+                entry.keys.forEach(k => { if (k && k.length >= 3) otherKeywords.push(k); });
+            });
+            const maxLook = Math.min(lines.length - 1, startLineIdx + 8);
+            for (let idx = startLineIdx + 1; idx <= maxLook; idx++) {
+                const ln = String(lines[idx] || '').trim();
+                if (!ln) continue;
+                if (stopHeaderRe.test(ln)) break;
+                const low = ln.toLowerCase();
+                if (otherKeywords.some(k => findOcrKeywordMatch(low, k) !== -1)) break;
+                // Standalone unit-only line (no digits or extra text)
+                if (!/\d/.test(ln) && ln.length <= 16) {
+                    const detected = detectOcrUnit(ln);
+                    if (detected && allowedUnits.has(detected)) {
+                        const stripped = ln.replace(/[()\[\]:;,*#\s]/g, '');
+                        const normUnit = detected.replace(/\s/g, '');
+                        if (stripped.toLowerCase() === normUnit.toLowerCase()) {
+                            return detected;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
 
         function extractOcrPrintedRefRange(segment, candidateEndIndex) {
             if (!segment) return null;
@@ -6126,7 +6390,15 @@
                     const immediateAfter = (candidateInAfter && typeof candidate.endIndex === 'number')
                         ? afterSegment.slice(0, Math.min(afterSegment.length, candidate.endIndex + 22))
                         : valueContextForUnit;
-                    const rawUnit = detectOcrUnit(immediateAfter) || detectOcrUnit(valueContextForUnit) || detectOcrUnit(line);
+                    let rawUnit = detectOcrUnit(immediateAfter) || detectOcrUnit(valueContextForUnit) || detectOcrUnit(line);
+                    let unitFromMultilineRow = false;
+                    if (!rawUnit) {
+                        const trailingUnit = detectTrailingStandaloneUnitForBlock(lines, candidateLineIdx, field, moduleKeywords);
+                        if (trailingUnit) {
+                            rawUnit = trailingUnit;
+                            unitFromMultilineRow = true;
+                        }
+                    }
 
                     // Strict safety guard: never map percentage (%) or ambiguous bare differential lines into absolute WBC diff fields
                     if (ABS_WBC_DIFF_FIELDS.has(field)) {
@@ -6229,6 +6501,8 @@
                         originalUnit: bestMatch.conv && bestMatch.conv.converted ? bestMatch.conv.fromUnit : (bestMatch.unit || null),
                         printedRefRange: bestMatch.printedRef ? bestMatch.printedRef.raw : null,
                         unitInferredFromRefRange: Boolean(bestMatch.unitInferredFromRefRange),
+                        unitUnread: Boolean(missingUnitFlag),
+                        needsUnitConfirmation: Boolean(missingUnitFlag || mm.suspected),
                         unitConversionNoteEn: bestMatch.conv && bestMatch.conv.converted ? bestMatch.conv.noteEn : '',
                         unitConversionNoteAr: bestMatch.conv && bestMatch.conv.converted ? bestMatch.conv.noteAr : '',
                         unitMismatchSuspected: Boolean(mm.suspected),
@@ -6381,8 +6655,13 @@
             if (!m) return pills.join('');
 
             if (m.unitMismatchSuspected && m.reviewed !== true) {
+                const convBtn = buildSuggestedUnitConvertBtnHtml(fieldId, m, isEn);
+                const canonUnit = m.suggestedConvertedUnit || (getLabFieldUnitSpec(fieldId) ? getLabFieldUnitSpec(fieldId).canonicalUnit : '');
+                const confLabel = isEn ? `✓ Confirm ${canonUnit}` : `✓ تأكيد ${canonUnit}`;
+                const confBtn = `<button type="button" class="ocr-unit-confirm-btn" data-ocr-field="${_escHtml(fieldId)}" onclick="confirmOcrField(this.dataset.ocrField)">${formatBidiSafeHtml(confLabel, isEn)}</button>`;
                 const txt = isEn ? m.unitMismatchHintEn : m.unitMismatchHintAr;
-                if (txt) pills.push(`<span class="ocr-verify-badge comparator">⚠️ ${_escHtml(txt)}</span>`);
+                if (txt) pills.push(`<span class="ocr-verify-badge comparator">⚠️ ${formatBidiSafeHtml(txt, isEn)}</span>`);
+                if (convBtn) pills.push(`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;margin-top:2px;">${convBtn}${confBtn}</div>`);
             }
             if (m.convertedFromUnit && m.originalRawValue !== null && m.originalRawValue !== undefined) {
                 const origTxt = formatConversionProvenanceText({
@@ -6586,12 +6865,8 @@
             activeFields.forEach(fid => {
                 const m = ocrFieldMeta[fid];
                 if (m && m.unitMismatchSuspected && m.reviewed !== true && m.suggestedAltUnit) {
-                    const lblObj = OCR_FIELD_LABELS[fid];
-                    const name = lblObj ? (isEn ? lblObj.en : lblObj.ar) : fid;
-                    const cTxt = isEn
-                        ? `🔄 Convert ${name} from ${m.suggestedAltUnit} (≈ ${m.suggestedConvertedValue} ${m.suggestedConvertedUnit})`
-                        : `🔄 تحويل ${name} من ${m.suggestedAltUnit} (≈ ${m.suggestedConvertedValue} ${m.suggestedConvertedUnit})`;
-                    actionBtnsParts.push(`<button type="button" class="ocr-apply-btn" data-ocr-field="${_escHtml(fid)}" onclick="applySuggestedOcrUnitConversion(this.dataset.ocrField)">${_escHtml(cTxt)}</button>`);
+                    const btn = buildSuggestedUnitConvertBtnHtml(fid, m, isEn);
+                    if (btn) actionBtnsParts.push(btn);
                 }
             });
             if (unreviewedForBanner.length > 0) {
@@ -6767,7 +7042,15 @@
 
         function confirmOcrField(fieldId) {
             if (!fieldId || !ocrFieldMeta[fieldId]) return false;
-            ocrFieldMeta[fieldId] = { ...ocrFieldMeta[fieldId], reviewed: true, needsReview: false };
+            ocrFieldMeta[fieldId] = {
+                ...ocrFieldMeta[fieldId],
+                reviewed: true,
+                needsReview: false,
+                unitUnread: false,
+                needsUnitConfirmation: false,
+                unitMismatchSuspected: false
+            };
+            syncLabUnitSelectWarningState(fieldId);
             if (INPUT_BADGE_MAP[fieldId]) updateBadge(fieldId, INPUT_BADGE_MAP[fieldId]);
             const mod = OCR_FIELD_TO_MODULE[fieldId];
             if (mod) renderOcrVerifyBanner(mod);
@@ -6783,7 +7066,15 @@
             const touchedMods = new Set();
             pending.forEach(item => {
                 if (ocrFieldMeta[item.fieldId]) {
-                    ocrFieldMeta[item.fieldId] = { ...ocrFieldMeta[item.fieldId], reviewed: true, needsReview: false };
+                    ocrFieldMeta[item.fieldId] = {
+                        ...ocrFieldMeta[item.fieldId],
+                        reviewed: true,
+                        needsReview: false,
+                        unitUnread: false,
+                        needsUnitConfirmation: false,
+                        unitMismatchSuspected: false
+                    };
+                    syncLabUnitSelectWarningState(item.fieldId);
                     if (INPUT_BADGE_MAP[item.fieldId]) updateBadge(item.fieldId, INPUT_BADGE_MAP[item.fieldId]);
                     if (item.module) touchedMods.add(item.module);
                 }
@@ -6810,7 +7101,6 @@
             _isSettingOcrValue = false;
             delete el.dataset.userEdited;
             el.style.border = '';
-            syncLabUnitSelectToCanonicalDomOnly(fieldId);
             ocrFieldMeta[fieldId] = {
                 ...m,
                 value: convVal,
@@ -6821,16 +7111,32 @@
                 originalRawValue: Number.isFinite(origVal) ? origVal : m.value,
                 originalValue: Number.isFinite(origVal) ? origVal : m.value,
                 originalUnit: origUnit,
+                unitUnread: false,
+                needsUnitConfirmation: false,
                 unitMismatchSuspected: false,
                 outOfCanonicalRangeDueToUnitMismatch: false,
                 needsReview: false,
                 reviewed: true
             };
+            syncLabUnitSelectToCanonicalDomOnly(fieldId);
             if (INPUT_BADGE_MAP[fieldId]) updateBadge(fieldId, INPUT_BADGE_MAP[fieldId]);
             const mod = OCR_FIELD_TO_MODULE[fieldId];
             if (mod) renderOcrVerifyBanner(mod);
             if (ocrSplitReviewState && ocrSplitReviewState.activeModule) {
                 renderOcrSplitReview(ocrSplitReviewState.activeModule);
+            }
+            // If owning module analysis box is open, refresh it immediately
+            const modAnalyzers = {
+                lipid: ['lipidResult', typeof analyzeLipids === 'function' ? analyzeLipids : null],
+                diabetes: ['diabetesResult', typeof analyzeDiabetes === 'function' ? analyzeDiabetes : null],
+                thyroid: ['thyroidResult', typeof analyzeThyroid === 'function' ? analyzeThyroid : null],
+                vitamin: ['vitaminResult', typeof analyzeVitaminD === 'function' ? analyzeVitaminD : null],
+                chemistry: ['chemistryResult', typeof analyzeChemistry === 'function' ? analyzeChemistry : null]
+            };
+            const pair = mod ? modAnalyzers[mod] : null;
+            if (pair && pair[1]) {
+                const box = document.getElementById(pair[0]);
+                if (box && box.classList.contains('show')) pair[1]();
             }
             return true;
         }
@@ -6951,7 +7257,7 @@
                     ? `<button type="button" class="ocr-apply-btn" data-ocr-field="${_escHtml(fid)}" onclick="confirmOcrField(this.dataset.ocrField)">${isEn ? '✓ Confirm' : '✓ تأكيد'}</button>`
                     : '';
                 const convertBtn = (meta && meta.unitMismatchSuspected && meta.suggestedAltUnit && meta.reviewed !== true && !rej && !skip)
-                    ? `<button type="button" class="ocr-apply-btn" data-ocr-field="${_escHtml(fid)}" onclick="applySuggestedOcrUnitConversion(this.dataset.ocrField)">${isEn ? `🔄 Convert from ${_escHtml(meta.suggestedAltUnit)} (≈ ${_escHtml(meta.suggestedConvertedValue)} ${_escHtml(meta.suggestedConvertedUnit)})` : `🔄 تحويل من ${_escHtml(meta.suggestedAltUnit)} (≈ ${_escHtml(meta.suggestedConvertedValue)} ${_escHtml(meta.suggestedConvertedUnit)})`}</button>`
+                    ? buildSuggestedUnitConvertBtnHtml(fid, meta, isEn)
                     : '';
 
                 const rowHtml = `<div class="ocr-split-row${rowClass}" data-ocr-review-field="${_escHtml(fid)}">
@@ -8670,6 +8976,9 @@
         // Track manual user edits on lab inputs so OCR never silently overwrites manual entries
         document.addEventListener('DOMContentLoaded', function() {
             if (typeof applySavedLabUnitPreferences === 'function') applySavedLabUnitPreferences();
+            if (typeof LAB_UNIT_SYSTEM !== 'undefined' && LAB_UNIT_SYSTEM) {
+                Object.keys(LAB_UNIT_SYSTEM).forEach(fid => syncLabUnitSelectWarningState(fid));
+            }
             Object.keys(INPUT_BADGE_MAP).forEach(fieldId => {
                 const el = document.getElementById(fieldId);
                 if (!el) return;
@@ -8683,6 +8992,7 @@
                     if (ocrFieldMeta[fieldId] || ocrProtectedManualNotices[fieldId]) {
                         delete ocrFieldMeta[fieldId];
                         delete ocrProtectedManualNotices[fieldId];
+                        syncLabUnitSelectWarningState(fieldId);
                         updateBadge(fieldId, INPUT_BADGE_MAP[fieldId]);
                         const mod = OCR_FIELD_TO_MODULE[fieldId];
                         if (mod) renderOcrVerifyBanner(mod);
@@ -8846,7 +9156,7 @@
             const parsed = readLabFieldsMap(['lipidTotal', 'lipidLDL', 'lipidHDL', 'lipidTG']);
             const { lipidTotal: total, lipidLDL: ldl, lipidHDL: hdl, lipidTG: tg } = parsed.values;
 
-            if (parsed.validCount === 0) {
+            if (parsed.validCount === 0 && (!parsed.unitBlocked || parsed.unitBlocked.length === 0)) {
                 if (parsed.invalid.length > 0) {
                     const details = parsed.invalid.map(item => '• ' + formatLabNumberWarning(item, isEn)).join('\n');
                     showAlert(T('alert_warn'), (isEn ? 'Please correct implausible lab values:\n' : 'يرجى تصحيح القيم غير المنطقية:\n') + details);
@@ -8856,7 +9166,7 @@
                 return;
             }
 
-            let html = buildLabValidationWarningHtml(parsed.invalid, isEn, false);
+            let html = buildUnitBlockedNoticeHtml(parsed.unitBlocked, isEn) + buildLabValidationWarningHtml(parsed.invalid, isEn, false);
             let recommendations = [];
 
             if (total !== null) {
@@ -8921,7 +9231,7 @@
             const parsed = readLabFieldsMap(['diabetesFBS', 'diabetesHbA1c', 'diabetesRBS']);
             const { diabetesFBS: fbs, diabetesHbA1c: hba1c, diabetesRBS: rbs } = parsed.values;
 
-            if (parsed.validCount === 0) {
+            if (parsed.validCount === 0 && (!parsed.unitBlocked || parsed.unitBlocked.length === 0)) {
                 if (parsed.invalid.length > 0) {
                     const details = parsed.invalid.map(item => '• ' + formatLabNumberWarning(item, isEn)).join('\n');
                     showAlert(T('alert_warn'), (isEn ? 'Please correct implausible lab values:\n' : 'يرجى تصحيح القيم غير المنطقية:\n') + details);
@@ -8931,7 +9241,7 @@
                 return;
             }
 
-            let html = buildLabValidationWarningHtml(parsed.invalid, isEn, false);
+            let html = buildUnitBlockedNoticeHtml(parsed.unitBlocked, isEn) + buildLabValidationWarningHtml(parsed.invalid, isEn, false);
             let recommendations = [];
             let screenLevel = 'normal'; // 'normal' | 'rbs_high' | 'prediabetes' | 'rbs_very_high' | 'diabetes'
 
@@ -9362,7 +9672,7 @@
             const gRanges = getGenderRanges(getEffectiveGender(false));
             const isMale = gRanges.isMale;
 
-            if (parsed.validCount === 0) {
+            if (parsed.validCount === 0 && (!parsed.unitBlocked || parsed.unitBlocked.length === 0)) {
                 if (parsed.invalid.length > 0) {
                     const details = parsed.invalid.map(item => '• ' + formatLabNumberWarning(item, isEn)).join('\n');
                     showAlert(T('alert_warn'), (isEn ? 'Please correct implausible lab values:\n' : 'يرجى تصحيح القيم غير المنطقية:\n') + details);
@@ -9375,6 +9685,7 @@
             let html = ((prl !== null || testo !== null || psa !== null) && isUsingDefaultGender(false))
                 ? buildDefaultGenderNoticeHtml(isEn, false, true)
                 : '';
+            html += buildUnitBlockedNoticeHtml(parsed.unitBlocked, isEn);
             html += buildLabValidationWarningHtml(parsed.invalid, isEn, false);
             let recommendations = [];
             let showThyroidAdvice = false;
@@ -9419,7 +9730,9 @@
                 const gNote = `(${isMale ? T('male_ref') : (isEn ? 'Female non-pregnant' : 'أنثى غير حامل')}: ${r.rangeText} ng/mL)`;
                 html += `<div class="result-item"><span class="result-label">Prolactin <small style="color:#aaa">${gNote}</small></span><span class="result-value ${statusClass}">${prl} ng/mL — ${statusText}</span></div>`;
                 html += makeGauge(prl, r.scaleMin, r.scaleMax, r.min, r.max, 'ng/mL', 'Prolactin', 'range_bad');
-                recommendations.push(getProlactinClinicalNote(isMale, isEn, false));
+                if (prl > r.max) {
+                    recommendations.push(getProlactinClinicalNote(isMale, isEn, false));
+                }
             }
 
             if (testo !== null) {
@@ -9450,9 +9763,11 @@
                     }
                     html += `<div class="result-item"><span class="result-label">Total PSA <small style="color:#aaa">(&lt;${t.normalMax.toFixed(1)} ng/mL)</small></span><span class="result-value ${statusClass}">${psa} ng/mL — ${statusText}</span></div>`;
                     html += makeGauge(psa, 0, 15, t.normalMax, t.highAlert, 'ng/mL', 'Total PSA', 'high_bad');
-                    recommendations.push(isEn
-                        ? 'Total PSA note: Age-specific reference ranges apply. Elevated PSA is not specific for cancer — benign prostatic hyperplasia (BPH), prostatitis, or recent manipulation/cycling can also elevate levels.'
-                        : 'ملاحظة Total PSA: تُطبّق نطاقات مرجعية حسب العمر، وارتفاع PSA غير خاص بالسرطان وحده — فقد يرتفع بسبب تضخم البروستاتا الحميد (BPH) أو التهاب البروستاتا أو الفحص/المجهود الحديث.');
+                    if (psa >= t.normalMax) {
+                        recommendations.push(isEn
+                            ? 'Total PSA note: Age-specific reference ranges apply. Elevated PSA is not specific for cancer — benign prostatic hyperplasia (BPH), prostatitis, or recent manipulation/cycling can also elevate levels.'
+                            : 'ملاحظة Total PSA: تُطبّق نطاقات مرجعية حسب العمر، وارتفاع PSA غير خاص بالسرطان وحده — فقد يرتفع بسبب تضخم البروستاتا الحميد (BPH) أو التهاب البروستاتا أو الفحص/المجهود الحديث.');
+                    }
                 }
             }
 
@@ -9475,7 +9790,7 @@
             const parsed = readLabFieldsMap(['vitaminD', 'vitaminB12', 'mineralMg']);
             const { vitaminD: value, vitaminB12: b12, mineralMg: mg } = parsed.values;
 
-            if (parsed.validCount === 0) {
+            if (parsed.validCount === 0 && (!parsed.unitBlocked || parsed.unitBlocked.length === 0)) {
                 if (parsed.invalid.length > 0) {
                     const details = parsed.invalid.map(item => '• ' + formatLabNumberWarning(item, isEn)).join('\n');
                     showAlert(T('alert_warn'), (isEn ? 'Please correct implausible lab values:\n' : 'يرجى تصحيح القيم غير المنطقية:\n') + details);
@@ -9485,7 +9800,7 @@
                 return;
             }
 
-            let html = buildLabValidationWarningHtml(parsed.invalid, isEn, false);
+            let html = buildUnitBlockedNoticeHtml(parsed.unitBlocked, isEn) + buildLabValidationWarningHtml(parsed.invalid, isEn, false);
             let recommendations = [];
 
             if (value !== null) {
@@ -9690,7 +10005,7 @@
                 chemCRP: crp
             } = parsed.values;
 
-            if (parsed.validCount === 0) {
+            if (parsed.validCount === 0 && (!parsed.unitBlocked || parsed.unitBlocked.length === 0)) {
                 if (parsed.invalid.length > 0) {
                     const details = parsed.invalid.map(item => '• ' + formatLabNumberWarning(item, isEn)).join('\n');
                     showAlert(T('alert_warn'), (isEn ? 'Please correct implausible lab values:\n' : 'يرجى تصحيح القيم غير المنطقية:\n') + details);
@@ -9701,6 +10016,7 @@
             }
 
             let html = (cr !== null && isUsingDefaultGender(false)) ? buildDefaultGenderNoticeHtml(isEn, false, true) : '';
+            html += buildUnitBlockedNoticeHtml(parsed.unitBlocked, isEn);
             html += buildLabValidationWarningHtml(parsed.invalid, isEn, false);
             let recommendations = [];
 
@@ -12984,6 +13300,7 @@
         function collectReportData() {
             const data = [];
             const valOf = (id) => {
+                if (typeof isFieldUnitUnverifiedBlocked === 'function' && isFieldUnitUnverifiedBlocked(id)) return null;
                 const res = readLabNumber(id);
                 return res.valid ? res.value : null;
             };
@@ -13347,20 +13664,20 @@
                 if (compact) {
                     return isEn
                         ? 'Prolactin note: Stress, hypothyroidism, pituitary causes, or certain medications (e.g., antipsychotics, metoclopramide) can elevate prolactin.'
-                        : 'ملاحظة البرولاكتين: قد يرتفع هرمون الحليب بسبب التوتر أو خمول الغدة الدرقية أو أسباب نخامية أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد.';
+                        : 'ملاحظة البرولاكتين: قد يرتفع هرمون البرولاكتين بسبب التوتر أو خمول الغدة الدرقية أو أسباب نخامية أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد.';
                 }
                 return isEn
                     ? 'Prolactin note: Stress, hypothyroidism, pituitary causes, and certain medications (e.g., antipsychotics, metoclopramide) can elevate prolactin (1 ng/mL ≈ 21.2 mIU/L).'
-                    : 'ملاحظة البرولاكتين: قد يرتفع هرمون الحليب بسبب التوتر أو خمول الغدة الدرقية أو أسباب نخامية أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد (1 ng/mL ≈ 21.2 mIU/L).';
+                    : 'ملاحظة البرولاكتين: قد يرتفع هرمون البرولاكتين بسبب التوتر أو خمول الغدة الدرقية أو أسباب نخامية أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد (1 ng/mL ≈ 21.2 mIU/L).';
             }
             if (compact) {
                 return isEn
                     ? 'Prolactin note: Pregnancy and lactation markedly elevate prolactin; stress, hypothyroidism, or certain medications can also raise levels.'
-                    : 'ملاحظة البرولاكتين: يرتفع هرمون الحليب بشكل ملحوظ في الحمل والرضاعة، كما قد يرتفع بسبب التوتر أو خمول الغدة أو بعض الأدوية.';
+                    : 'ملاحظة البرولاكتين: يرتفع هرمون البرولاكتين بشكل ملحوظ في الحمل والرضاعة، كما قد يرتفع بسبب التوتر أو خمول الغدة أو بعض الأدوية.';
             }
             return isEn
                 ? 'Prolactin note: Pregnancy and lactation markedly elevate prolactin; stress, hypothyroidism, and certain medications (e.g., antipsychotics, metoclopramide) can also raise levels (1 ng/mL ≈ 21.2 mIU/L).'
-                : 'ملاحظة البرولاكتين: يرتفع هرمون الحليب بشكل ملحوظ أثناء الحمل والرضاعة، كما قد يرتفع بسبب التوتر أو خمول الغدة أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد (1 ng/mL ≈ 21.2 mIU/L).';
+                : 'ملاحظة البرولاكتين: يرتفع هرمون البرولاكتين بشكل ملحوظ أثناء الحمل والرضاعة، كما قد يرتفع بسبب التوتر أو خمول الغدة أو بعض الأدوية مثل مضادات الذهان والميتوكلوبراميد (1 ng/mL ≈ 21.2 mIU/L).';
         }
 
         function getClinicalResponses(reportData) {
@@ -13549,11 +13866,17 @@
                             ? 'Abnormal Free T4 — interpret together with TSH and thyroid symptoms or levothyroxine/antithyroid dosing with your physician.'
                             : 'قيمة Free T4 خارج النطاق المعتاد — يُفسّر دائماً مع TSH وأعراض الغدة أو جرعة أدوية الغدة الدرقية مع الطبيب.');
                     } else if (item.test === 'Prolactin') {
-                        addRec(getProlactinClinicalNote(getEffectiveGender(false) !== 'female', langKey === 'en', true));
+                        const prlR = cbcRanges.prolactin;
+                        if (prlR && val > prlR.max) {
+                            addRec(getProlactinClinicalNote(getEffectiveGender(false) !== 'female', langKey === 'en', true));
+                        }
                     } else if (item.test === 'Total PSA' && getEffectiveGender(false) !== 'female') {
-                        addRec(langKey === 'en'
-                            ? 'Total PSA note: Age-specific ranges apply; elevated PSA is not specific for cancer (BPH, prostatitis, or recent manipulation can elevate it).'
-                            : 'ملاحظة Total PSA: تُطبّق نطاقات عمرية؛ وارتفاع PSA غير خاص بالسرطان وحده (قد يرتفع مع BPH أو التهاب البروستاتا أو الفحص الحديث).');
+                        const psaMax = (typeof LAB_CLINICAL_THRESHOLDS !== 'undefined' && LAB_CLINICAL_THRESHOLDS.psa) ? LAB_CLINICAL_THRESHOLDS.psa.normalMax : 4.0;
+                        if (val >= psaMax) {
+                            addRec(langKey === 'en'
+                                ? 'Total PSA note: Age-specific ranges apply; elevated PSA is not specific for cancer (BPH, prostatitis, or recent manipulation can elevate it).'
+                                : 'ملاحظة Total PSA: تُطبّق نطاقات عمرية؛ وارتفاع PSA غير خاص بالسرطان وحده (قد يرتفع مع BPH أو التهاب البروستاتا أو الفحص الحديث).');
+                        }
                     } else if (item.test === 'Total Testosterone') {
                         const tR = cbcRanges.testosterone;
                         if (tR && (val < tR.min || val > tR.max)) {
@@ -15233,6 +15556,9 @@
                 if (el.dataset && el.dataset.userSelected) delete el.dataset.userSelected;
             });
             if (typeof applySavedLabUnitPreferences === 'function') applySavedLabUnitPreferences();
+            if (typeof LAB_UNIT_SYSTEM !== 'undefined' && LAB_UNIT_SYSTEM) {
+                Object.keys(LAB_UNIT_SYSTEM).forEach(fid => syncLabUnitSelectWarningState(fid));
+            }
             const medDrugEl = document.getElementById('medDrug');
             if (medDrugEl) {
                 medDrugEl.innerHTML = `<option value="">${isEn ? '-- Select Medication --' : '-- اختر الدواء --'}</option>`;
