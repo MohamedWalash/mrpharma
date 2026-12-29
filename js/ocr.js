@@ -81,14 +81,14 @@ function buildOcrSection(module) {
     if (!mount) return;
     mount.innerHTML = `
         <div class="ocr-section">
-            <button class="ocr-toggle-btn" onclick="toggleOcr('${module}OcrBody', this)">
-                <span><span data-ar="📷 قراءة تلقائية من صورة أو PDF" data-en="📷 Auto-Read from Image or PDF">📷 قراءة تلقائية من صورة أو PDF</span></span>
-                <span class="ocr-toggle-arrow">▼</span>
+            <button type="button" class="ocr-toggle-btn" onclick="toggleOcr('${module}OcrBody', this)">
+                <span><svg class="ui-ico ui-ico-sm"><use href="#ico-camera"/></svg><span data-ar="قراءة تلقائية من صورة أو PDF" data-en="Auto-Read from Image or PDF">قراءة تلقائية من صورة أو PDF</span></span>
+                <span class="ocr-toggle-arrow"><svg class="ui-ico ui-ico-sm"><use href="#ico-chevron"/></svg></span>
             </button>
             <div class="ocr-body" id="${module}OcrBody">
                 <div class="ocr-buttons" style="justify-content:center; margin-bottom:10px;">
-                    <button class="ocr-btn" onclick="triggerOCR('${module}OcrInput')"><span data-ar="📁 اختيار صورة أو PDF" data-en="📁 Choose Image / PDF">📁 اختيار صورة أو PDF</span></button>
-                    <button class="ocr-btn" onclick="triggerOCR('${module}OcrCamera')"><span data-ar="📷 الكاميرا" data-en="📷 Camera">📷 الكاميرا</span></button>
+                    <button type="button" class="ocr-btn" onclick="triggerOCR('${module}OcrInput')"><svg class="ui-ico ui-ico-sm"><use href="#ico-upload"/></svg><span class="btn-label" data-ar="اختيار صورة أو PDF" data-en="Choose Image / PDF">اختيار صورة أو PDF</span></button>
+                    <button type="button" class="ocr-btn" onclick="triggerOCR('${module}OcrCamera')"><svg class="ui-ico ui-ico-sm"><use href="#ico-camera"/></svg><span class="btn-label" data-ar="الكاميرا" data-en="Camera">الكاميرا</span></button>
                 </div>
                 <input type="file" id="${module}OcrInput" accept=".pdf,application/pdf,image/*" aria-label="اختيار صورة أو PDF للتحليل" data-aria-ar="اختيار صورة أو PDF للتحليل" data-aria-en="Choose lab image or PDF" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;" onchange="handleOCR(this, '${module}')">
                 <input type="file" id="${module}OcrCamera" accept="image/*" capture="environment" aria-label="تصوير التحليل بالكاميرا" data-aria-ar="تصوير التحليل بالكاميرا" data-aria-en="Capture lab image with camera" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;" onchange="handleOCR(this, '${module}')">
@@ -1832,9 +1832,12 @@ function confirmOcrField(fieldId) {
     if (INPUT_BADGE_MAP[fieldId]) updateBadge(fieldId, INPUT_BADGE_MAP[fieldId]);
     const mod = OCR_FIELD_TO_MODULE[fieldId];
     if (mod) renderOcrVerifyBanner(mod);
-    if (ocrSplitReviewState && ocrSplitReviewState.activeModule) {
+    const srPanel = (typeof document !== 'undefined') ? document.getElementById('ocrSplitReview') : null;
+    if (ocrSplitReviewState && ocrSplitReviewState.activeModule && srPanel && srPanel.classList.contains('show')) {
         renderOcrSplitReview(ocrSplitReviewState.activeModule);
     }
+    if (typeof renderGlobalLabUploadSummary === 'function') renderGlobalLabUploadSummary();
+    if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
     return true;
 }
 
@@ -1858,10 +1861,132 @@ function confirmAllOcrReviewFields(moduleFilter) {
         }
     });
     touchedMods.forEach(mod => renderOcrVerifyBanner(mod));
-    if (ocrSplitReviewState && ocrSplitReviewState.activeModule) {
+    const srPanel = (typeof document !== 'undefined') ? document.getElementById('ocrSplitReview') : null;
+    if (ocrSplitReviewState && ocrSplitReviewState.activeModule && srPanel && srPanel.classList.contains('show')) {
         renderOcrSplitReview(ocrSplitReviewState.activeModule);
     }
+    if (typeof renderGlobalLabUploadSummary === 'function') renderGlobalLabUploadSummary();
+    if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
     return pending.length;
+}
+
+var _ocrQuickConfirmModule = 'global';
+
+function renderOcrQuickConfirmSheet(moduleFilter) {
+    const modal = (typeof document !== 'undefined') ? document.getElementById('ocrQuickConfirmModal') : null;
+    const body = (typeof document !== 'undefined') ? document.getElementById('ocrQuickConfirmBody') : null;
+    const countEl = (typeof document !== 'undefined') ? document.getElementById('ocrQuickConfirmCount') : null;
+    const allBtn = (typeof document !== 'undefined') ? document.getElementById('ocrQuickConfirmAllBtn') : null;
+    if (!modal || !body) return 0;
+    if (moduleFilter) _ocrQuickConfirmModule = moduleFilter;
+    const isEn = typeof currentLang !== 'undefined' && currentLang === 'en';
+    const pending = getUnreviewedOcrFields(_ocrQuickConfirmModule || 'global');
+    if (countEl) countEl.textContent = String(pending.length);
+    if (allBtn) allBtn.style.display = pending.length > 1 ? '' : 'none';
+
+    if (pending.length === 0) {
+        body.innerHTML = `<div style="text-align:center;padding:18px 8px;color:var(--success);font-weight:700;">${_escHtml(isEn ? '✓ All readings confirmed — ready for report' : '✓ تم تأكيد جميع القيم — جاهز لإصدار التقرير')}</div>`;
+        return 0;
+    }
+
+    body.innerHTML = pending.map(item => {
+        const meta = ocrFieldMeta[item.fieldId] || {};
+        const lbl = isEn ? item.labelEn : item.labelAr;
+        const unitSpec = (OCR_FIELD_UNITS && OCR_FIELD_UNITS[item.fieldId]) || null;
+        const expectedUnitStr = (unitSpec && Array.isArray(unitSpec.expected) && unitSpec.expected[0])
+            ? String(unitSpec.expected[0])
+            : (typeof unitSpec === 'string' ? unitSpec : '');
+        const rawUnitStr = (typeof meta.unit === 'string' && meta.unit.trim()) ? meta.unit.trim() : '';
+        const unitBadgeTxt = rawUnitStr || ((meta.unitUnread || meta.unitStatus === 'unread') ? (isEn ? 'Unit unread' : 'الوحدة غير مقروءة') : expectedUnitStr);
+        const reasons = (isEn ? item.reasonsEn : item.reasonsAr) || [];
+        const reasonTxt = reasons.join(' · ') || (isEn ? 'Please verify value & unit' : 'يرجى تأكيد القيمة والوحدة');
+        const convertBtnHtml = (meta.unitMismatchSuspected && typeof buildSuggestedUnitConvertBtnHtml === 'function')
+            ? buildSuggestedUnitConvertBtnHtml(item.fieldId, meta, isEn)
+            : '';
+        return `<div class="quick-confirm-item" data-field="${_escHtml(item.fieldId)}">
+            <div class="quick-confirm-item-top">
+                <span class="quick-confirm-item-label">${_escHtml(lbl)}</span>
+                ${unitBadgeTxt ? `<span class="status-badge unread">${_escHtml(unitBadgeTxt)}</span>` : ''}
+            </div>
+            <div class="quick-confirm-item-reason">${formatBidiSafeHtml(reasonTxt, isEn)}</div>
+            ${convertBtnHtml ? `<div style="margin-top:2px;">${convertBtnHtml}</div>` : ''}
+            <div class="quick-confirm-item-actions">
+                <input type="number" step="any" class="quick-confirm-input" id="qc-input-${_escHtml(item.fieldId)}" value="${_escHtml(item.value)}" aria-label="${_escHtml(lbl)}" dir="ltr">
+                <button type="button" class="quick-confirm-btn" onclick="confirmQuickOcrField('${_escHtml(item.fieldId)}')">${_escHtml(isEn ? '✓ Confirm' : '✓ تأكيد')}</button>
+            </div>
+        </div>`;
+    }).join('');
+    return pending.length;
+}
+
+function openOcrQuickConfirmSheet(moduleFilter) {
+    const modal = (typeof document !== 'undefined') ? document.getElementById('ocrQuickConfirmModal') : null;
+    if (!modal) return 0;
+    const count = renderOcrQuickConfirmSheet(moduleFilter || 'global');
+    modal.classList.add('show');
+    return count;
+}
+
+function closeOcrQuickConfirmSheet() {
+    const modal = (typeof document !== 'undefined') ? document.getElementById('ocrQuickConfirmModal') : null;
+    if (modal) modal.classList.remove('show');
+}
+
+function confirmQuickOcrField(fieldId) {
+    if (!fieldId || !ocrFieldMeta[fieldId]) return false;
+    const qcInput = (typeof document !== 'undefined') ? document.getElementById('qc-input-' + fieldId) : null;
+    const mainInput = (typeof document !== 'undefined') ? document.getElementById(fieldId) : null;
+    if (qcInput && mainInput) {
+        const edited = String(qcInput.value || '').trim();
+        if (edited !== '' && edited !== String(mainInput.value || '').trim()) {
+            _isSettingOcrValue = true;
+            mainInput.value = edited;
+            _isSettingOcrValue = false;
+            mainInput.dataset.userEdited = 'true';
+        }
+    }
+    confirmOcrField(fieldId);
+    const remaining = renderOcrQuickConfirmSheet(_ocrQuickConfirmModule || 'global');
+    if (remaining === 0) {
+        closeOcrQuickConfirmSheet();
+        if (typeof showStatusToast === 'function') {
+            showStatusToast(
+                (typeof currentLang !== 'undefined' && currentLang === 'en')
+                    ? '✓ All flagged values confirmed — report ready'
+                    : '✓ تم تأكيد جميع القيم — التقرير جاهز للإصدار',
+                2800
+            );
+        }
+    }
+    return true;
+}
+
+function confirmAllQuickOcrFields() {
+    const pending = getUnreviewedOcrFields(_ocrQuickConfirmModule || 'global');
+    pending.forEach(item => {
+        const qcInput = (typeof document !== 'undefined') ? document.getElementById('qc-input-' + item.fieldId) : null;
+        const mainInput = (typeof document !== 'undefined') ? document.getElementById(item.fieldId) : null;
+        if (qcInput && mainInput) {
+            const edited = String(qcInput.value || '').trim();
+            if (edited !== '' && edited !== String(mainInput.value || '').trim()) {
+                _isSettingOcrValue = true;
+                mainInput.value = edited;
+                _isSettingOcrValue = false;
+                mainInput.dataset.userEdited = 'true';
+            }
+        }
+    });
+    const count = confirmAllOcrReviewFields(_ocrQuickConfirmModule || 'global');
+    closeOcrQuickConfirmSheet();
+    if (count > 0 && typeof showStatusToast === 'function') {
+        showStatusToast(
+            (typeof currentLang !== 'undefined' && currentLang === 'en')
+                ? `✓ Confirmed ${count} reading(s) — report ready`
+                : `✓ تم تأكيد ${count} قيمة — التقرير جاهز للإصدار`,
+            2800
+        );
+    }
+    return count;
 }
 
 function applySuggestedOcrUnitConversion(fieldId) {
@@ -1900,8 +2025,26 @@ function applySuggestedOcrUnitConversion(fieldId) {
     if (INPUT_BADGE_MAP[fieldId]) updateBadge(fieldId, INPUT_BADGE_MAP[fieldId]);
     const mod = OCR_FIELD_TO_MODULE[fieldId];
     if (mod) renderOcrVerifyBanner(mod);
-    if (ocrSplitReviewState && ocrSplitReviewState.activeModule) {
+    const srPanelConv = (typeof document !== 'undefined') ? document.getElementById('ocrSplitReview') : null;
+    if (ocrSplitReviewState && ocrSplitReviewState.activeModule && srPanelConv && srPanelConv.classList.contains('show')) {
         renderOcrSplitReview(ocrSplitReviewState.activeModule);
+    }
+    if (typeof renderGlobalLabUploadSummary === 'function') renderGlobalLabUploadSummary();
+    if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
+    const qcModalConv = (typeof document !== 'undefined') ? document.getElementById('ocrQuickConfirmModal') : null;
+    if (qcModalConv && qcModalConv.classList.contains('show')) {
+        const remaining = renderOcrQuickConfirmSheet(_ocrQuickConfirmModule || 'global');
+        if (remaining === 0) {
+            closeOcrQuickConfirmSheet();
+            if (typeof showStatusToast === 'function') {
+                showStatusToast(
+                    (typeof currentLang !== 'undefined' && currentLang === 'en')
+                        ? '✓ Converted & confirmed — report ready'
+                        : '✓ تم التحويل والتأكيد — التقرير جاهز للإصدار',
+                    2800
+                );
+            }
+        }
     }
     // If owning module analysis box is open, refresh it immediately
     const modAnalyzers = {
@@ -3078,24 +3221,42 @@ function renderGlobalLabUploadSummary() {
     const totalRejected = (s.rejectedFields || []).length;
     const totalSkipped = (s.skippedManual || []).length;
     const touchedMods = Object.keys(s.byModuleCounts || {}).filter(m => s.byModuleCounts[m] > 0);
-    const hasWarn = totalApplied === 0 || totalRejected > 0 || totalSkipped > 0 || s.ocrUnavailablePages > 0;
+    const pendingReview = (typeof getUnreviewedOcrFields === 'function') ? getUnreviewedOcrFields('global') : [];
+    const pendingCount = pendingReview.length;
+    const hasWarn = totalApplied === 0 || pendingCount > 0 || totalRejected > 0 || s.ocrUnavailablePages > 0;
+    const nameSuffix = s.detectedPatientName ? ` — ${s.detectedPatientName}` : '';
 
     let headline = '';
     if (totalApplied > 0) {
         headline = isEn
-            ? `✅ Populated ${totalApplied} lab parameter(s) across ${touchedMods.length} panel(s)`
-            : `✅ تم استخراج وتعبئة ${totalApplied} تحليلاً عبر ${touchedMods.length} أقسام`;
+            ? `✓ Extracted ${totalApplied} lab(s)${nameSuffix}`
+            : `✓ تم استخراج ${totalApplied} تحليلاً${nameSuffix}`;
     } else {
         headline = isEn
-            ? '⚠️ No lab values could be auto-mapped from this file. Review the extracted text below or enter values manually.'
-            : '⚠️ لم يتم ربط قيم تحاليل تلقائياً من هذا الملف. راجع النص المستخرج أدناه أو أدخل القيم يدوياً.';
+            ? `⚠️ No lab values extracted${nameSuffix}`
+            : `⚠️ لم يتم استخراج قيم تلقائياً${nameSuffix}`;
     }
 
-    const coverageCounterHtml = `<div id="globalLabCoverageCounter" style="margin-top:5px;font-size:0.8rem;font-weight:700;display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;">
-        <span dir="ltr" style="padding:2px 9px;border-radius:999px;background:rgba(26,111,196,0.12);color:var(--primary-dark);unicode-bidi:isolate;">
+    const reviewBtnLabel = pendingCount > 0
+        ? (isEn ? `Review (${pendingCount})` : `مراجعة (${pendingCount})`)
+        : (isEn ? 'Review' : 'مراجعة');
+    const reviewClick = pendingCount > 0
+        ? `openOcrQuickConfirmSheet('global')`
+        : `openOcrSplitReview('global', 'all')`;
+
+    const successBarHtml = `<div class="global-lab-success-bar${hasWarn ? ' warn' : ''}">
+        <span class="global-lab-success-text">${formatBidiSafeHtml(headline, isEn)}</span>
+        <div class="global-lab-success-actions">
+            <button type="button" class="ocr-bar-btn ocr-bar-btn-secondary" onclick="${reviewClick}">${_escHtml(reviewBtnLabel)}</button>
+            ${totalApplied > 0 ? `<button type="button" class="ocr-bar-btn ocr-bar-btn-primary" onclick="generateReport()">${_escHtml(isEn ? 'Generate Report' : 'إصدار التقرير')}</button>` : ''}
+        </div>
+    </div>`;
+
+    const coverageCounterHtml = `<div id="globalLabCoverageCounter" style="margin-bottom:5px;font-size:0.77rem;font-weight:700;display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <span dir="ltr" style="padding:2px 9px;border-radius:999px;background:var(--primary-light);color:var(--primary-dark);border:1px solid var(--border-color);unicode-bidi:isolate;">
             ${isEn
-                ? `📊 Populated: ${totalApplied} / ${totalSupported} | Unmapped scan lines: ${unmappedCount}`
-                : `📊 المُعبّأة: ${totalApplied} / ${totalSupported} | سطور غير مربوطة: ${unmappedCount}`}
+                ? `Populated: ${totalApplied} / ${totalSupported} | Unmapped lines: ${unmappedCount}`
+                : `المُعبّأة: ${totalApplied} / ${totalSupported} | سطور غير مربوطة: ${unmappedCount}`}
         </span>
     </div>`;
 
@@ -3135,8 +3296,8 @@ function renderGlobalLabUploadSummary() {
             : `${s.pagesProcessed} صفحة فريدة من أصل ${s.totalPages}${detailSuffixAr}`);
         if (s.truncatedPages) {
             metaParts.push(isEn
-                ? `capped at first ${MAX_PDF_PAGES} unique pages for device performance`
-                : `تمت قراءة أول ${MAX_PDF_PAGES} صفحة فريدة حفاظاً على سرعة الجهاز`);
+                ? `capped at first ${MAX_PDF_PAGES} unique pages`
+                : `تمت قراءة أول ${MAX_PDF_PAGES} صفحة فريدة`);
         }
     }
     if (totalRejected > 0) {
@@ -3148,11 +3309,11 @@ function renderGlobalLabUploadSummary() {
     if (s.ocrUnavailablePages > 0) {
         metaParts.push(isEn
             ? `${s.ocrUnavailablePages} scanned page(s) skipped (OCR offline)`
-            : `${s.ocrUnavailablePages} صفحة ممسوحة ضوئياً تعذّر قراءتها بدون إنترنت`);
+            : `${s.ocrUnavailablePages} صفحة ممسوحة تعذّر قراءتها بدون إنترنت`);
     }
 
     const chipsHtml = touchedMods.length > 0
-        ? `<div class="global-lab-mod-chips">${touchedMods.map(mod => {
+        ? `<div class="global-lab-mod-chips" style="margin-top:6px;">${touchedMods.map(mod => {
             const navId = PDF_MODULE_NAV_MAP[mod] || mod;
             const titleObj = OCR_MODULE_TITLES[mod];
             const lbl = titleObj ? (isEn ? titleObj.en : titleObj.ar) : mod;
@@ -3160,21 +3321,32 @@ function renderGlobalLabUploadSummary() {
         }).join('')}</div>`
         : '';
 
-    const actionsHtml = `<div class="global-lab-summary-actions">
-        ${totalApplied > 0 ? `<button type="button" class="btn btn-warning" style="width:auto;padding:8px 14px;font-size:0.86rem;margin:0;" onclick="generateReport()">${isEn ? '📄 Generate Final Report' : '📄 إصدار التقرير النهائي'}</button>` : ''}
-        <button type="button" class="ocr-apply-btn" style="padding:8px 12px;font-size:0.82rem;" onclick="openOcrSplitReview('global')">${isEn ? '🔎 Review Extracted Values' : '🔎 مراجعة القيم المستخرجة'}</button>
-    </div>`;
-
     const detectedPatientBarHtml = s.detectedPatientName
         ? buildDetectedPatientNamePillHtml(s.detectedPatientName, Boolean(s.patientNameApplied), Boolean(s.patientNameSkippedManual), isEn)
         : '';
 
+    const globalScan = ocrSplitReviewState && ocrSplitReviewState.byModule ? ocrSplitReviewState.byModule.global : null;
+    const excludedArr = (globalScan && Array.isArray(globalScan.excludedLines)) ? globalScan.excludedLines : [];
+    const excludedHtml = excludedArr.length > 0
+        ? `<div class="ocr-tech-excluded"><strong>${_escHtml(isEn ? `Excluded similar lines (${excludedArr.length})` : `سطور متشابهة مستبعدة (${excludedArr.length})`)}</strong><ul>${excludedArr.slice(0, 8).map(ex => `<li>${_escHtml(ex.fieldId || '')}: ${formatBidiSafeHtml(ex.line || ex.reason || '', isEn)}</li>`).join('')}</ul></div>`
+        : '';
+
+    const rawBtnHtml = `<div style="margin-top:7px;"><button type="button" class="ocr-bar-btn ocr-bar-btn-secondary" onclick="openOcrSplitReview('global', 'text')">${_escHtml(isEn ? 'View Extracted Text & All Details' : 'عرض النص المستخرج وكل التفاصيل')}</button></div>`;
+
+    const techDetailsHtml = `<details id="globalLabTechDetails" class="ocr-tech-details">
+        <summary>${_escHtml(isEn ? 'Technical Details ▾' : 'التفاصيل التقنية ▾')}</summary>
+        <div class="ocr-tech-body">
+            ${coverageCounterHtml}
+            ${detectedPatientBarHtml}
+            ${metaParts.length > 0 ? `<div class="ocr-tech-meta">${_escHtml(metaParts.join(' • '))}</div>` : ''}
+            ${chipsHtml}
+            ${excludedHtml}
+            ${rawBtnHtml}
+        </div>
+    </details>`;
+
     box.className = 'global-lab-summary show' + (hasWarn ? ' warn' : '');
-    box.innerHTML = `<div><strong>${_escHtml(headline)}</strong></div>` +
-        coverageCounterHtml +
-        detectedPatientBarHtml +
-        (metaParts.length > 0 ? `<div style="font-size:0.78rem;opacity:0.9;margin-top:4px;">${_escHtml(metaParts.join(' • '))}</div>` : '') +
-        chipsHtml + actionsHtml;
+    box.innerHTML = successBarHtml + techDetailsHtml;
 }
 
 var MAX_BATCH_FILES = 6;
@@ -3245,6 +3417,8 @@ async function handleGlobalLabFileUpload(eventOrFiles) {
         summaryEl.className = 'global-lab-summary';
         summaryEl.innerHTML = '';
     }
+    const progressBarEl = document.getElementById('globalLabProgressBar');
+    if (progressBarEl) progressBarEl.style.display = 'block';
     setStatus(
         totalFiles > 1
             ? (isEn ? `⏳ Reading ${totalFiles} lab report files (1 of ${totalFiles})...` : `⏳ جاري قراءة ${totalFiles} ملفات تحاليل (1 من ${totalFiles})...`)
@@ -3478,8 +3652,17 @@ async function handleGlobalLabFileUpload(eventOrFiles) {
         ocrSplitReviewState.filterMode = 'needsReview';
         ocrSplitReviewState.showText = null;
         ocrSplitReviewState.expanded = false;
+        ocrSplitReviewState.activeModule = 'global';
+        const srPanelAfter = document.getElementById('ocrSplitReview');
+        if (srPanelAfter) {
+            srPanelAfter.classList.remove('show', 'is-collapsed');
+            srPanelAfter.innerHTML = '';
+        }
         renderGlobalLabUploadSummary();
-        renderOcrSplitReview('global');
+        if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
+        if (typeof getUnreviewedOcrFields === 'function' && getUnreviewedOcrFields('global').length > 0) {
+            openOcrQuickConfirmSheet('global');
+        }
     } catch (err) {
         console.error('Global lab upload error:', err);
         const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -3504,6 +3687,7 @@ async function handleGlobalLabFileUpload(eventOrFiles) {
         setStatus(errMsg, true);
         showStatusToast(errMsg, 4500);
     } finally {
+        if (progressBarEl) progressBarEl.style.display = 'none';
         if (inputEl) {
             try { inputEl.value = ''; } catch (e) {}
         }

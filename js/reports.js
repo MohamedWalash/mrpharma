@@ -636,7 +636,9 @@ function generateReport() {
                 ? `${unreviewedOcr.length} OCR-extracted field(s) still need review before generating the clinical report:\n${listLines}\n\nPlease confirm each flagged value in the OCR Review panel or edit it manually to unlock report generation.`
                 : `توجد ${unreviewedOcr.length} قيمة مستخرجة آلياً (OCR) لا تزال بحاجة إلى مراجعة قبل إصدار التقرير:\n${listLines}\n\nيرجى تأكيد كل قيمة معلّمة في لوحة مراجعة OCR أو تعديلها يدوياً للمتابعة.`
         );
-        if (ocrSplitReviewState && ocrSplitReviewState.activeModule) {
+        if (typeof openOcrQuickConfirmSheet === 'function' && document.getElementById('ocrQuickConfirmModal')) {
+            openOcrQuickConfirmSheet('global');
+        } else if (ocrSplitReviewState && ocrSplitReviewState.activeModule) {
             ocrSplitReviewState.filterMode = 'needsReview';
             ocrSplitReviewState.expanded = true;
             renderOcrSplitReview(ocrSplitReviewState.activeModule);

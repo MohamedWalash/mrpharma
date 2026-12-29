@@ -5,13 +5,20 @@
  * - Local ./vendor/ & same-origin static assets: Stale-While-Revalidate (instant offline load, no CDN wait)
  * - Approved CDN libraries (Tesseract.js, jsPDF, html2canvas, PDF.js): Cache-first fallback with runtime caching
  */
-const CORE_CACHE = 'pharmd-smart-hub-v19.2';
-const RUNTIME_CACHE = 'pharmd-smart-hub-runtime-v19.2';
+const CORE_CACHE = 'pharmd-smart-hub-v19.4';
+const RUNTIME_CACHE = 'pharmd-smart-hub-runtime-v19.4';
 const ALLOWED_CACHES = [CORE_CACHE, RUNTIME_CACHE];
 
 const CORE_ASSETS = [
   './',
   './index.html',
+  './css/styles.css',
+  './vendor/fonts/ibm-plex-sans-arabic-400-arabic.woff2',
+  './vendor/fonts/ibm-plex-sans-arabic-400-latin.woff2',
+  './vendor/fonts/ibm-plex-sans-arabic-600-arabic.woff2',
+  './vendor/fonts/ibm-plex-sans-arabic-600-latin.woff2',
+  './vendor/fonts/ibm-plex-sans-arabic-700-arabic.woff2',
+  './vendor/fonts/ibm-plex-sans-arabic-700-latin.woff2',
   './data/clinical-rules.js',
   './js/calculators.js',
   './js/ocr.js',
@@ -59,8 +66,8 @@ async function isValidResponseForUrl(assetUrl, response) {
   } catch (e) {
     pathname = String(assetUrl || '').toLowerCase();
   }
-  // Prevent SPA HTML fallbacks from poisoning cached .js or .json entries
-  if ((pathname.endsWith('.js') || pathname.endsWith('.json') || pathname.endsWith('.png')) && ct.includes('text/html')) {
+  // Prevent SPA HTML fallbacks from poisoning cached .js, .css, .json, .png, or .woff2 entries
+  if ((pathname.endsWith('.js') || pathname.endsWith('.css') || pathname.endsWith('.json') || pathname.endsWith('.png') || pathname.endsWith('.woff2')) && ct.includes('text/html')) {
     return false;
   }
   // Prevent auto-generated directory listings from poisoning cached app-shell HTML
