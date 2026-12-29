@@ -28,8 +28,8 @@
     <div id="appSplash" class="app-splash" aria-hidden="true">
         <div class="app-splash-inner">
             <img src="icons/icon-192.png" class="app-splash-logo" alt="MR.Pharma" width="76" height="76">
-            <div class="app-splash-brand">MR.Pharma</div>
-            <div class="app-splash-sub" data-ar="مساعد الصيدلة الإكلينيكية" data-en="Clinical Pharmacy Assistant">مساعد الصيدلة الإكلينيكية</div>
+            <div class="app-splash-brand">MR.Pharma <span class="brand-drop-accent" aria-hidden="true"></span></div>
+            <div class="app-splash-sub" data-ar="افهم تحاليلك ودواك صح" data-en="Understand your labs &amp; meds clearly">افهم تحاليلك ودواك صح</div>
             <div class="app-splash-track"><div class="app-splash-bar"></div></div>
         </div>
     </div>
@@ -79,8 +79,8 @@
         <symbol id="ico-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
     </svg>
 
-    <!-- Gender Selection Modal -->
-    <div class="gender-overlay" id="genderModal">
+    <!-- Gender Selection Modal (opened only on explicit request, never blocks initial launch) -->
+    <div class="gender-overlay hidden" id="genderModal">
         <div class="gender-box">
             <img src="icons/icon-192.png" class="gender-brand-logo" alt="MR.Pharma" width="52" height="52">
             <h2>اختيار الجنس</h2>
@@ -101,11 +101,14 @@
     </div>
 
     <header class="header" onclick="resetApp()" title="اضغط للعودة للرئيسية ومسح البيانات">
-        <img src="icons/icon-192.png" class="header-logo" alt="MR.Pharma" width="34" height="34">
+        <div class="header-logo-wrap">
+            <img src="icons/icon-192.png" class="header-logo" alt="MR.Pharma" width="34" height="34">
+            <span class="brand-drop-accent header-drop-accent" aria-hidden="true"></span>
+        </div>
         <div class="header-brand">
             <div class="header-brand-row">
                 <h1>MR.Pharma</h1>
-                <span class="version-badge" id="appVersionBadge">v18</span>
+                <span class="version-badge" id="appVersionBadge">v20</span>
             </div>
             <p id="headerSubtitle">اضغط للعودة للرئيسية ومسح البيانات</p>
         </div>
@@ -167,121 +170,151 @@
         <!-- Side-by-Side OCR Split Review Panel (shown dynamically after OCR scan) -->
         <section id="ocrSplitReview" class="ocr-split-review" role="region" aria-label="OCR Split Review" aria-live="polite"></section>
 
-        <!-- DASHBOARD -->
+        <!-- DASHBOARD (Native Mobile Home — directly on Slate canvas, no outer card wrapper) -->
         <section id="dashboard" class="module-section active">
-            <div class="card">
-                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-home"/></svg></span><span data-ar="لوحة التحكم السريرية" data-en="Clinical Dashboard">لوحة التحكم السريرية</span></div>
-                <p class="card-subtitle" data-ar="ارفع تقرير المختبر أو اختر القسم المطلوب مباشرة" data-en="Upload a lab report or choose a clinical module below">ارفع تقرير المختبر أو اختر القسم المطلوب مباشرة</p>
-                <div class="form-group" style="margin-bottom: 12px;">
-                    <label class="form-label label-with-ico" for="reportPatientName" style="margin-bottom: 6px; font-size: 0.85rem;"><svg class="ui-ico ui-ico-sm"><use href="#ico-user"/></svg><span data-ar="اسم المريض (اختياري)" data-en="Patient Name (Optional)">اسم المريض (اختياري)</span></label>
-                    <input type="text" id="reportPatientName" class="form-input" maxlength="80" autocomplete="off"
-                        placeholder="مثال: أحمد محمد" data-ph-ar="مثال: أحمد محمد" data-ph-en="e.g., John Doe"
-                        oninput="syncReportPatientName(this.value, 'dashboard')">
-                </div>
+            <!-- Identity Welcome Greeting -->
+            <div class="home-welcome">
+                <p id="homeWelcomeGreeting" class="home-welcome-text"
+                   data-ar="أهلاً بيك في مستر فارما — افهم تحاليلك ودواك صح"
+                   data-en="Welcome to MR.Pharma — Understand your labs &amp; meds clearly">أهلاً بيك في مستر فارما — افهم تحاليلك ودواك صح</p>
+            </div>
 
-                <!-- Compact Modern OCR Dropzone Bar (PDF or up to 6 images) -->
-                <div id="globalLabUploadCard" class="global-lab-upload-card"
-                     ondragover="event.preventDefault(); this.classList.add('dragover');"
-                     ondragleave="this.classList.remove('dragover');"
-                     ondrop="event.preventDefault(); this.classList.remove('dragover'); if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length) handleGlobalLabFileUpload(event.dataTransfer.files);">
-                    <div class="global-lab-bar">
-                        <div class="global-lab-bar-info">
-                            <span class="global-lab-bar-icon" aria-hidden="true"><svg class="ui-ico"><use href="#ico-upload"/></svg></span>
-                            <div class="global-lab-bar-text">
-                                <div class="global-lab-upload-title" data-ar="رفع تقرير التحاليل (PDF أو صور)" data-en="Upload Lab Report (PDF or Photos)">رفع تقرير التحاليل (PDF أو صور)</div>
-                                <div class="global-lab-upload-sub" data-ar="استخراج آلي محلي لـ 41 تحليلاً" data-en="Offline auto-fill for 41 lab analytes">استخراج آلي محلي لـ 41 تحليلاً</div>
-                            </div>
-                        </div>
-                        <div class="global-lab-actions">
-                            <button type="button" id="globalLabUploadBtn" class="global-lab-upload-btn" onclick="triggerOCR('globalLabFileInput')">
-                                <svg class="ui-ico ui-ico-sm"><use href="#ico-upload"/></svg><span class="btn-label" data-ar="رفع ملف" data-en="Upload">رفع ملف</span>
-                            </button>
-                            <button type="button" id="globalLabCameraBtn" class="global-lab-upload-btn secondary" onclick="triggerOCR('globalLabCameraInput')" aria-label="تصوير التقرير" data-aria-ar="تصوير التقرير" data-aria-en="Camera">
-                                <svg class="ui-ico ui-ico-sm"><use href="#ico-camera"/></svg><span class="btn-label" data-ar="كاميرا" data-en="Camera">كاميرا</span>
-                            </button>
-                        </div>
-                    </div>
-                    <input type="file" id="globalLabFileInput" accept=".pdf,application/pdf,image/*" multiple
-                           aria-label="رفع ملف PDF أو صور التحاليل" data-aria-ar="رفع ملف PDF أو صور التحاليل" data-aria-en="Upload lab PDF or images"
-                           style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;"
-                           onchange="handleGlobalLabFileUpload(this)">
-                    <input type="file" id="globalLabCameraInput" accept="image/*" capture="environment"
-                           aria-label="تصوير تقرير التحاليل بالكاميرا" data-aria-ar="تصوير تقرير التحاليل بالكاميرا" data-aria-en="Capture lab report photo with camera"
-                           style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;"
-                           onchange="handleGlobalLabFileUpload(this)">
-                    <div id="globalLabProgressBar" class="global-lab-progress" style="display:none;" aria-hidden="true"><div class="global-lab-progress-fill"></div></div>
-                    <div id="globalLabUploadStatus" class="global-lab-status" role="status" aria-live="polite"></div>
-                    <div id="globalLabUploadSummary" class="global-lab-summary" role="status" aria-live="polite"></div>
-                </div>
-
-                <div class="dashboard-grid">
-                    <div class="dashboard-card" onclick="switchModule('lipids')">
-                        <div class="icon"><svg class="ui-ico"><use href="#ico-drop"/></svg></div>
-                        <h3 data-ar="تحليل الدهون" data-en="Lipid Analysis">تحليل الدهون</h3>
-                        <p data-ar="الكوليسترول والدهون الثلاثية" data-en="Full lipid &amp; cholesterol panel">الكوليسترول والدهون الثلاثية</p>
-                    </div>
-                    <div class="dashboard-card" onclick="switchModule('diabetes')">
-                        <div class="icon"><svg class="ui-ico"><use href="#ico-activity"/></svg></div>
-                        <h3 data-ar="السكري" data-en="Diabetes">السكري</h3>
-                        <p data-ar="التراكمي والصائم والعشوائي" data-en="HbA1c &amp; glucose analysis">التراكمي والصائم والعشوائي</p>
-                    </div>
-                    <div class="dashboard-card" onclick="switchModule('anemia')">
-                        <div class="icon"><svg class="ui-ico"><use href="#ico-heart"/></svg></div>
-                        <h3 data-ar="صورة الدم الكاملة (CBC)" data-en="Complete Blood Count (CBC)">صورة الدم الكاملة (CBC)</h3>
-                        <p data-ar="الخلايا والصفائح والحديد" data-en="RBC, WBC, Platelets &amp; Iron">الخلايا والصفائح والحديد</p>
-                    </div>
-                    <div class="dashboard-card" onclick="switchModule('uric')">
-                        <div class="icon"><svg class="ui-ico"><use href="#ico-flask"/></svg></div>
-                        <h3 data-ar="اليوريك أسيد" data-en="Uric Acid">اليوريك أسيد</h3>
-                        <p data-ar="حمض اليوريك والنقرس" data-en="Uric acid &amp; gout analysis">حمض اليوريك والنقرس</p>
-                    </div>
-                    <div class="dashboard-card" onclick="switchModule('thyroid')">
-                        <div class="icon"><svg class="ui-ico"><use href="#ico-thyroid"/></svg></div>
-                        <h3 data-ar="الغدة والهرمونات" data-en="Thyroid &amp; Hormones">الغدة والهرمونات</h3>
-                        <p data-ar="TSH · Free T4 · البرولاكتين · PSA" data-en="TSH · Free T4 · Prolactin · PSA">TSH · Free T4 · البرولاكتين · PSA</p>
-                    </div>
-                    <div class="dashboard-card" onclick="switchModule('vitamin')">
-                        <div class="icon"><svg class="ui-ico"><use href="#ico-sun"/></svg></div>
-                        <h3 data-ar="الفيتامينات والمعادن" data-en="Vitamins &amp; Minerals">الفيتامينات والمعادن</h3>
-                        <p data-ar="Vitamin D · B12 · المغنيسيوم" data-en="Vitamin D · B12 · Magnesium">Vitamin D · B12 · المغنيسيوم</p>
-                    </div>
-                    <div class="dashboard-card" onclick="switchModule('chemistry')">
-                        <div class="icon"><svg class="ui-ico"><use href="#ico-lab"/></svg></div>
-                        <h3 data-ar="الكلى والكبد والشوارد" data-en="Renal, Liver &amp; Electrolytes">الكلى والكبد والشوارد</h3>
-                        <p data-ar="SCr · BUN · ALT/AST · Na⁺/K⁺ · CRP" data-en="SCr · BUN · ALT/AST · Na⁺/K⁺ · CRP">SCr · BUN · ALT/AST · Na⁺/K⁺ · CRP</p>
-                    </div>
-                    <div class="dashboard-card" id="cycleDashCard" onclick="switchModule('cycle')">
-                        <div class="icon"><svg class="ui-ico"><use href="#ico-calendar"/></svg></div>
-                        <h3 data-ar="حاسبة الدورة" data-en="Cycle Calculator">حاسبة الدورة</h3>
-                        <p data-ar="موعد الدورة والتبويض" data-en="Next period &amp; ovulation">موعد الدورة والتبويض</p>
-                    </div>
-                    <div class="dashboard-card" onclick="switchModule('medication')">
-                        <div class="icon"><svg class="ui-ico"><use href="#ico-pill"/></svg></div>
-                        <h3 data-ar="إدارة الأدوية" data-en="Medications">إدارة الأدوية</h3>
-                        <p data-ar="التداخلات والمنبهات" data-en="Interactions &amp; reminders">التداخلات والمنبهات</p>
-                    </div>
-                    <div class="dashboard-card" onclick="switchModule('calculators')">
-                        <div class="icon"><svg class="ui-ico"><use href="#ico-calc"/></svg></div>
-                        <h3 data-ar="حاسبات سريرية" data-en="Clinical Calculators">حاسبات سريرية</h3>
-                        <p data-ar="جرعات الشراب · وزن الطفل · BMI · eGFR" data-en="Liquid Dose · Child Wt · BMI · eGFR">جرعات الشراب · وزن الطفل · BMI · eGFR</p>
-                    </div>
-                </div>
-
-                <div class="local-privacy-bar" id="localPrivacyBar">
-                    <div id="localPrivacyNotice" class="local-privacy-notice" role="note"
-                         data-ar="خصوصيتك أولاً: جميع بيانات التحاليل والأدوية والمنبهات تُحفظ محلياً على جهازك فقط ولا يتم رفعها إلى أي خادم خارجي."
-                         data-en="Local-First Privacy: All lab values, medications, and reminders are stored locally on your device only — never uploaded to external servers.">
-                        <svg class="ui-ico ui-ico-sm"><use href="#ico-shield"/></svg>
-                        <span class="btn-label">خصوصيتك أولاً: جميع بيانات التحاليل والأدوية والمنبهات تُحفظ محلياً على جهازك فقط ولا يتم رفعها إلى أي خادم خارجي.</span>
-                    </div>
-                    <button type="button" id="eraseAllDataBtn" class="erase-data-btn"
-                            onclick="eraseAllLocalData()"
-                            data-ar="مسح كل بياناتي" data-en="Erase All My Data"
-                            aria-label="مسح كل بياناتي المحلية"
-                            data-aria-ar="مسح كل بياناتي المحلية" data-aria-en="Erase all my local data">
-                        <svg class="ui-ico ui-ico-sm"><use href="#ico-trash"/></svg><span class="btn-label">مسح كل بياناتي</span>
+            <!-- Compact Inline Gender Segmented Control (no blocking popup on launch) -->
+            <div id="homeGenderBar" class="home-gender-bar" role="group" aria-label="اختيار الجنس" data-aria-ar="اختيار الجنس" data-aria-en="Select Gender">
+                <span id="homeGenderPrompt" class="home-gender-prompt"
+                      data-ar="اختر الجنس لتخصيص النطاقات المرجعية"
+                      data-en="Select gender to personalize reference ranges">اختر الجنس لتخصيص النطاقات المرجعية</span>
+                <div class="home-gender-seg">
+                    <button type="button" id="homeGenderMaleBtn" class="home-gender-btn" onclick="selectGender('male')" aria-pressed="false">
+                        <svg class="ui-ico ui-ico-sm"><use href="#ico-male"/></svg>
+                        <span class="btn-label" data-ar="ذكر" data-en="Male">ذكر</span>
+                    </button>
+                    <button type="button" id="homeGenderFemaleBtn" class="home-gender-btn" onclick="selectGender('female')" aria-pressed="false">
+                        <svg class="ui-ico ui-ico-sm"><use href="#ico-female"/></svg>
+                        <span class="btn-label" data-ar="أنثى" data-en="Female">أنثى</span>
                     </button>
                 </div>
+            </div>
+
+            <!-- Hero OCR Card (PDF or up to 6 images, offline local extraction) -->
+            <div id="globalLabUploadCard" class="global-lab-upload-card hero-ocr-card"
+                 ondragover="event.preventDefault(); this.classList.add('dragover');"
+                 ondragleave="this.classList.remove('dragover');"
+                 ondrop="event.preventDefault(); this.classList.remove('dragover'); if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length) handleGlobalLabFileUpload(event.dataTransfer.files);">
+                <div class="global-lab-bar">
+                    <div class="global-lab-bar-info">
+                        <span class="global-lab-bar-icon hero-ocr-icon" aria-hidden="true"><svg class="ui-ico"><use href="#ico-upload"/></svg></span>
+                        <div class="global-lab-bar-text">
+                            <div class="global-lab-upload-title" data-ar="اقرأ تحاليلك بالذكاء المحلي" data-en="Read Your Labs Offline">اقرأ تحاليلك بالذكاء المحلي</div>
+                            <div class="global-lab-upload-sub" data-ar="ارفع PDF أو صور المختبر لتعبئة 41 تحليلاً تلقائياً" data-en="Upload a lab PDF or photos to auto-fill 41 analytes">ارفع PDF أو صور المختبر لتعبئة 41 تحليلاً تلقائياً</div>
+                        </div>
+                    </div>
+                    <div class="global-lab-actions">
+                        <button type="button" id="globalLabUploadBtn" class="global-lab-upload-btn" onclick="triggerOCR('globalLabFileInput')">
+                            <svg class="ui-ico ui-ico-sm"><use href="#ico-upload"/></svg><span class="btn-label" data-ar="PDF / صورة" data-en="PDF / Photo">PDF / صورة</span>
+                        </button>
+                        <button type="button" id="globalLabCameraBtn" class="global-lab-upload-btn secondary" onclick="triggerOCR('globalLabCameraInput')" aria-label="تصوير التقرير" data-aria-ar="تصوير التقرير" data-aria-en="Camera">
+                            <svg class="ui-ico ui-ico-sm"><use href="#ico-camera"/></svg><span class="btn-label" data-ar="كاميرا" data-en="Camera">كاميرا</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Compact Collapsible Patient-Name Chip (auto-filled from OCR) -->
+                <div class="hero-patient-row">
+                    <button type="button" id="patientNameChipBtn" class="patient-name-chip" onclick="togglePatientNameChip()" aria-expanded="false" aria-controls="patientNameInputWrap">
+                        <svg class="ui-ico ui-ico-xs"><use href="#ico-user"/></svg>
+                        <span id="patientNameChipLabel" data-ar="+ اسم المريض" data-en="+ Patient Name">+ اسم المريض</span>
+                    </button>
+                    <div id="patientNameInputWrap" class="patient-name-input-wrap" hidden>
+                        <label class="form-label sr-only" for="reportPatientName" data-ar="اسم المريض (اختياري)" data-en="Patient Name (Optional)">اسم المريض (اختياري)</label>
+                        <input type="text" id="reportPatientName" class="form-input" maxlength="80" autocomplete="off"
+                            placeholder="مثال: أحمد محمد" data-ph-ar="مثال: أحمد محمد" data-ph-en="e.g., John Doe"
+                            oninput="syncReportPatientName(this.value, 'dashboard')">
+                    </div>
+                </div>
+
+                <input type="file" id="globalLabFileInput" accept=".pdf,application/pdf,image/*" multiple
+                       aria-label="رفع ملف PDF أو صور التحاليل" data-aria-ar="رفع ملف PDF أو صور التحاليل" data-aria-en="Upload lab PDF or images"
+                       style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;"
+                       onchange="handleGlobalLabFileUpload(this)">
+                <input type="file" id="globalLabCameraInput" accept="image/*" capture="environment"
+                       aria-label="تصوير تقرير التحاليل بالكاميرا" data-aria-ar="تصوير تقرير التحاليل بالكاميرا" data-aria-en="Capture lab report photo with camera"
+                       style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;"
+                       onchange="handleGlobalLabFileUpload(this)">
+                <div id="globalLabProgressBar" class="global-lab-progress" style="display:none;" aria-hidden="true"><div class="global-lab-progress-fill"></div></div>
+                <div id="globalLabUploadStatus" class="global-lab-status" role="status" aria-live="polite"></div>
+                <div id="globalLabUploadSummary" class="global-lab-summary" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="home-section-heading" data-ar="الأقسام السريرية" data-en="Clinical Modules">الأقسام السريرية</div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card cat-teal" onclick="switchModule('lipids')">
+                    <div class="icon"><svg class="ui-ico"><use href="#ico-drop"/></svg></div>
+                    <h3 data-ar="تحليل الدهون" data-en="Lipid Analysis">تحليل الدهون</h3>
+                    <p data-ar="الكوليسترول والدهون الثلاثية" data-en="Full lipid &amp; cholesterol panel">الكوليسترول والدهون الثلاثية</p>
+                </div>
+                <div class="dashboard-card cat-amber" onclick="switchModule('diabetes')">
+                    <div class="icon"><svg class="ui-ico"><use href="#ico-activity"/></svg></div>
+                    <h3 data-ar="السكري" data-en="Diabetes">السكري</h3>
+                    <p data-ar="التراكمي والصائم والعشوائي" data-en="HbA1c &amp; glucose analysis">التراكمي والصائم والعشوائي</p>
+                </div>
+                <div class="dashboard-card cat-rose" onclick="switchModule('anemia')">
+                    <div class="icon"><svg class="ui-ico"><use href="#ico-drop"/></svg><span class="blood-dot-accent" aria-hidden="true"></span></div>
+                    <h3 data-ar="صورة الدم الكاملة (CBC)" data-en="Complete Blood Count (CBC)">صورة الدم الكاملة (CBC)</h3>
+                    <p data-ar="الخلايا والصفائح والحديد" data-en="RBC, WBC, Platelets &amp; Iron">الخلايا والصفائح والحديد</p>
+                </div>
+                <div class="dashboard-card cat-sky" onclick="switchModule('uric')">
+                    <div class="icon"><svg class="ui-ico"><use href="#ico-flask"/></svg></div>
+                    <h3 data-ar="اليوريك أسيد" data-en="Uric Acid">اليوريك أسيد</h3>
+                    <p data-ar="حمض اليوريك والنقرس" data-en="Uric acid &amp; gout analysis">حمض اليوريك والنقرس</p>
+                </div>
+                <div class="dashboard-card cat-sky" onclick="switchModule('thyroid')">
+                    <div class="icon"><svg class="ui-ico"><use href="#ico-thyroid"/></svg></div>
+                    <h3 data-ar="الغدة والهرمونات" data-en="Thyroid &amp; Hormones">الغدة والهرمونات</h3>
+                    <p data-ar="TSH · Free T4 · البرولاكتين · PSA" data-en="TSH · Free T4 · Prolactin · PSA">TSH · Free T4 · البرولاكتين · PSA</p>
+                </div>
+                <div class="dashboard-card cat-amber" onclick="switchModule('vitamin')">
+                    <div class="icon"><svg class="ui-ico"><use href="#ico-sun"/></svg></div>
+                    <h3 data-ar="الفيتامينات والمعادن" data-en="Vitamins &amp; Minerals">الفيتامينات والمعادن</h3>
+                    <p data-ar="Vitamin D · B12 · المغنيسيوم" data-en="Vitamin D · B12 · Magnesium">Vitamin D · B12 · المغنيسيوم</p>
+                </div>
+                <div class="dashboard-card cat-sky" onclick="switchModule('chemistry')">
+                    <div class="icon"><svg class="ui-ico"><use href="#ico-lab"/></svg></div>
+                    <h3 data-ar="الكلى والكبد والشوارد" data-en="Renal, Liver &amp; Electrolytes">الكلى والكبد والشوارد</h3>
+                    <p data-ar="SCr · BUN · ALT/AST · Na⁺/K⁺ · CRP" data-en="SCr · BUN · ALT/AST · Na⁺/K⁺ · CRP">SCr · BUN · ALT/AST · Na⁺/K⁺ · CRP</p>
+                </div>
+                <div class="dashboard-card cat-rose" id="cycleDashCard" onclick="switchModule('cycle')">
+                    <div class="icon"><svg class="ui-ico"><use href="#ico-calendar"/></svg></div>
+                    <h3 data-ar="حاسبة الدورة" data-en="Cycle Calculator">حاسبة الدورة</h3>
+                    <p data-ar="موعد الدورة والتبويض" data-en="Next period &amp; ovulation">موعد الدورة والتبويض</p>
+                </div>
+                <div class="dashboard-card cat-teal" onclick="switchModule('medication')">
+                    <div class="icon"><svg class="ui-ico"><use href="#ico-pill"/></svg></div>
+                    <h3 data-ar="إدارة الأدوية" data-en="Medications">إدارة الأدوية</h3>
+                    <p data-ar="التداخلات والمنبهات" data-en="Interactions &amp; reminders">التداخلات والمنبهات</p>
+                </div>
+                <div class="dashboard-card cat-teal" onclick="switchModule('calculators')">
+                    <div class="icon"><svg class="ui-ico"><use href="#ico-calc"/></svg></div>
+                    <h3 data-ar="حاسبات سريرية" data-en="Clinical Calculators">حاسبات سريرية</h3>
+                    <p data-ar="جرعات الشراب · وزن الطفل · BMI · eGFR" data-en="Liquid Dose · Child Wt · BMI · eGFR">جرعات الشراب · وزن الطفل · BMI · eGFR</p>
+                </div>
+            </div>
+
+            <div class="local-privacy-bar" id="localPrivacyBar">
+                <div id="localPrivacyNotice" class="local-privacy-notice" role="note"
+                     data-ar="خصوصيتك أولاً: جميع بيانات التحاليل والأدوية والمنبهات تُحفظ محلياً على جهازك فقط ولا يتم رفعها إلى أي خادم خارجي."
+                     data-en="Local-First Privacy: All lab values, medications, and reminders are stored locally on your device only — never uploaded to external servers.">
+                    <svg class="ui-ico ui-ico-sm"><use href="#ico-shield"/></svg>
+                    <span class="btn-label">خصوصيتك أولاً: جميع بيانات التحاليل والأدوية والمنبهات تُحفظ محلياً على جهازك فقط ولا يتم رفعها إلى أي خادم خارجي.</span>
+                </div>
+                <button type="button" id="eraseAllDataBtn" class="erase-data-btn"
+                        onclick="eraseAllLocalData()"
+                        data-ar="مسح كل بياناتي" data-en="Erase All My Data"
+                        aria-label="مسح كل بياناتي المحلية"
+                        data-aria-ar="مسح كل بياناتي المحلية" data-aria-en="Erase all my local data">
+                    <svg class="ui-ico ui-ico-sm"><use href="#ico-trash"/></svg><span class="btn-label">مسح كل بياناتي</span>
+                </button>
             </div>
         </section>
 
@@ -1170,7 +1203,7 @@
         <p class="footer-heading"><svg class="ui-ico ui-ico-sm"><use href="#ico-alert"/></svg><span>إخلاء مسؤولية طبي | Medical Disclaimer</span></p>
         <p class="disclaimer">هذا التطبيق للأغراض التعليمية فقط. لا يغني عن استشارة الطبيب أو الصيدلي.</p>
         <p class="disclaimer">This app is for educational purposes only. Always consult your physician.</p>
-        <p class="disclaimer" style="margin-top:4px; opacity:0.65;">MR.Pharma v18 © 2026 | Free OCR (Tesseract.js) &amp; Offline PDF.js | Offline Ready</p>
+        <p class="disclaimer" style="margin-top:4px; opacity:0.65;">MR.Pharma v20 © 2026 | Free OCR (Tesseract.js) &amp; Offline PDF.js | Offline Ready</p>
         <div class="footer-privacy-actions">
             <span class="disclaimer footer-privacy-inline"><svg class="ui-ico ui-ico-xs"><use href="#ico-shield"/></svg><span data-ar="البيانات محفوظة محلياً على جهازك فقط" data-en="Data stored locally on your device only">البيانات محفوظة محلياً على جهازك فقط</span></span>
             <button type="button" id="footerEraseAllDataBtn" class="footer-erase-btn"
@@ -1257,10 +1290,10 @@
                     id: './',
                     name: 'MR.Pharma',
                     short_name: 'MR.Pharma',
-                    version: '18.0.0',
+                    version: '20.1.0',
                     description: savedLang === 'en'
-                        ? 'Bilingual Clinical Pharmacy Assistant (v18)'
-                        : 'منصة الصيدلي الذكية (v18) — مساعد الصيدلة الإكلينيكية',
+                        ? 'Bilingual Clinical Pharmacy Assistant (v20)'
+                        : 'منصة الصيدلي الذكية (v20) — مساعد الصيدلة الإكلينيكية',
                     lang: savedLang,
                     dir: savedLang === 'en' ? 'ltr' : 'rtl',
                     start_url: fileStartUrl,
