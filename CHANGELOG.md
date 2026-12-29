@@ -2,6 +2,15 @@
 
 All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this file.
 
+## [Unreleased] — 2026-12-29
+
+### WHO Child Weight-for-Age Estimator with Dosing Safety Guard (Step 10)
+- **Official WHO Reference Tables (`data/clinical-rules.js`):** Added `WHO_CHILD_WEIGHT_FOR_AGE` (exposed on `window.PHARMD_CLINICAL_RULES`, tagged `source: 'WHO Child Growth Standards (0–5y, 2006) & WHO Growth Reference (5–10y, 2007)'`, `lastReviewed: '2026-12'`) containing `p15`, `p50` (median), and `p85` values in `kg` across 41 anchor ages per sex (monthly `0–24m`, then 6-month intervals to `120m`) with linear interpolation for intermediate months:
+  - Verified anchors (`p15 / p50 / p85 kg`): Newborn `0m` Male `2.9 / 3.3 / 3.9`, Female `2.8 / 3.2 / 3.7`; `1y (12m)` Male `8.6 / 9.6 / 10.8`, Female `7.9 / 8.9 / 10.2`; `5y (60m)` Male `16.0 / 18.3 / 21.1`, Female `15.7 / 18.2 / 21.3`; `10y (120m)` Male `26.6 / 31.2 / 37.3`, Female `26.9 / 31.9 / 38.5`.
+- **Out-of-Range Guard (`> 10 years / > 120 months`):** Because WHO does not publish weight-for-age tables beyond 10 years due to pubertal growth variability (recommending BMI-for-age instead), ages `> 120` months display a clear bilingual **Out of Range** notice directing users to actual measured scale weight (and/or the BMI calculator) and block one-tap transfer.
+- **Estimator UI, Pure Function & Persistent Dosing Guard (`index.html`):** Added pure `calculateChildWeightForAge({ years, months, sex })` and a dedicated **Child Weight-for-Age Estimator** card (`#calcChildWeightCard`, independent child sex selector) displaying the **15th–85th percentile range** prominently alongside the **WHO Median**, the mandatory bilingual orientation-only warning, and one-tap transfer (`استخدام هذا التقدير في حاسبة الشراب` / `Use this estimate in Liquid-Dose Calculator`). Transfer fills `#calcLiquidWeight` with the WHO median, recalculates, scrolls to `#calcLiquidDoseCard`, and shows a persistent **`وزن تقديري — تأكد بالميزان`** / **`Estimated Weight — Verify on Scale`** badge on both the weight field and result box until manual edit or session reset (`resetApp` / `startNewPatientSession`). Full AR (RTL) / EN (LTR), dark mode, and `_escHtml()` / `formatBidiSafeHtml()` sanitization preserved.
+- **PWA Cache, Golden Cases, Smoke Checks & CI (`sw.js`, `tests/golden-cases.js`, `tests/smoke-checks.js`, `.github/workflows/smoke-tests.yml`):** Bumped `sw.js` caches `v18.7 → v18.8`. Added **8** WHO golden cases (**48 → 56** total) and **2** regression smoke checks (**65 → 67** total), updated `clinical_calculators_suite` card order for `calcChildWeightCard`, and raised CI minimum thresholds to **`67`** smoke checks and **`56`** golden cases.
+
 ## [Unreleased] — 2026-12-28
 
 ### Prolactin & Total PSA Clinical Notes Refinement

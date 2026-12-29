@@ -1493,6 +1493,116 @@ var LAB_MED_ALERT_RULES = [
     }
 ];
 
+// ── 5. WHO Child Weight-for-Age Reference Tables (0–10 years / 0–120 months) ─
+// Official WHO Simplified Field Tables (percentiles: P15, P50/Median, P85; values in kg):
+//   • 0–60 months (0–5 years): WHO Child Growth Standards (2006)
+//       - Weight-for-age BOYS:  Birth to 5 years (percentiles)
+//       - Weight-for-age GIRLS: Birth to 5 years (percentiles)
+//   • 61–120 months (5–10 years): WHO Growth Reference (2007)
+//       - Weight-for-age BOYS:  5 to 10 years (percentiles)
+//       - Weight-for-age GIRLS: 5 to 10 years (percentiles)
+// Verified milestone anchors (p15 / p50 / p85 kg):
+//   • 0m  (Newborn): Male 2.9 / 3.3 / 3.9   | Female 2.8 / 3.2 / 3.7
+//   • 12m (1 year):  Male 8.6 / 9.6 / 10.8  | Female 7.9 / 8.9 / 10.2
+//   • 60m (5 years): Male 16.0 / 18.3 / 21.1 | Female 15.7 / 18.2 / 21.3
+//   • 120m (10 yrs): Male 26.6 / 31.2 / 37.3 | Female 26.9 / 31.9 / 38.5
+// Note: WHO does not publish weight-for-age tables beyond 10 years (120 months) due to
+// pubertal growth variability (WHO recommends BMI-for-age instead).
+var WHO_CHILD_WEIGHT_FOR_AGE = {
+    source: 'WHO Child Growth Standards (0–5y, 2006) & WHO Growth Reference (5–10y, 2007)',
+    lastReviewed: '2026-12',
+    unit: 'kg',
+    minMonths: 0,
+    maxMonths: 120,
+    percentiles: ['p15', 'p50', 'p85'],
+    male: [
+        { months: 0,   p15: 2.9,  p50: 3.3,  p85: 3.9  },
+        { months: 1,   p15: 3.9,  p50: 4.5,  p85: 5.1  },
+        { months: 2,   p15: 4.9,  p50: 5.6,  p85: 6.3  },
+        { months: 3,   p15: 5.6,  p50: 6.4,  p85: 7.2  },
+        { months: 4,   p15: 6.2,  p50: 7.0,  p85: 7.9  },
+        { months: 5,   p15: 6.7,  p50: 7.5,  p85: 8.4  },
+        { months: 6,   p15: 7.1,  p50: 7.9,  p85: 8.9  },
+        { months: 7,   p15: 7.4,  p50: 8.3,  p85: 9.3  },
+        { months: 8,   p15: 7.7,  p50: 8.6,  p85: 9.6  },
+        { months: 9,   p15: 7.9,  p50: 8.9,  p85: 10.0 },
+        { months: 10,  p15: 8.2,  p50: 9.2,  p85: 10.3 },
+        { months: 11,  p15: 8.4,  p50: 9.4,  p85: 10.5 },
+        { months: 12,  p15: 8.6,  p50: 9.6,  p85: 10.8 },
+        { months: 13,  p15: 8.8,  p50: 9.9,  p85: 11.1 },
+        { months: 14,  p15: 9.0,  p50: 10.1, p85: 11.3 },
+        { months: 15,  p15: 9.2,  p50: 10.3, p85: 11.6 },
+        { months: 16,  p15: 9.4,  p50: 10.5, p85: 11.8 },
+        { months: 17,  p15: 9.6,  p50: 10.7, p85: 12.0 },
+        { months: 18,  p15: 9.7,  p50: 10.9, p85: 12.3 },
+        { months: 19,  p15: 9.9,  p50: 11.1, p85: 12.5 },
+        { months: 20,  p15: 10.1, p50: 11.3, p85: 12.7 },
+        { months: 21,  p15: 10.3, p50: 11.5, p85: 13.0 },
+        { months: 22,  p15: 10.5, p50: 11.8, p85: 13.2 },
+        { months: 23,  p15: 10.6, p50: 12.0, p85: 13.4 },
+        { months: 24,  p15: 10.8, p50: 12.2, p85: 13.7 },
+        { months: 30,  p15: 11.8, p50: 13.3, p85: 15.0 },
+        { months: 36,  p15: 12.7, p50: 14.3, p85: 16.3 },
+        { months: 42,  p15: 13.5, p50: 15.3, p85: 17.5 },
+        { months: 48,  p15: 14.3, p50: 16.3, p85: 18.7 },
+        { months: 54,  p15: 15.2, p50: 17.3, p85: 19.9 },
+        { months: 60,  p15: 16.0, p50: 18.3, p85: 21.1 },
+        { months: 66,  p15: 17.0, p50: 19.4, p85: 22.3 },
+        { months: 72,  p15: 17.9, p50: 20.5, p85: 23.6 },
+        { months: 78,  p15: 18.9, p50: 21.7, p85: 25.0 },
+        { months: 84,  p15: 19.9, p50: 22.9, p85: 26.5 },
+        { months: 90,  p15: 21.0, p50: 24.1, p85: 28.1 },
+        { months: 96,  p15: 22.0, p50: 25.4, p85: 29.7 },
+        { months: 102, p15: 23.1, p50: 26.7, p85: 31.4 },
+        { months: 108, p15: 24.2, p50: 28.1, p85: 33.2 },
+        { months: 114, p15: 25.3, p50: 29.6, p85: 35.2 },
+        { months: 120, p15: 26.6, p50: 31.2, p85: 37.3 }
+    ],
+    female: [
+        { months: 0,   p15: 2.8,  p50: 3.2,  p85: 3.7  },
+        { months: 1,   p15: 3.6,  p50: 4.2,  p85: 4.8  },
+        { months: 2,   p15: 4.5,  p50: 5.1,  p85: 5.9  },
+        { months: 3,   p15: 5.1,  p50: 5.8,  p85: 6.7  },
+        { months: 4,   p15: 5.6,  p50: 6.4,  p85: 7.3  },
+        { months: 5,   p15: 6.1,  p50: 6.9,  p85: 7.8  },
+        { months: 6,   p15: 6.4,  p50: 7.3,  p85: 8.3  },
+        { months: 7,   p15: 6.7,  p50: 7.6,  p85: 8.7  },
+        { months: 8,   p15: 7.0,  p50: 7.9,  p85: 9.0  },
+        { months: 9,   p15: 7.3,  p50: 8.2,  p85: 9.3  },
+        { months: 10,  p15: 7.5,  p50: 8.5,  p85: 9.6  },
+        { months: 11,  p15: 7.7,  p50: 8.7,  p85: 9.9  },
+        { months: 12,  p15: 7.9,  p50: 8.9,  p85: 10.2 },
+        { months: 13,  p15: 8.1,  p50: 9.2,  p85: 10.4 },
+        { months: 14,  p15: 8.3,  p50: 9.4,  p85: 10.7 },
+        { months: 15,  p15: 8.5,  p50: 9.6,  p85: 10.9 },
+        { months: 16,  p15: 8.7,  p50: 9.8,  p85: 11.2 },
+        { months: 17,  p15: 8.8,  p50: 10.0, p85: 11.4 },
+        { months: 18,  p15: 9.0,  p50: 10.2, p85: 11.6 },
+        { months: 19,  p15: 9.2,  p50: 10.4, p85: 11.9 },
+        { months: 20,  p15: 9.4,  p50: 10.6, p85: 12.1 },
+        { months: 21,  p15: 9.6,  p50: 10.9, p85: 12.4 },
+        { months: 22,  p15: 9.8,  p50: 11.1, p85: 12.6 },
+        { months: 23,  p15: 9.9,  p50: 11.3, p85: 12.8 },
+        { months: 24,  p15: 10.1, p50: 11.5, p85: 13.1 },
+        { months: 30,  p15: 11.2, p50: 12.7, p85: 14.5 },
+        { months: 36,  p15: 12.1, p50: 13.9, p85: 15.9 },
+        { months: 42,  p15: 13.1, p50: 15.0, p85: 17.3 },
+        { months: 48,  p15: 14.0, p50: 16.1, p85: 18.6 },
+        { months: 54,  p15: 14.8, p50: 17.2, p85: 20.0 },
+        { months: 60,  p15: 15.7, p50: 18.2, p85: 21.3 },
+        { months: 66,  p15: 16.5, p50: 19.1, p85: 22.4 },
+        { months: 72,  p15: 17.4, p50: 20.2, p85: 23.7 },
+        { months: 78,  p15: 18.2, p50: 21.2, p85: 25.0 },
+        { months: 84,  p15: 19.2, p50: 22.4, p85: 26.5 },
+        { months: 90,  p15: 20.2, p50: 23.6, p85: 28.1 },
+        { months: 96,  p15: 21.3, p50: 25.0, p85: 29.8 },
+        { months: 102, p15: 22.6, p50: 26.6, p85: 31.8 },
+        { months: 108, p15: 23.9, p50: 28.2, p85: 33.9 },
+        { months: 114, p15: 25.3, p50: 30.0, p85: 36.1 },
+        { months: 120, p15: 26.9, p50: 31.9, p85: 38.5 }
+    ]
+};
+
 if (typeof window !== 'undefined') {
     window.PHARMD_CLINICAL_RULES = {
         version: '1.0.0',
@@ -1507,6 +1617,7 @@ if (typeof window !== 'undefined') {
         MED_INTERACTION_RULES: MED_INTERACTION_RULES,
         MED_SPECIAL_TIMING_RULES: MED_SPECIAL_TIMING_RULES,
         LAB_MED_ALERT_FIELD_IDS: LAB_MED_ALERT_FIELD_IDS,
-        LAB_MED_ALERT_RULES: LAB_MED_ALERT_RULES
+        LAB_MED_ALERT_RULES: LAB_MED_ALERT_RULES,
+        WHO_CHILD_WEIGHT_FOR_AGE: WHO_CHILD_WEIGHT_FOR_AGE
     };
 }

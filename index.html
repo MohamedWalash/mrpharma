@@ -1290,6 +1290,44 @@
             line-height: 1.55;
             margin-top: 6px;
         }
+        .calc-estimated-weight-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: #fffbeb;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+        #calcLiquidWeight.is-estimated-weight {
+            border-color: #d97706;
+            background: #fffbeb;
+        }
+        .calc-child-transfer-btn {
+            width: 100%;
+            margin-top: 12px;
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 16px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.12s ease;
+        }
+        .calc-child-transfer-btn:hover {
+            background: #0369a1;
+            transform: translateY(-1px);
+        }
+        .calc-child-range-value {
+            font-size: 1.32rem;
+        }
 
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
@@ -2372,6 +2410,22 @@
             background: rgba(245, 158, 11, 0.14);
             border-color: rgba(245, 158, 11, 0.45);
             color: #fde68a;
+        }
+        html[data-theme="dark"] .calc-estimated-weight-badge {
+            background: rgba(245, 158, 11, 0.16);
+            border-color: rgba(245, 158, 11, 0.55);
+            color: #fde68a;
+        }
+        html[data-theme="dark"] #calcLiquidWeight.is-estimated-weight {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.12);
+        }
+        html[data-theme="dark"] .calc-child-transfer-btn {
+            background: #0369a1;
+            color: #f8fafc;
+        }
+        html[data-theme="dark"] .calc-child-transfer-btn:hover {
+            background: #0284c7;
         }
         html[data-theme="dark"] #patientWaTemplatePreview {
             background: var(--bg-surface-alt) !important;
@@ -3465,7 +3519,8 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="calcLiquidWeight" data-ar="وزن المريض (kg)" data-en="Patient Weight (kg)">وزن المريض (kg)</label>
-                        <input type="number" id="calcLiquidWeight" class="form-input" min="2" max="150" step="0.1" dir="ltr" style="unicode-bidi:isolate;" placeholder="15" data-ph-ar="مثال: 15" data-ph-en="e.g., 15">
+                        <input type="number" id="calcLiquidWeight" class="form-input" min="2" max="150" step="0.1" dir="ltr" style="unicode-bidi:isolate;" placeholder="15" data-ph-ar="مثال: 15" data-ph-en="e.g., 15" oninput="handleLiquidWeightManualEdit()">
+                        <div id="calcLiquidWeightEstimatedBadge" class="calc-estimated-weight-badge" style="display:none;" role="status" aria-live="polite"></div>
                     </div>
                 </div>
 
@@ -3506,7 +3561,54 @@
                 </div>
             </div>
 
-            <!-- Card 2 (Second): Body Mass Index (BMI) -->
+            <!-- Card 2: WHO Child Weight-for-Age Estimator (0–10 years) -->
+            <div class="card" id="calcChildWeightCard">
+                <div class="card-title"><span class="icon">👶</span><span data-ar="تقدير وزن الطفل حسب العمر (WHO)" data-en="Child Weight-for-Age Estimator (WHO)">تقدير وزن الطفل حسب العمر (WHO)</span></div>
+                <p style="font-size:0.82rem;color:var(--gray);margin-bottom:12px;"
+                   data-ar="مرجع استرشادي مبني على جداول منظمة الصحة العالمية (WHO) للأعمار 0–10 سنوات (0–120 شهراً) — لا يغني عن الوزن الفعلي بالميزان عند حساب جرعات الأدوية."
+                   data-en="Orientation reference based on WHO Weight-for-Age tables for 0–10 years (0–120 months) — never replaces actual measured scale weight for drug dosing.">مرجع استرشادي مبني على جداول منظمة الصحة العالمية (WHO) للأعمار 0–10 سنوات (0–120 شهراً) — لا يغني عن الوزن الفعلي بالميزان عند حساب جرعات الأدوية.</p>
+
+                <div class="calc-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="calcChildYears" data-ar="العمر — السنوات (0–10)" data-en="Age — Years (0–10)">العمر — السنوات (0–10)</label>
+                        <input type="number" id="calcChildYears" class="form-input" min="0" max="18" step="1" dir="ltr" style="unicode-bidi:isolate;" placeholder="5" data-ph-ar="مثال: 5 (0 للرضّع)" data-ph-en="e.g., 5 (0 for infants)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="calcChildMonths" data-ar="العمر — الأشهر الإضافية (0–11)" data-en="Age — Additional Months (0–11)">العمر — الأشهر الإضافية (0–11)</label>
+                        <select id="calcChildMonths" class="form-select">
+                            <option value="0" data-ar="0 أشهر" data-en="0 months">0 أشهر</option>
+                            <option value="1" data-ar="شهر واحد (1)" data-en="1 month">شهر واحد (1)</option>
+                            <option value="2" data-ar="شهران (2)" data-en="2 months">شهران (2)</option>
+                            <option value="3" data-ar="3 أشهر" data-en="3 months">3 أشهر</option>
+                            <option value="4" data-ar="4 أشهر" data-en="4 months">4 أشهر</option>
+                            <option value="5" data-ar="5 أشهر" data-en="5 months">5 أشهر</option>
+                            <option value="6" data-ar="6 أشهر" data-en="6 months">6 أشهر</option>
+                            <option value="7" data-ar="7 أشهر" data-en="7 months">7 أشهر</option>
+                            <option value="8" data-ar="8 أشهر" data-en="8 months">8 أشهر</option>
+                            <option value="9" data-ar="9 أشهر" data-en="9 months">9 أشهر</option>
+                            <option value="10" data-ar="10 أشهر" data-en="10 months">10 أشهر</option>
+                            <option value="11" data-ar="11 شهراً" data-en="11 months">11 شهراً</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="calcChildSex" data-ar="جنس الطفل (مستقل عن ملف البالغ)" data-en="Child Sex (independent of adult profile)">جنس الطفل (مستقل عن ملف البالغ)</label>
+                    <select id="calcChildSex" class="form-select">
+                        <option value="male" data-ar="ذكر / ولد" data-en="Boy (Male)">ذكر / ولد</option>
+                        <option value="female" data-ar="أنثى / بنت" data-en="Girl (Female)">أنثى / بنت</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="guardedAnalyze(runChildWeightEstimator)" data-ar="👶 تقدير الوزن حسب العمر (WHO)" data-en="👶 Estimate Weight-for-Age (WHO)">👶 تقدير الوزن حسب العمر (WHO)</button>
+
+                <div id="calcChildWeightResult" class="result-box">
+                    <div class="result-title" data-ar="📋 نتيجة تقدير وزن الطفل (WHO)" data-en="📋 WHO Child Weight-for-Age Estimate">📋 نتيجة تقدير وزن الطفل (WHO)</div>
+                    <div id="calcChildWeightResultContent"></div>
+                </div>
+            </div>
+
+            <!-- Card 3: Body Mass Index (BMI) -->
             <div class="card" id="calcBmiCard">
                 <div class="card-title"><span class="icon">⚖️</span><span data-ar="حاسبة مؤشر كتلة الجسم (BMI)" data-en="Body Mass Index (BMI) Calculator">حاسبة مؤشر كتلة الجسم (BMI)</span></div>
 
@@ -10275,16 +10377,21 @@
             'calcRenalAge', 'calcRenalScr', 'calcRenalWeight', 'calcRenalHeight',
             'calcBmiWeight', 'calcBmiHeight',
             'calcTotalCa', 'calcAlbumin',
-            'calcLiquidWeight', 'calcLiquidDoseMgKg', 'calcLiquidStrength'
+            'calcLiquidWeight', 'calcLiquidDoseMgKg', 'calcLiquidStrength',
+            'calcChildYears'
         ];
 
         // Optional in-memory snapshot of calculator results computed during the active session (cleared by resetApp)
         const activeCalculatorResults = {
             liquid: null,
+            childWeight: null,
             bmi: null,
             renal: null,
             calcium: null
         };
+
+        // Persistent guard flag when liquid-dose weight was filled from the WHO child estimator
+        let liquidDoseWeightEstimateMeta = null;
 
         function collectActiveCalculatorSummary(isEn, snapshotOverride) {
             const snap = snapshotOverride || activeCalculatorResults;
@@ -11503,6 +11610,20 @@
             const warns = isEn ? res.warningsEn : res.warningsAr;
             let html = '';
 
+            if (liquidDoseWeightEstimateMeta && liquidDoseWeightEstimateMeta.isEstimated) {
+                const estBadge = isEn ? 'Estimated Weight — Verify on Scale' : 'وزن تقديري — تأكد بالميزان';
+                const estRange = (Number.isFinite(liquidDoseWeightEstimateMeta.p15Kg) && Number.isFinite(liquidDoseWeightEstimateMeta.p85Kg))
+                    ? ` (${liquidDoseWeightEstimateMeta.p15Kg.toFixed(1)}–${liquidDoseWeightEstimateMeta.p85Kg.toFixed(1)} kg)`
+                    : '';
+                const estNote = isEn
+                    ? `Calculated using WHO estimated median weight (${res.weightKg} kg${estRange}). Always verify actual measured weight on a scale before administering any dose.`
+                    : `تم الحساب باستخدام الوزن التقديري الوسيط من WHO (${res.weightKg} kg${estRange}). يجب التحقق من الوزن الفعلي بالميزان دائماً قبل إعطاء أي جرعة.`;
+                html += `<div id="calcLiquidResultEstimatedTag" class="recommendation-box calc-guard-warning" style="border-inline-start:4px solid #d97706;background:rgba(245,158,11,0.12);margin-bottom:12px;">
+                    <h4>⚠️ ${_escHtml(estBadge)}</h4>
+                    <p style="margin:0;font-size:0.84rem;line-height:1.5;">${formatBidiSafeHtml(estNote, isEn)}</p>
+                </div>`;
+            }
+
             if (warns.length > 0) {
                 const isDanger = res.status === 'danger';
                 const borderColor = isDanger ? '#dc2626' : '#d97706';
@@ -11634,6 +11755,328 @@
             document.getElementById('calcLiquidResultContent').innerHTML = html;
             const box = document.getElementById('calcLiquidResult');
             box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+        }
+
+        // ===== WHO CHILD WEIGHT-FOR-AGE ESTIMATOR (0–10 YEARS) & DOSING SAFETY GUARD =====
+        function calculateChildWeightForAge(params) {
+            if (!params || typeof params !== 'object') return null;
+            const sex = params.sex === 'female' ? 'female' : (params.sex === 'male' ? 'male' : null);
+            if (!sex) return null;
+
+            const rawY = params.years;
+            const rawM = params.months;
+            const emptyY = rawY === undefined || rawY === null || String(rawY).trim() === '';
+            const emptyM = rawM === undefined || rawM === null || String(rawM).trim() === '';
+            if (emptyY && emptyM) return null;
+
+            const y = emptyY ? 0 : Number(rawY);
+            const m = emptyM ? 0 : Number(rawM);
+            if (!Number.isFinite(y) || !Number.isFinite(m) || y < 0 || m < 0) return null;
+
+            const tableRoot = (typeof WHO_CHILD_WEIGHT_FOR_AGE === 'object' && WHO_CHILD_WEIGHT_FOR_AGE)
+                ? WHO_CHILD_WEIGHT_FOR_AGE
+                : null;
+            if (!tableRoot || !Array.isArray(tableRoot[sex]) || tableRoot[sex].length === 0) return null;
+
+            const totalMonths = Math.round((y * 12 + m) * 100) / 100;
+            const maxMonths = Number.isFinite(tableRoot.maxMonths) ? tableRoot.maxMonths : 120;
+            const source = tableRoot.source || 'WHO Child Growth Standards (0–5y, 2006) & WHO Growth Reference (5–10y, 2007)';
+            const lastReviewed = tableRoot.lastReviewed || '2026-12';
+
+            if (totalMonths > maxMonths) {
+                return {
+                    medianKg: null,
+                    p15Kg: null,
+                    p85Kg: null,
+                    totalMonths,
+                    years: y,
+                    months: m,
+                    sex,
+                    outOfRange: true,
+                    interpolated: false,
+                    source,
+                    lastReviewed
+                };
+            }
+
+            const rows = tableRoot[sex];
+            const round1 = (v) => Math.round(v * 10) / 10;
+
+            for (let i = 0; i < rows.length; i++) {
+                if (rows[i].months === totalMonths) {
+                    return {
+                        medianKg: round1(rows[i].p50),
+                        p15Kg: round1(rows[i].p15),
+                        p85Kg: round1(rows[i].p85),
+                        totalMonths,
+                        years: y,
+                        months: m,
+                        sex,
+                        outOfRange: false,
+                        interpolated: false,
+                        source,
+                        lastReviewed
+                    };
+                }
+            }
+
+            let low = rows[0];
+            let high = rows[rows.length - 1];
+            for (let i = 0; i < rows.length - 1; i++) {
+                if (rows[i].months < totalMonths && totalMonths < rows[i + 1].months) {
+                    low = rows[i];
+                    high = rows[i + 1];
+                    break;
+                }
+            }
+            const span = high.months - low.months;
+            const frac = span > 0 ? (totalMonths - low.months) / span : 0;
+            const lerp = (a, b) => round1(a + (b - a) * frac);
+
+            return {
+                medianKg: lerp(low.p50, high.p50),
+                p15Kg: lerp(low.p15, high.p15),
+                p85Kg: lerp(low.p85, high.p85),
+                totalMonths,
+                years: y,
+                months: m,
+                sex,
+                outOfRange: false,
+                interpolated: true,
+                source,
+                lastReviewed
+            };
+        }
+
+        function syncLiquidWeightEstimatedBadge() {
+            const weightEl = document.getElementById('calcLiquidWeight');
+            const badgeEl = document.getElementById('calcLiquidWeightEstimatedBadge');
+            const isEn = currentLang === 'en';
+            const active = Boolean(liquidDoseWeightEstimateMeta && liquidDoseWeightEstimateMeta.isEstimated);
+            if (weightEl) {
+                weightEl.classList.toggle('is-estimated-weight', active);
+            }
+            if (badgeEl) {
+                if (active) {
+                    const label = isEn ? 'Estimated Weight — Verify on Scale' : 'وزن تقديري — تأكد بالميزان';
+                    badgeEl.textContent = `⚠️ ${label}`;
+                    badgeEl.style.display = 'inline-flex';
+                } else {
+                    badgeEl.textContent = '';
+                    badgeEl.style.display = 'none';
+                }
+            }
+        }
+
+        function clearLiquidWeightEstimateGuard(refreshResult) {
+            const hadGuard = Boolean(liquidDoseWeightEstimateMeta && liquidDoseWeightEstimateMeta.isEstimated);
+            liquidDoseWeightEstimateMeta = null;
+            syncLiquidWeightEstimatedBadge();
+            if (!refreshResult) return;
+
+            const resBox = document.getElementById('calcLiquidResult');
+            const isShown = Boolean(resBox && resBox.classList.contains('show'));
+            if (!isShown) return;
+
+            const weightEl = document.getElementById('calcLiquidWeight');
+            const val = weightEl ? parseFloat(weightEl.value) : NaN;
+            if (hadGuard && Number.isFinite(val) && val > 0 && typeof runLiquidDoseCalculator === 'function') {
+                runLiquidDoseCalculator();
+            } else {
+                const tagEl = document.getElementById('calcLiquidResultEstimatedTag');
+                if (tagEl && tagEl.parentNode) tagEl.parentNode.removeChild(tagEl);
+            }
+        }
+
+        function handleLiquidWeightManualEdit() {
+            clearLiquidWeightEstimateGuard(true);
+        }
+
+        function scrollToBmiFromChildEstimator() {
+            const bmiCard = document.getElementById('calcBmiCard');
+            if (bmiCard && typeof bmiCard.scrollIntoView === 'function') {
+                bmiCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function runChildWeightEstimator() {
+            const isEn = currentLang === 'en';
+            const yearsEl = document.getElementById('calcChildYears');
+            const monthsEl = document.getElementById('calcChildMonths');
+            const sexEl = document.getElementById('calcChildSex');
+
+            const yearsRaw = yearsEl ? String(yearsEl.value || '').trim() : '';
+            const monthsRaw = monthsEl ? String(monthsEl.value || '0').trim() : '0';
+            const sex = sexEl ? sexEl.value : 'male';
+
+            if (yearsRaw === '' && Number(monthsRaw) === 0) {
+                showAlert(
+                    T('alert_warn'),
+                    isEn
+                        ? 'Please enter the child\'s age in years (0–10) or select months (0–11).'
+                        : 'الرجاء إدخال عمر الطفل بالسنوات (0–10) أو اختيار الأشهر (0–11).'
+                );
+                return;
+            }
+
+            const yearsVal = yearsRaw === '' ? 0 : Number(yearsRaw);
+            const monthsVal = Number(monthsRaw);
+            const res = calculateChildWeightForAge({ years: yearsVal, months: monthsVal, sex });
+
+            if (!res) {
+                showAlert(
+                    T('alert_warn'),
+                    isEn
+                        ? 'Please enter a valid non-negative age in years and months.'
+                        : 'الرجاء إدخال عمر صحيح غير سالب بالسنوات والأشهر.'
+                );
+                return;
+            }
+
+            activeCalculatorResults.childWeight = res;
+            const contentEl = document.getElementById('calcChildWeightResultContent');
+            const box = document.getElementById('calcChildWeightResult');
+            if (!contentEl || !box) return;
+
+            const ageText = isEn
+                ? `${res.years} y ${res.months} m (${res.totalMonths} months)`
+                : `${res.years} سنة و ${res.months} شهر (${res.totalMonths} شهراً)`;
+            const sexText = res.sex === 'female'
+                ? (isEn ? 'Girl (Female)' : 'أنثى / بنت')
+                : (isEn ? 'Boy (Male)' : 'ذكر / ولد');
+
+            if (res.outOfRange) {
+                const title = isEn
+                    ? '⚠️ Out of Range (> 10 years / > 120 months)'
+                    : '⚠️ خارج النطاق (> 10 سنوات / > 120 شهراً)';
+                const body = isEn
+                    ? 'WHO does not publish Weight-for-Age reference tables beyond 10 years (120 months) due to wide pubertal growth variability (WHO recommends BMI-for-age instead). Do not estimate weight from age for dosing — always use actual measured scale weight (and/or the BMI calculator below).'
+                    : 'لا تنشر منظمة الصحة العالمية (WHO) جداول الوزن مقابل العمر بعد سن 10 سنوات (120 شهراً) بسبب التفاوت الكبير في نمو البلوغ (وتوصي باستخدام مؤشر كتلة الجسم مقابل العمر بدلاً من ذلك). لا تُقدّر الوزن من العمر للجرعات — استخدم الوزن الفعلي المقاس بالميزان دائماً (و/أو حاسبة BMI أدناه).';
+                const bmiBtn = isEn ? '⚖️ Go to BMI Calculator' : '⚖️ الانتقال إلى حاسبة BMI';
+                contentEl.innerHTML = `<div id="calcChildWeightOutOfRange" class="recommendation-box calc-guard-warning" style="border-inline-start:4px solid #dc2626;background:rgba(220,38,38,0.10);margin-bottom:10px;">
+                    <h4>${_escHtml(title)}</h4>
+                    <p style="margin:0 0 8px;font-size:0.86rem;line-height:1.55;">${formatBidiSafeHtml(body, isEn)}</p>
+                    <p style="margin:0 0 10px;font-size:0.8rem;color:var(--gray);">${isEn ? 'Entered Age:' : 'العمر المدخل:'} ${formatBidiSafeHtml(ageText, isEn)}</p>
+                    <button type="button" class="btn btn-secondary" onclick="scrollToBmiFromChildEstimator()">${_escHtml(bmiBtn)}</button>
+                </div>
+                <div class="calc-formula-box"><strong>${isEn ? 'Source:' : 'المصدر:'}</strong> ${_escHtml(res.source)}</div>`;
+                box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+                return;
+            }
+
+            const warningText = isEn
+                ? 'Warning: This estimate is for orientation only; actual measured scale weight must be used for drug dosing. If measured weight differs, always trust the scale.'
+                : 'تنبيه: هذا التقدير للاسترشاد فقط؛ يجب استخدام الوزن الفعلي المقاس بالميزان عند حساب جرعات الأدوية. إذا اختلف الوزن المقاس عن التقدير، اعتمد الميزان دائماً.';
+            const transferLabel = isEn
+                ? '🧴 Use this estimate in Liquid-Dose Calculator'
+                : '🧴 استخدام هذا التقدير في حاسبة الشراب';
+            const rangeText = `${res.p15Kg.toFixed(1)} – ${res.p85Kg.toFixed(1)} kg`;
+            const medianText = `${res.medianKg.toFixed(1)} kg`;
+
+            let html = `<div class="calc-kpi-grid">
+                <div class="calc-kpi-card warning">
+                    <div class="calc-kpi-label">${isEn ? 'Estimated Weight Range (15th–85th percentile)' : 'النطاق التقديري للوزن (المئين 15–85)'}</div>
+                    <div class="calc-kpi-value calc-child-range-value" dir="ltr" style="unicode-bidi:isolate;">${_escHtml(rangeText)}</div>
+                    <div class="calc-kpi-unit">${isEn ? 'Typical healthy reference band (orientation only)' : 'نطاق مرجعي استرشادي (وليس وزناً دقيقاً)'}</div>
+                </div>
+                <div class="calc-kpi-card normal">
+                    <div class="calc-kpi-label">${isEn ? 'WHO Median (50th percentile)' : 'الوسيط حسب WHO (المئين 50)'}</div>
+                    <div class="calc-kpi-value" dir="ltr" style="unicode-bidi:isolate;">${_escHtml(medianText)}</div>
+                    <div class="calc-kpi-unit">${isEn ? 'Midpoint of reference range' : 'منتصف النطاق المرجعي'}</div>
+                </div>
+            </div>`;
+
+            html += `<div id="calcChildWeightWarning" class="recommendation-box calc-guard-warning" style="border-inline-start:4px solid #d97706;background:rgba(245,158,11,0.12);margin-bottom:10px;">
+                <p style="margin:0;font-size:0.86rem;font-weight:700;line-height:1.55;">⚠️ ${formatBidiSafeHtml(warningText, isEn)}</p>
+            </div>`;
+
+            html += `<div class="result-item">
+                <span class="result-label">${isEn ? 'Child Age &amp; Sex' : 'عمر وجنس الطفل'}</span>
+                <span class="result-value">${formatBidiSafeHtml(sexText, isEn)} · ${formatBidiSafeHtml(ageText, isEn)}</span>
+            </div>`;
+
+            html += `<button type="button" id="calcChildTransferToLiquidBtn" class="calc-child-transfer-btn" onclick="transferChildWeightEstimateToLiquidDose()">${_escHtml(transferLabel)}</button>`;
+
+            const interpNote = res.interpolated
+                ? (isEn
+                    ? ' (linearly interpolated between WHO anchor ages)'
+                    : ' (قيمة مُستوفاة خطياً بين أعمار WHO المرجعية)')
+                : '';
+            html += `<div class="calc-formula-box">
+                <strong>${isEn ? 'Source:' : 'المصدر:'}</strong> ${_escHtml(res.source)}${_escHtml(interpNote)}
+            </div>`;
+
+            contentEl.innerHTML = html;
+            box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+        }
+
+        function transferChildWeightEstimateToLiquidDose() {
+            const isEn = currentLang === 'en';
+            let est = activeCalculatorResults.childWeight;
+
+            if (!est) {
+                const yearsEl = document.getElementById('calcChildYears');
+                const monthsEl = document.getElementById('calcChildMonths');
+                const sexEl = document.getElementById('calcChildSex');
+                const yearsRaw = yearsEl ? String(yearsEl.value || '').trim() : '';
+                const monthsRaw = monthsEl ? String(monthsEl.value || '0').trim() : '0';
+                const sex = sexEl ? sexEl.value : 'male';
+                if (yearsRaw !== '' || Number(monthsRaw) > 0) {
+                    est = calculateChildWeightForAge({
+                        years: yearsRaw === '' ? 0 : Number(yearsRaw),
+                        months: Number(monthsRaw),
+                        sex
+                    });
+                }
+            }
+
+            if (!est || est.outOfRange || !Number.isFinite(est.medianKg)) {
+                return { transferred: false, reason: est && est.outOfRange ? 'out_of_range' : 'missing_estimate' };
+            }
+
+            const weightEl = document.getElementById('calcLiquidWeight');
+            const doseEl = document.getElementById('calcLiquidDoseMgKg');
+            const strEl = document.getElementById('calcLiquidStrength');
+            if (!weightEl) return { transferred: false, reason: 'missing_target' };
+
+            weightEl.value = String(est.medianKg);
+            liquidDoseWeightEstimateMeta = {
+                isEstimated: true,
+                medianKg: est.medianKg,
+                p15Kg: est.p15Kg,
+                p85Kg: est.p85Kg,
+                totalMonths: est.totalMonths,
+                sex: est.sex,
+                source: est.source
+            };
+            syncLiquidWeightEstimatedBadge();
+
+            if ((!doseEl || String(doseEl.value || '').trim() === '' || !strEl || String(strEl.value || '').trim() === '')
+                && typeof applyLiquidDosePreset === 'function') {
+                applyLiquidDosePreset();
+            }
+
+            if (typeof runLiquidDoseCalculator === 'function') {
+                runLiquidDoseCalculator();
+            }
+
+            const liquidCard = document.getElementById('calcLiquidDoseCard');
+            if (liquidCard && typeof liquidCard.scrollIntoView === 'function') {
+                liquidCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            showStatusToast(
+                isEn
+                    ? `⚠️ Transferred WHO median (${est.medianKg} kg) — verify actual weight on scale`
+                    : `⚠️ تم نقل وسيط WHO التقديري (${est.medianKg} kg) — تأكد من الوزن بالميزان`,
+                3800
+            );
+            return {
+                transferred: true,
+                medianKg: est.medianKg,
+                p15Kg: est.p15Kg,
+                p85Kg: est.p85Kg
+            };
         }
 
         // ===== MEDICATION MANAGER =====
@@ -12634,8 +13077,12 @@
             const savedLang = _safeStorageGet('local', 'pharmd_lang', 'ar');
             applyLanguage(savedLang === 'en' ? 'en' : 'ar');
 
-            // 4. Initialize cycle calculator defaults
+            // 4. Initialize cycle calculator defaults & bind liquid weight manual-edit guard clear
             initCycleDefaults();
+            const liquidWeightEl = document.getElementById('calcLiquidWeight');
+            if (liquidWeightEl) {
+                liquidWeightEl.addEventListener('change', handleLiquidWeightManualEdit);
+            }
 
             // 5. Sync standalone PWA layout, offline indicator & nav-tabs offset
             syncStandaloneState();
@@ -15437,6 +15884,7 @@
             if (typeof syncUricGenderUI === 'function') syncUricGenderUI();
             if (typeof syncCalculatorGenderNote === 'function') syncCalculatorGenderNote();
             if (typeof syncLiquidDoseInputLabels === 'function') syncLiquidDoseInputLabels();
+            if (typeof syncLiquidWeightEstimatedBadge === 'function') syncLiquidWeightEstimatedBadge();
             if (typeof refreshAllBadges === 'function') refreshAllBadges();
             if (typeof refreshAllOcrNotices === 'function') refreshAllOcrNotices();
             if (typeof renderGlobalLabUploadSummary === 'function') renderGlobalLabUploadSummary();
@@ -15470,7 +15918,8 @@
                 ['calcRenalResult',  typeof runRenalCalculator            === 'function' ? runRenalCalculator            : null],
                 ['calcBmiResult',    typeof runBmiCalculator              === 'function' ? runBmiCalculator              : null],
                 ['calcCalciumResult',typeof runCorrectedCalciumCalculator === 'function' ? runCorrectedCalciumCalculator : null],
-                ['calcLiquidResult', typeof runLiquidDoseCalculator       === 'function' ? runLiquidDoseCalculator       : null]
+                ['calcLiquidResult', typeof runLiquidDoseCalculator       === 'function' ? runLiquidDoseCalculator       : null],
+                ['calcChildWeightResult', typeof runChildWeightEstimator  === 'function' ? runChildWeightEstimator       : null]
             ].forEach(([resId, fn]) => {
                 const box = document.getElementById(resId);
                 if (box && box.classList.contains('show') && fn) fn();
@@ -15499,6 +15948,8 @@
             'calcLiquidPreset':        'paracetamol_120',
             'calcLiquidStrengthUnit':  'mg/5mL',
             'calcLiquidFreq':          '4',
+            'calcChildMonths':         '0',
+            'calcChildSex':            'male',
             'lipidTotalUnit':          'mg/dL',
             'lipidLDLUnit':            'mg/dL',
             'lipidHDLUnit':            'mg/dL',
@@ -15523,7 +15974,8 @@
             'calcRenalResultContent',
             'calcBmiResultContent',
             'calcCalciumResultContent',
-            'calcLiquidResultContent'
+            'calcLiquidResultContent',
+            'calcChildWeightResultContent'
         ];
 
         function resetApp() {
@@ -15617,6 +16069,8 @@
 
             // 5. Clear result badges, rendered visual lab gauges, active calculator snapshot, cycle cards & result boxes
             Object.keys(activeCalculatorResults).forEach(k => { activeCalculatorResults[k] = null; });
+            liquidDoseWeightEstimateMeta = null;
+            if (typeof syncLiquidWeightEstimatedBadge === 'function') syncLiquidWeightEstimatedBadge();
             if (typeof syncChemCalcTransferBar === 'function') syncChemCalcTransferBar();
             document.querySelectorAll('.badge-container').forEach(el => el.innerHTML = '');
             LAB_RESULT_CONTENT_IDS.forEach(id => {

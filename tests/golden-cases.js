@@ -1,8 +1,9 @@
 // ===== CLINICAL GOLDEN CASES SUITE (Loaded Only When ?debug=1) =====
-// Side-effect-free reference test cases for the three pure calculator functions:
-//   - calculateLiquidDoseMetrics(params)   (+ LIQUID_DOSE_PRESETS)
-//   - calculateRenalFunction(params)       (CKD-EPI 2021, Cockcroft-Gault 1976, Devine IBW / AdjBW)
-//   - calculateCorrectedCalciumMetrics(params) (Payne et al., BMJ 1973)
+// Side-effect-free reference test cases for the four pure calculator functions:
+//   - calculateLiquidDoseMetrics(params)        (+ LIQUID_DOSE_PRESETS)
+//   - calculateRenalFunction(params)            (CKD-EPI 2021, Cockcroft-Gault 1976, Devine IBW / AdjBW)
+//   - calculateCorrectedCalciumMetrics(params)  (Payne et al., BMJ 1973)
+//   - calculateChildWeightForAge(params)        (WHO 2006 0–5y & WHO 2007 5–10y Weight-for-Age)
 //
 // Invoke manually via: runClinicalGoldenCases()  (or runClinicalGoldenCases({ silent: true }))
 // Never loaded in normal production visits and never precached in sw.js.
@@ -1234,6 +1235,82 @@ const CLINICAL_GOLDEN_CASES = [
             warningContainsAr: 'g/L'
         },
         reference: 'Step 2 unit guards — total Ca > 20 mg/dL and albumin >= 15 g/dL both surface cleanly.'
+    },
+
+    // -------------------------------------------------------------------------
+    // 4. WHO Child Weight-for-Age Estimator (0–10 years, Simplified Field Tables)
+    // -------------------------------------------------------------------------
+    {
+        id: 'who_wfa_newborn_male',
+        name: 'WHO Weight-for-Age — Newborn (0y 0m) Boy (Male)',
+        calculator: 'childWeightForAge',
+        inputs: { years: 0, months: 0, sex: 'male' },
+        expected: { p15Kg: 2.9, medianKg: 3.3, p85Kg: 3.9, totalMonths: 0, outOfRange: false },
+        tolerance: 0.05,
+        reference: 'WHO Child Growth Standards (2006) — Weight-for-age BOYS, 0:0 (0 months): P15 2.9, P50 3.3, P85 3.9 kg.'
+    },
+    {
+        id: 'who_wfa_newborn_female',
+        name: 'WHO Weight-for-Age — Newborn (0y 0m) Girl (Female)',
+        calculator: 'childWeightForAge',
+        inputs: { years: 0, months: 0, sex: 'female' },
+        expected: { p15Kg: 2.8, medianKg: 3.2, p85Kg: 3.7, totalMonths: 0, outOfRange: false },
+        tolerance: 0.05,
+        reference: 'WHO Child Growth Standards (2006) — Weight-for-age GIRLS, 0:0 (0 months): P15 2.8, P50 3.2, P85 3.7 kg.'
+    },
+    {
+        id: 'who_wfa_1y_male',
+        name: 'WHO Weight-for-Age — 1 year (1y 0m) Boy (Male)',
+        calculator: 'childWeightForAge',
+        inputs: { years: 1, months: 0, sex: 'male' },
+        expected: { p15Kg: 8.6, medianKg: 9.6, p85Kg: 10.8, totalMonths: 12, outOfRange: false },
+        tolerance: 0.05,
+        reference: 'WHO Child Growth Standards (2006) — Weight-for-age BOYS, 1:0 (12 months): P15 8.6, P50 9.6, P85 10.8 kg.'
+    },
+    {
+        id: 'who_wfa_1y_female',
+        name: 'WHO Weight-for-Age — 1 year (1y 0m) Girl (Female)',
+        calculator: 'childWeightForAge',
+        inputs: { years: 1, months: 0, sex: 'female' },
+        expected: { p15Kg: 7.9, medianKg: 8.9, p85Kg: 10.2, totalMonths: 12, outOfRange: false },
+        tolerance: 0.05,
+        reference: 'WHO Child Growth Standards (2006) — Weight-for-age GIRLS, 1:0 (12 months): P15 7.9, P50 8.9, P85 10.2 kg.'
+    },
+    {
+        id: 'who_wfa_5y_male',
+        name: 'WHO Weight-for-Age — 5 years (5y 0m) Boy (Male)',
+        calculator: 'childWeightForAge',
+        inputs: { years: 5, months: 0, sex: 'male' },
+        expected: { p15Kg: 16.0, medianKg: 18.3, p85Kg: 21.1, totalMonths: 60, outOfRange: false },
+        tolerance: 0.05,
+        reference: 'WHO Child Growth Standards (2006) — Weight-for-age BOYS, 5:0 (60 months): P15 16.0, P50 18.3, P85 21.1 kg.'
+    },
+    {
+        id: 'who_wfa_5y_female',
+        name: 'WHO Weight-for-Age — 5 years (5y 0m) Girl (Female)',
+        calculator: 'childWeightForAge',
+        inputs: { years: 5, months: 0, sex: 'female' },
+        expected: { p15Kg: 15.7, medianKg: 18.2, p85Kg: 21.3, totalMonths: 60, outOfRange: false },
+        tolerance: 0.05,
+        reference: 'WHO Child Growth Standards (2006) — Weight-for-age GIRLS, 5:0 (60 months): P15 15.7, P50 18.2, P85 21.3 kg.'
+    },
+    {
+        id: 'who_wfa_10y_male',
+        name: 'WHO Weight-for-Age — 10 years (10y 0m) Boy (Male)',
+        calculator: 'childWeightForAge',
+        inputs: { years: 10, months: 0, sex: 'male' },
+        expected: { p15Kg: 26.6, medianKg: 31.2, p85Kg: 37.3, totalMonths: 120, outOfRange: false },
+        tolerance: 0.05,
+        reference: 'WHO Growth Reference (2007) — Weight-for-age BOYS, 10:0 (120 months): P15 26.6, P50 31.2, P85 37.3 kg.'
+    },
+    {
+        id: 'who_wfa_10y_female',
+        name: 'WHO Weight-for-Age — 10 years (10y 0m) Girl (Female)',
+        calculator: 'childWeightForAge',
+        inputs: { years: 10, months: 0, sex: 'female' },
+        expected: { p15Kg: 26.9, medianKg: 31.9, p85Kg: 38.5, totalMonths: 120, outOfRange: false },
+        tolerance: 0.05,
+        reference: 'WHO Growth Reference (2007) — Weight-for-age GIRLS, 10:0 (120 months): P15 26.9, P50 31.9, P85 38.5 kg.'
     }
 ];
 
@@ -1242,7 +1319,8 @@ function runClinicalGoldenCases(options) {
     const calculators = {
         liquidDose: typeof calculateLiquidDoseMetrics === 'function' ? calculateLiquidDoseMetrics : null,
         renal: typeof calculateRenalFunction === 'function' ? calculateRenalFunction : null,
-        correctedCalcium: typeof calculateCorrectedCalciumMetrics === 'function' ? calculateCorrectedCalciumMetrics : null
+        correctedCalcium: typeof calculateCorrectedCalciumMetrics === 'function' ? calculateCorrectedCalciumMetrics : null,
+        childWeightForAge: typeof calculateChildWeightForAge === 'function' ? calculateChildWeightForAge : null
     };
     const presetsDefined = typeof LIQUID_DOSE_PRESETS === 'object' && LIQUID_DOSE_PRESETS !== null;
 
