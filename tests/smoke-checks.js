@@ -3429,6 +3429,40 @@ function runPharmDSmokeChecks(options) {
         };
     });
 
+    runSafe('step13_reports_module_extracted', 'contracts', () => {
+        const scriptTag = Boolean(document.querySelector('script[src="./js/reports.js"]'));
+        const requiredFns = [
+            'collectReportData',
+            'generateReport',
+            'closeReportModal',
+            'buildExecutiveClinicalSummaryHtml',
+            'buildPrintableReportBody',
+            'computeSmartPdfPageSlices',
+            'printReport',
+            '_doPrintReport',
+            '_printFallback',
+            '_doEnglishVectorPdf',
+            'extractTextFromReport',
+            'confirmWhatsAppPatientPrivacy',
+            'shareWhatsApp',
+            'buildPatientWhatsAppDosingTemplate'
+        ];
+        const missingFns = requiredFns.filter(name => typeof window[name] !== 'function');
+        const hintsOk = Boolean(window.CBC_LAYMAN_HINTS && typeof window.CBC_LAYMAN_HINTS === 'object');
+        const data = missingFns.length === 0 ? window.collectReportData() : null;
+        const execHtml = missingFns.length === 0 ? window.buildExecutiveClinicalSummaryHtml([], { activeMeds: [], findings: [] }, true, false) : '';
+        const slices = missingFns.length === 0 ? window.computeSmartPdfPageSlices(1200, 500, []) : [];
+        const waText = missingFns.length === 0 ? window.extractTextFromReport(null) : '';
+        const sanityOk = Array.isArray(data)
+            && typeof execHtml === 'string'
+            && Array.isArray(slices) && slices.length >= 2
+            && typeof waText === 'string' && waText.includes('MR.Pharma');
+        return {
+            pass: scriptTag && missingFns.length === 0 && hintsOk && sanityOk,
+            detail: `scriptTag=${scriptTag}, missingFns=[${missingFns.join(',')}], hints=${hintsOk}, sanity=${sanityOk}`
+        };
+    });
+
     const passed = checks.filter(c => c.pass).length;
     const failed = checks.length - passed;
     const goldenCases = (!(options && options.skipGolden) && typeof window !== 'undefined' && typeof window.runClinicalGoldenCases === 'function')

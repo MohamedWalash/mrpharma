@@ -4,6 +4,13 @@ All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this f
 
 ## [Unreleased] — 2026-12-29
 
+### Extract Reports, PDF, Print & WhatsApp Export Engine to `js/reports.js` (Step 13 — Modularization Phase 3)
+- **Strictly Structural Refactor (`js/reports.js`, `index.html`):** Extracted the Reports, Executive Summary, PDF/Print export, and WhatsApp sharing engine verbatim from `index.html` into `./js/reports.js` (`163,757` bytes, `2,605` lines), reducing `index.html` by **`181,923` bytes** and **`2,590` lines** (`673,628` → `491,705` bytes; `10,719` → `8,129` lines — cumulative **`-52.1%`** from Step 10 baseline) with zero changes to report content, PDF slicing, WhatsApp privacy gating, OCR provenance tags, DOM IDs, UI wording, CSS, `data/clinical-rules.js`, `js/calculators.js`, `js/ocr.js`, or `tests/golden-cases.js`:
+  - **1** top-level `var` global (`CBC_LAYMAN_HINTS`).
+  - **34** extracted top-level functions covering patient WhatsApp dosing templates, report metadata/collection/generation, executive clinical summaries, clinical responses, smart PDF page slicing, printable HTML & vector PDF rendering, print fallback, and WhatsApp text extraction & privacy confirmation.
+- **Load Order & Offline PWA Cache (`index.html`, `sw.js`):** Loaded `./js/reports.js` synchronously immediately after `./js/ocr.js`, added `'./js/reports.js'` to `CORE_ASSETS`, and bumped `CORE_CACHE` and `RUNTIME_CACHE` from `v19.0` → **`v19.1`**.
+- **Regression Test & CI (`tests/smoke-checks.js`, `.github/workflows/smoke-tests.yml`):** Added `step13_reports_module_extracted` (**69 → 70** smoke checks; golden cases remain **56/56**) and raised the CI minimum smoke-check threshold to **`70`**.
+
 ### Extract OCR & PDF Engine to `js/ocr.js` (Step 12 — Modularization Phase 2)
 - **Strictly Structural Refactor (`js/ocr.js`, `index.html`):** Extracted the entire OCR, PDF extraction, unit-guard, and split-review engine verbatim from `index.html` into `./js/ocr.js` (`204,260` bytes, `3,786` lines), reducing `index.html` by **`231,476` bytes** and **`3,772` lines** (`905,104` → `673,628` bytes; `14,491` → `10,719` lines) with zero changes to parsing logic, unit-conversion/physiological guard rules, DOM IDs, UI wording, CSS, `data/clinical-rules.js`, `js/calculators.js`, or `tests/golden-cases.js`:
   - **26** top-level `var` globals (`ocrFieldMeta`, `ocrProtectedManualNotices`, `ocrModuleSummary`, `ocrSplitReviewState`, `globalLabUploadState`, `OCR_KEYWORDS`, `OCR_FIELD_UNITS`, `OCR_FIELD_LABELS`, `OCR_FIELD_TO_MODULE`, `OCR_FIELD_EXCLUSIONS`, `ABS_WBC_DIFF_FIELDS`, `GLOBAL_UNAMBIGUOUS_UNITS`, `MAX_PDF_PAGES`, `MAX_PDF_SCAN_PAGES`, `PDF_TEXT_MIN_ALPHANUM`, `MAX_LAB_UPLOAD_BYTES`, `MAX_BATCH_FILES`, etc.).
