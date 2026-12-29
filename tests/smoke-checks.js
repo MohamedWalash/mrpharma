@@ -940,7 +940,7 @@ function runPharmDSmokeChecks(options) {
             && caGL.correctedCa === 8.8 && caGL.albuminGdL === 2.5);
 
         const cardIds = sec ? Array.from(sec.querySelectorAll('.card[id]')).map(c => c.id) : [];
-        const orderOk = cardIds.join(',') === 'calcLiquidDoseCard,calcBmiCard,calcRenalCard,calcCalciumCard';
+        const orderOk = cardIds.join(',') === 'calcLiquidDoseCard,calcChildWeightCard,calcBmiCard,calcRenalCard,calcCalciumCard';
 
         return {
             pass: domOk && orderOk && fnsOk && renalOk && bmiOk && caOk,
@@ -3114,6 +3114,407 @@ function runPharmDSmokeChecks(options) {
                 activeCalculatorResults.liquid = snap.activeCalc;
             }
         }
+    });
+
+    runSafe('step10_who_child_weight_data_and_ui', 'contracts', () => {
+        const table = (typeof WHO_CHILD_WEIGHT_FOR_AGE === 'object' && WHO_CHILD_WEIGHT_FOR_AGE) ? WHO_CHILD_WEIGHT_FOR_AGE : null;
+        const exposed = Boolean(window.PHARMD_CLINICAL_RULES && window.PHARMD_CLINICAL_RULES.WHO_CHILD_WEIGHT_FOR_AGE === table);
+        const metaOk = Boolean(table
+            && exposed
+            && /WHO Child Growth Standards.*2006/.test(table.source || '')
+            && /WHO Growth Reference.*2007/.test(table.source || '')
+            && table.lastReviewed === '2026-12'
+            && table.maxMonths === 120
+            && Array.isArray(table.male) && table.male.length === 41
+            && Array.isArray(table.female) && table.female.length === 41);
+        const monotonicOk = metaOk && ['male', 'female'].every(sex => {
+            const rows = table[sex];
+            for (let i = 0; i < rows.length; i++) {
+                const r = rows[i];
+                if (!(r.p15 < r.p50 && r.p50 < r.p85)) return false;
+                if (i > 0 && !(r.months > rows[i - 1].months && r.p50 > rows[i - 1].p50)) return false;
+            }
+            return true;
+        });
+
+        // Linear interpolation check (2y 3m = 27m male falls strictly between 24m and 30m)
+        const interp = calculateChildWeightForAge({ years: 2, months: 3, sex: 'male' });
+        const interpOk = Boolean(interp
+            && !interp.outOfRange
+            && interp.interpolated === true
+            && interp.totalMonths === 27
+            && interp.p15Kg === 11.3 && interp.medianKg === 12.8 && interp.p85Kg === 14.4);
+
+        const yearsEl = document.getElementById('calcChildYears');
+        const monthsEl = document.getElementById('calcChildMonths');
+        const sexEl = document.getElementById('calcChildSex');
+        const resContent = document.getElementById('calcChildWeightResultContent');
+        const resBox = document.getElementById('calcChildWeightResult');
+        const liqWeightEl = document.getElementById('calcLiquidWeight');
+        const snap = {
+            lang: currentLang,
+            years: yearsEl ? yearsEl.value : '',
+            months: monthsEl ? monthsEl.value : '0',
+            sex: sexEl ? sexEl.value : 'male',
+            resHtml: resContent ? resContent.innerHTML : '',
+            resShow: resBox ? resBox.classList.contains('show') : false,
+            liqWeight: liqWeightEl ? liqWeightEl.value : '',
+            activeChild: activeCalculatorResults.childWeight,
+            estMeta: liquidDoseWeightEstimateMeta ? { ...liquidDoseWeightEstimateMeta } : null
+        };
+        try {
+            // In-range 5y male UI check in AR & EN
+            yearsEl.value = '5';
+            monthsEl.value = '0';
+            sexEl.value = 'male';
+
+            currentLang = 'ar';
+            runChildWeightEstimator();
+            const arText = resContent.textContent || '';
+            const arOk = arText.includes('16.0 – 21.1 kg')
+                && arText.includes('18.3 kg')
+                && arText.includes('هذا التقدير للاسترشاد فقط')
+                && arText.includes('اعتمد الميزان دائماً')
+                && Boolean(document.getElementById('calcChildTransferToLiquidBtn'));
+
+            currentLang = 'en';
+            runChildWeightEstimator();
+            const enText = resContent.textContent || '';
+            const enOk = enText.includes('16.0 – 21.1 kg')
+                && enText.includes('18.3 kg')
+                && enText.includes('for orientation only')
+                && enText.includes('always trust the scale')
+                && Boolean(document.getElementById('calcChildTransferToLiquidBtn'));
+
+            // Out-of-range (>10 years: 10y 1m and 11y 0m) check in AR & EN
+            const oor10y1m = calculateChildWeightForAge({ years: 10, months: 1, sex: 'female' });
+            liqWeightEl.value = '22.5';
+            yearsEl.value = '11';
+            monthsEl.value = '0';
+            currentLang = 'ar';
+            runChildWeightEstimator();
+            const oorArOk = Boolean(oor10y1m && oor10y1m.outOfRange)
+                && Boolean(document.getElementById('calcChildWeightOutOfRange'))
+                && !document.getElementById('calcChildTransferToLiquidBtn')
+                && /خارج النطاق/.test(resContent.textContent || '');
+
+            currentLang = 'en';
+            runChildWeightEstimator();
+            const transferBlocked = transferChildWeightEstimateToLiquidDose();
+            const oorEnOk = Boolean(document.getElementById('calcChildWeightOutOfRange'))
+                && !document.getElementById('calcChildTransferToLiquidBtn')
+                && /Out of Range/i.test(resContent.textContent || '')
+                && transferBlocked && transferBlocked.transferred === false
+                && liqWeightEl.value === '22.5';
+
+            return {
+                pass: metaOk && monotonicOk && interpOk && arOk && enOk && oorArOk && oorEnOk,
+                detail: `meta=${metaOk}, mono=${monotonicOk}, interp=${interpOk}, ar=${arOk}, en=${enOk}, oorAr=${oorArOk}, oorEn=${oorEnOk}`
+            };
+        } finally {
+            currentLang = snap.lang;
+            if (yearsEl) yearsEl.value = snap.years;
+            if (monthsEl) monthsEl.value = snap.months;
+            if (sexEl) sexEl.value = snap.sex;
+            if (resContent) resContent.innerHTML = snap.resHtml;
+            if (resBox) resBox.classList.toggle('show', snap.resShow);
+            if (liqWeightEl) liqWeightEl.value = snap.liqWeight;
+            activeCalculatorResults.childWeight = snap.activeChild;
+            liquidDoseWeightEstimateMeta = snap.estMeta;
+            syncLiquidWeightEstimatedBadge();
+        }
+    });
+
+    runSafe('step10_child_weight_transfer_and_dosing_guard', 'contracts', () => {
+        const yearsEl = document.getElementById('calcChildYears');
+        const monthsEl = document.getElementById('calcChildMonths');
+        const sexEl = document.getElementById('calcChildSex');
+        const liqWeightEl = document.getElementById('calcLiquidWeight');
+        const liqBadgeEl = document.getElementById('calcLiquidWeightEstimatedBadge');
+        const liqResBox = document.getElementById('calcLiquidResult');
+        const liqResContent = document.getElementById('calcLiquidResultContent');
+        const childResBox = document.getElementById('calcChildWeightResult');
+        const childResContent = document.getElementById('calcChildWeightResultContent');
+        const genderModal = document.getElementById('genderModal');
+        const activeSectionEl = document.querySelector('.module-section.active');
+        const snap = {
+            lang: currentLang,
+            gender: userGender,
+            sessionGender: (typeof sessionStorage !== 'undefined') ? sessionStorage.getItem('pharmGender') : null,
+            genderModalOpen: Boolean(genderModal && genderModal.classList.contains('show')),
+            activeModule: activeSectionEl ? activeSectionEl.id : 'dashboard',
+            years: yearsEl ? yearsEl.value : '',
+            months: monthsEl ? monthsEl.value : '0',
+            sex: sexEl ? sexEl.value : 'male',
+            liqWeight: liqWeightEl ? liqWeightEl.value : '',
+            liqDose: document.getElementById('calcLiquidDoseMgKg').value,
+            liqStr: document.getElementById('calcLiquidStrength').value,
+            liqUnit: document.getElementById('calcLiquidStrengthUnit').value,
+            liqFreq: document.getElementById('calcLiquidFreq').value,
+            liqPreset: document.getElementById('calcLiquidPreset').value,
+            liqResHtml: liqResContent ? liqResContent.innerHTML : '',
+            liqResShow: Boolean(liqResBox && liqResBox.classList.contains('show')),
+            childResHtml: childResContent ? childResContent.innerHTML : '',
+            childResShow: Boolean(childResBox && childResBox.classList.contains('show')),
+            activeChild: activeCalculatorResults.childWeight,
+            activeLiquid: activeCalculatorResults.liquid,
+            estMeta: liquidDoseWeightEstimateMeta ? { ...liquidDoseWeightEstimateMeta } : null
+        };
+        try {
+            // 1. Run 5y male estimate and transfer to Liquid-Dose Calculator in AR
+            applyLanguage('ar');
+            yearsEl.value = '5';
+            monthsEl.value = '0';
+            sexEl.value = 'male';
+            runChildWeightEstimator();
+            const tr = transferChildWeightEstimateToLiquidDose();
+            const arGuardOk = Boolean(tr && tr.transferred === true)
+                && liqWeightEl.value === '18.3'
+                && liqWeightEl.classList.contains('is-estimated-weight')
+                && liqBadgeEl.style.display !== 'none'
+                && (liqBadgeEl.textContent || '').includes('وزن تقديري — تأكد بالميزان')
+                && Boolean(document.getElementById('calcLiquidResultEstimatedTag'))
+                && (liqResContent.textContent || '').includes('وزن تقديري — تأكد بالميزان');
+
+            // 2. Switch language EN -> badge persists and translates
+            applyLanguage('en');
+            const enGuardOk = liqWeightEl.value === '18.3'
+                && liqBadgeEl.style.display !== 'none'
+                && (liqBadgeEl.textContent || '').includes('Estimated Weight — Verify on Scale')
+                && (liqResContent.textContent || '').includes('Estimated Weight — Verify on Scale');
+
+            // 3. Manual edit immediately clears badge & result tag
+            liqWeightEl.value = '19.5';
+            liqWeightEl.dispatchEvent(new Event('input', { bubbles: true }));
+            const clearedOnEditOk = !liqWeightEl.classList.contains('is-estimated-weight')
+                && liqBadgeEl.style.display === 'none'
+                && !document.getElementById('calcLiquidResultEstimatedTag')
+                && liquidDoseWeightEstimateMeta === null;
+
+            // 4. Re-transfer and verify resetApp() clears the guard cleanly
+            yearsEl.value = '5';
+            monthsEl.value = '0';
+            sexEl.value = 'male';
+            runChildWeightEstimator();
+            transferChildWeightEstimateToLiquidDose();
+            const preResetActive = Boolean(liquidDoseWeightEstimateMeta && liquidDoseWeightEstimateMeta.isEstimated);
+            resetApp();
+            const clearedOnResetOk = preResetActive
+                && liquidDoseWeightEstimateMeta === null
+                && !liqWeightEl.classList.contains('is-estimated-weight')
+                && liqBadgeEl.style.display === 'none'
+                && liqWeightEl.value === '';
+
+            return {
+                pass: arGuardOk && enGuardOk && clearedOnEditOk && clearedOnResetOk,
+                detail: `arGuard=${arGuardOk}, enGuard=${enGuardOk}, clearedOnEdit=${clearedOnEditOk}, clearedOnReset=${clearedOnResetOk}`
+            };
+        } finally {
+            userGender = snap.gender;
+            if (typeof sessionStorage !== 'undefined') {
+                if (snap.sessionGender !== null) sessionStorage.setItem('pharmGender', snap.sessionGender);
+                else sessionStorage.removeItem('pharmGender');
+            }
+            if (genderModal) genderModal.classList.toggle('show', snap.genderModalOpen);
+            if (typeof GenderModule !== 'undefined' && typeof GenderModule.syncTheme === 'function') {
+                if (snap.gender) GenderModule.syncTheme();
+                else GenderModule.resetTheme();
+            }
+            applyLanguage(snap.lang);
+            if (yearsEl) yearsEl.value = snap.years;
+            if (monthsEl) monthsEl.value = snap.months;
+            if (sexEl) sexEl.value = snap.sex;
+            if (liqWeightEl) liqWeightEl.value = snap.liqWeight;
+            document.getElementById('calcLiquidPreset').value = snap.liqPreset;
+            document.getElementById('calcLiquidDoseMgKg').value = snap.liqDose;
+            document.getElementById('calcLiquidStrength').value = snap.liqStr;
+            document.getElementById('calcLiquidStrengthUnit').value = snap.liqUnit;
+            document.getElementById('calcLiquidFreq').value = snap.liqFreq;
+            if (liqResContent) liqResContent.innerHTML = snap.liqResHtml;
+            if (liqResBox) liqResBox.classList.toggle('show', snap.liqResShow);
+            if (childResContent) childResContent.innerHTML = snap.childResHtml;
+            if (childResBox) childResBox.classList.toggle('show', snap.childResShow);
+            activeCalculatorResults.childWeight = snap.activeChild;
+            activeCalculatorResults.liquid = snap.activeLiquid;
+            liquidDoseWeightEstimateMeta = snap.estMeta;
+            syncLiquidWeightEstimatedBadge();
+            if (typeof switchModule === 'function') switchModule(snap.activeModule);
+        }
+    });
+
+    runSafe('step11_calculators_module_extracted', 'contracts', () => {
+        const scriptTag = Boolean(document.querySelector('script[src="./js/calculators.js"]'));
+        const pureFns = [
+            'calculateLiquidDoseMetrics',
+            'calculateChildWeightForAge',
+            'calculateBmiMetrics',
+            'calculateRenalFunction',
+            'calculateCorrectedCalciumMetrics'
+        ];
+        const uiFns = [
+            'syncLiquidDoseInputLabels',
+            'applyLiquidDosePreset',
+            'runLiquidDoseCalculator',
+            'runChildWeightEstimator',
+            'transferChildWeightEstimateToLiquidDose',
+            'runBmiCalculator',
+            'runRenalCalculator',
+            'runCorrectedCalciumCalculator',
+            'syncChemCalcTransferBar',
+            'transferChemistryToCalculators',
+            'collectActiveCalculatorSummary'
+        ];
+        const missingPure = pureFns.filter(name => typeof window[name] !== 'function');
+        const missingUi = uiFns.filter(name => typeof window[name] !== 'function');
+        const presetsOk = Boolean(window.LIQUID_DOSE_PRESETS && typeof window.LIQUID_DOSE_PRESETS === 'object' && Object.keys(window.LIQUID_DOSE_PRESETS).length === 14);
+        const sanityOk = missingPure.length === 0
+            && Boolean(window.calculateLiquidDoseMetrics({ preset: 'paracetamol_120', weightKg: 16, doseMgPerKg: 15, strengthMg: 120, strengthUnit: 'mg/5mL', dosesPerDay: 4 }))
+            && Boolean(window.calculateChildWeightForAge({ years: 5, months: 0, sex: 'male' }))
+            && Boolean(window.calculateBmiMetrics({ weightKg: 70, height: 175, heightUnit: 'cm' }))
+            && Boolean(window.calculateRenalFunction({ age: 50, sex: 'male', scr: 1.0, scrUnit: 'mg/dL', weightKg: 70 }))
+            && Boolean(window.calculateCorrectedCalciumMetrics({ totalCa: 8.0, albumin: 3.0, albuminUnit: 'g/dL' }));
+        return {
+            pass: scriptTag && missingPure.length === 0 && missingUi.length === 0 && presetsOk && sanityOk,
+            detail: `scriptTag=${scriptTag}, missingPure=[${missingPure.join(',')}], missingUi=[${missingUi.join(',')}], presets=${presetsOk}, sanity=${sanityOk}`
+        };
+    });
+
+    runSafe('step12_ocr_module_extracted', 'contracts', () => {
+        const scriptTag = Boolean(document.querySelector('script[src="./js/ocr.js"]'));
+        const requiredFns = [
+            'parseLabText',
+            'parseLabTextDetailed',
+            'extractLabTextFromPdf',
+            'handleGlobalLabFileUpload',
+            'handleOCR',
+            'loadPdfJs',
+            'preprocessImageForOcr',
+            'detectOcrDroppedDecimalSuspicion',
+            'detectTrailingStandaloneUnitForBlock',
+            'pairSplitCbcColumnsFallback',
+            'safeSetOcrValue',
+            'extractPatientNameFromLabText',
+            'isFieldUnitUnread',
+            'isFieldUnitUnverifiedBlocked',
+            'buildSuggestedUnitConvertBtnHtml',
+            'applySuggestedOcrUnitConversion',
+            'buildOcrSplitReviewHtml',
+            'renderOcrSplitReview',
+            'toggleOcrSplitDrawer',
+            'openOcrSplitReview'
+        ];
+        const missingFns = requiredFns.filter(name => typeof window[name] !== 'function');
+        const globalsOk = Boolean(window.ocrFieldMeta && typeof window.ocrFieldMeta === 'object')
+            && window.MAX_PDF_PAGES === 20
+            && window.MAX_LAB_UPLOAD_BYTES === 20 * 1024 * 1024;
+        const parseSimple = missingFns.length === 0
+            ? window.parseLabText('Total Cholesterol: 185 mg/dL', OCR_KEYWORDS.lipid)
+            : {};
+        const parseDetailed = missingFns.length === 0
+            ? window.parseLabTextDetailed('Hb: 13.8 g/dL', OCR_KEYWORDS.anemia)
+            : null;
+        const blockedCheck = missingFns.length === 0
+            ? window.isFieldUnitUnverifiedBlocked('__nonexistent_field__') === false
+            : false;
+        const splitHtml = missingFns.length === 0
+            ? window.buildOcrSplitReviewHtml({ module: 'lipid', rawText: 'Total Cholesterol: 185 mg/dL', matchedFields: {}, unmatchedLines: [], excludedLines: [], timestamp: Date.now() }, true)
+            : '';
+        const sanityOk = Boolean(parseSimple && parseSimple.lipidTotal === 185)
+            && Boolean(parseDetailed && parseDetailed.values && parseDetailed.values.anemiaHb === 13.8)
+            && blockedCheck
+            && typeof splitHtml === 'string';
+        return {
+            pass: scriptTag && missingFns.length === 0 && globalsOk && sanityOk,
+            detail: `scriptTag=${scriptTag}, missingFns=[${missingFns.join(',')}], globals=${globalsOk}, sanity=${sanityOk}`
+        };
+    });
+
+    runSafe('step13_reports_module_extracted', 'contracts', () => {
+        const scriptTag = Boolean(document.querySelector('script[src="./js/reports.js"]'));
+        const requiredFns = [
+            'collectReportData',
+            'generateReport',
+            'closeReportModal',
+            'buildExecutiveClinicalSummaryHtml',
+            'buildPrintableReportBody',
+            'computeSmartPdfPageSlices',
+            'printReport',
+            '_doPrintReport',
+            '_printFallback',
+            '_doEnglishVectorPdf',
+            'extractTextFromReport',
+            'confirmWhatsAppPatientPrivacy',
+            'shareWhatsApp',
+            'buildPatientWhatsAppDosingTemplate'
+        ];
+        const missingFns = requiredFns.filter(name => typeof window[name] !== 'function');
+        const hintsOk = Boolean(window.CBC_LAYMAN_HINTS && typeof window.CBC_LAYMAN_HINTS === 'object');
+        const data = missingFns.length === 0 ? window.collectReportData() : null;
+        const execHtml = missingFns.length === 0 ? window.buildExecutiveClinicalSummaryHtml([], { activeMeds: [], findings: [] }, true, false) : '';
+        const slices = missingFns.length === 0 ? window.computeSmartPdfPageSlices(1200, 500, []) : [];
+        const waText = missingFns.length === 0 ? window.extractTextFromReport(null) : '';
+        const sanityOk = Array.isArray(data)
+            && typeof execHtml === 'string'
+            && Array.isArray(slices) && slices.length >= 2
+            && typeof waText === 'string' && waText.includes('MR.Pharma');
+        return {
+            pass: scriptTag && missingFns.length === 0 && hintsOk && sanityOk,
+            detail: `scriptTag=${scriptTag}, missingFns=[${missingFns.join(',')}], hints=${hintsOk}, sanity=${sanityOk}`
+        };
+    });
+
+    runSafe('step14_ui_module_extracted', 'contracts', () => {
+        const expectedScripts = [
+            './data/clinical-rules.js',
+            './js/calculators.js',
+            './js/ocr.js',
+            './js/reports.js',
+            './js/ui.js'
+        ];
+        const missingScripts = expectedScripts.filter(src => !document.querySelector(`script[src="${src}"]`));
+        const requiredFns = [
+            'applyLanguage',
+            'makeGauge',
+            'updateBadge',
+            'refreshAllBadges',
+            'resetApp',
+            'startNewPatientSession',
+            'eraseAllLocalData',
+            'evaluateMedicationInteractions',
+            'evaluateLabMedicationAlerts',
+            'buildLabMedAlertsHtml',
+            '_escHtml',
+            'formatBidiSafeHtml',
+            'getEffectiveGender',
+            'getGenderRanges',
+            'analyzeLipids',
+            'analyzeDiabetes',
+            'analyzeAnemia',
+            'analyzeUric',
+            'analyzeThyroid',
+            'analyzeVitaminD',
+            'analyzeChemistry',
+            'addReminder',
+            'renderReminders',
+            'buildPrivateReminderNotification'
+        ];
+        const missingFns = requiredFns.filter(name => typeof window[name] !== 'function');
+        const globalsOk = (window.currentLang === 'ar' || window.currentLang === 'en')
+            && Boolean(window.SELECT_DEFAULTS && typeof window.SELECT_DEFAULTS === 'object')
+            && Boolean(window.EXTERNAL_LIB_CONFIG && typeof window.EXTERNAL_LIB_CONFIG === 'object')
+            && Boolean(window.GenderModule && typeof window.GenderModule === 'object')
+            && Boolean(window.medicationDB && typeof window.medicationDB === 'object')
+            && Boolean(window.INPUT_BADGE_MAP && typeof window.INPUT_BADGE_MAP === 'object');
+        const sanityOk = missingFns.length === 0
+            && window._escHtml('<x>') === '&lt;x&gt;'
+            && typeof window.makeGauge(100, 0, 200, 120, 160, 'mg/dL', 'Test', 'high_bad') === 'string'
+            && Array.isArray((window.evaluateMedicationInteractions([]) || {}).activeMeds)
+            && Array.isArray((window.evaluateLabMedicationAlerts([], {}) || {}).alerts)
+            && Boolean((window.buildPrivateReminderNotification(true) || {}).title);
+        return {
+            pass: missingScripts.length === 0 && missingFns.length === 0 && globalsOk && sanityOk,
+            detail: `missingScripts=[${missingScripts.join(',')}], missingFns=[${missingFns.join(',')}], globals=${globalsOk}, sanity=${sanityOk}`
+        };
     });
 
     const passed = checks.filter(c => c.pass).length;
