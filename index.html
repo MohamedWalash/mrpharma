@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="MR.Pharma">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="format-detection" content="telephone=no">
-    <meta name="theme-color" id="themeColorMeta" content="#1a6fc4">
+    <meta name="theme-color" id="themeColorMeta" content="#0f766e">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" id="appleTouchIcon" sizes="192x192" href="icons/icon-192.png">
     <meta id="pwa-logo" name="pwa-logo" content="icons/icon-192.png">
@@ -24,19 +24,75 @@
 </head>
 <body>
 
+    <!-- Branded Loading Splash (auto-dismissed immediately after DOM init) -->
+    <div id="appSplash" class="app-splash" aria-hidden="true">
+        <div class="app-splash-inner">
+            <img src="icons/icon-192.png" class="app-splash-logo" alt="MR.Pharma" width="76" height="76">
+            <div class="app-splash-brand">MR.Pharma</div>
+            <div class="app-splash-sub" data-ar="مساعد الصيدلة الإكلينيكية" data-en="Clinical Pharmacy Assistant">مساعد الصيدلة الإكلينيكية</div>
+            <div class="app-splash-track"><div class="app-splash-bar"></div></div>
+        </div>
+    </div>
+
+    <!-- Unified Inline SVG Line Icon Sprite (100% Offline, Lucide-style) -->
+    <svg id="uiIconSprite" xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+        <symbol id="ico-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-7a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v7"/></symbol>
+        <symbol id="ico-lab" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.8 18.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9.5V3"/><path d="M7.5 15h9"/></symbol>
+        <symbol id="ico-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6.5 6.8 6.5 11.8a6.5 6.5 0 0 1-13 0c0-5 6.5-11.8 6.5-11.8z"/></symbol>
+        <symbol id="ico-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></symbol>
+        <symbol id="ico-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31L4.2 19a2 2 0 0 0 1.73 3h12.14a2 2 0 0 0 1.73-3L14 9.31V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol>
+        <symbol id="ico-thyroid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12"/><path d="M12 10c-2.5-3.5-7-4-8-1s.5 8 4 9c2 .6 3.5-1 4-2.5"/><path d="M12 10c2.5-3.5 7-4 8-1s-.5 8-4 9c-2 .6-3.5-1-4-2.5"/></symbol>
+        <symbol id="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+        <symbol id="ico-kidney" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4C11 4 8 6.8 8 10.5c0 2 .7 3.8 1.8 5.2-.5 1.8-.3 4.3 2 4.3 2 0 3.2-1.8 3.2-3.5 0-1.5 1-2.5 2-3.5 1.5-1.5 2-3.2 2-4.8C19 5.5 17 4 14.5 4z"/><path d="M10.5 12.5c-1.5 0-3 .5-4 1.5"/></symbol>
+        <symbol id="ico-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+        <symbol id="ico-pill" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></symbol>
+        <symbol id="ico-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="8.5" cy="11" r="0.8"/><circle cx="12" cy="11" r="0.8"/><circle cx="15.5" cy="11" r="0.8"/><circle cx="8.5" cy="14.5" r="0.8"/><circle cx="12" cy="14.5" r="0.8"/><circle cx="15.5" cy="14.5" r="0.8"/><line x1="8" y1="18" x2="16" y2="18"/></symbol>
+        <symbol id="ico-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+        <symbol id="ico-report" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></symbol>
+        <symbol id="ico-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+        <symbol id="ico-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+        <symbol id="ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></symbol>
+        <symbol id="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol>
+        <symbol id="ico-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+        <symbol id="ico-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+        <symbol id="ico-male" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><path d="m14.5 9.5 6-6"/><path d="M15 3h6v6"/></symbol>
+        <symbol id="ico-female" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M12 15v7"/><path d="M9 19h6"/></symbol>
+        <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+        <symbol id="ico-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+        <symbol id="ico-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+        <symbol id="ico-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+        <symbol id="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+        <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+        <symbol id="ico-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+        <symbol id="ico-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+        <symbol id="ico-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></symbol>
+        <symbol id="ico-baby" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/><path d="M12 3a2.5 2.5 0 0 0 2 4"/></symbol>
+        <symbol id="ico-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="m3 14 3-7 3 7a3 3 0 0 1-6 0Z"/><path d="m15 14 3-7 3 7a3 3 0 0 1-6 0Z"/></symbol>
+        <symbol id="ico-bone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></symbol>
+        <symbol id="ico-droplet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .25.95l2.5 4.55a2 2 0 0 1-1.75 2.95H9a2 2 0 0 1-1.75-2.95l2.5-4.55A2 2 0 0 0 10 8V2"/><path d="M8.5 2h7"/><path d="M12 16v6"/></symbol>
+        <symbol id="ico-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+        <symbol id="ico-stethoscope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></symbol>
+        <symbol id="ico-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+        <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+        <symbol id="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+        <symbol id="ico-wifi-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" y1="20" x2="12.01" y2="20"/></symbol>
+        <symbol id="ico-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    </svg>
+
     <!-- Gender Selection Modal -->
     <div class="gender-overlay" id="genderModal">
         <div class="gender-box">
-            <h2>👤 اختيار الجنس</h2>
-            <p>يرجى اختيار الجنس لتخصيص التجربة</p>
+            <img src="icons/icon-192.png" class="gender-brand-logo" alt="MR.Pharma" width="52" height="52">
+            <h2>اختيار الجنس</h2>
+            <p>يرجى اختيار الجنس لتخصيص النطاقات المرجعية</p>
             <div class="gender-options">
-                <button class="gender-btn" onclick="selectGender(&#39;male&#39;)">
-                    <span class="icon">👨</span>
+                <button class="gender-btn gender-btn-male" onclick="selectGender('male')">
+                    <span class="icon"><svg class="ui-ico ui-ico-xl"><use href="#ico-male"/></svg></span>
                     <span class="label">ذكر</span>
                     <span class="sublabel">Male</span>
                 </button>
-                <button class="gender-btn" onclick="selectGender(&#39;female&#39;)">
-                    <span class="icon">👩</span>
+                <button class="gender-btn gender-btn-female" onclick="selectGender('female')">
+                    <span class="icon"><svg class="ui-ico ui-ico-xl"><use href="#ico-female"/></svg></span>
                     <span class="label">أنثى</span>
                     <span class="sublabel">Female</span>
                 </button>
@@ -45,7 +101,7 @@
     </div>
 
     <header class="header" onclick="resetApp()" title="اضغط للعودة للرئيسية ومسح البيانات">
-        <div class="header-icon">💊</div>
+        <img src="icons/icon-192.png" class="header-logo" alt="MR.Pharma" width="34" height="34">
         <div class="header-brand">
             <div class="header-brand-row">
                 <h1>MR.Pharma</h1>
@@ -54,44 +110,53 @@
             <p id="headerSubtitle">اضغط للعودة للرئيسية ومسح البيانات</p>
         </div>
         <div class="header-actions">
-            <button type="button" id="newPatientBtn" class="header-action-btn new-patient-btn"
+            <button type="button" id="headerReportBtn" class="header-action-btn header-report-btn"
+                onclick="event.stopPropagation(); generateReport();"
+                aria-label="إصدار التقرير" data-aria-ar="إصدار التقرير" data-aria-en="Generate Report"
+                title="إصدار تقرير الحالة">
+                <svg class="ui-ico"><use href="#ico-report"/></svg>
+                <span class="header-btn-label" data-ar="التقرير" data-en="Report">التقرير</span>
+                <span class="header-report-sep" aria-hidden="true">•</span>
+                <span id="headerReportCount" class="header-report-count">0</span>
+            </button>
+            <button type="button" id="newPatientBtn" class="header-action-btn icon-compact-btn new-patient-btn"
                 onclick="event.stopPropagation(); startNewPatientSession();"
-                data-ar="🔄 مريض جديد" data-en="🔄 New Patient"
+                data-ar="مريض جديد" data-en="New Patient"
                 aria-label="مريض جديد" title="بدء جلسة مريض جديد ومسح التحاليل والأدوية">
-                🔄 مريض جديد
+                <svg class="ui-ico"><use href="#ico-refresh"/></svg><span class="header-btn-label btn-label">مريض جديد</span>
             </button>
             <button type="button" id="darkModeToggle" class="header-action-btn icon-compact-btn"
                 onclick="event.stopPropagation(); toggleDarkMode();"
                 aria-pressed="false" aria-label="التبديل إلى الوضع الليلي" title="تبديل الوضع الليلي / النهاري">
-                <span class="header-btn-icon" aria-hidden="true">🌙</span><span class="header-btn-label">وضع ليلي</span>
+                <span class="header-btn-icon" aria-hidden="true"><svg class="ui-ico"><use href="#ico-moon"/></svg></span><span class="header-btn-label">وضع ليلي</span>
             </button>
             <button type="button" id="langToggleBtn" class="header-action-btn lang-toggle-btn icon-compact-btn"
                 onclick="event.stopPropagation(); toggleLanguage();"
                 title="Switch to English"
                 aria-label="التبديل إلى الإنجليزية" data-aria-ar="التبديل إلى الإنجليزية" data-aria-en="Switch to Arabic">
-                <span class="header-btn-icon" aria-hidden="true">🌐</span><span class="header-btn-label">EN</span>
+                <svg class="ui-ico"><use href="#ico-globe"/></svg><span class="header-btn-label">EN</span>
             </button>
         </div>
     </header>
 
     <nav class="nav-tabs" id="navTabs">
-        <button class="nav-tab active" data-module="dashboard" data-ar="🏠 الرئيسية" data-en="🏠 Home" onclick="switchModule('dashboard')">🏠 الرئيسية</button>
-        <button class="nav-tab" data-module="lipids" data-ar="🩸 الدهون" data-en="🩸 Lipids" onclick="switchModule('lipids')">🩸 الدهون</button>
-        <button class="nav-tab" data-module="diabetes" data-ar="🍯 السكري" data-en="🍯 Diabetes" onclick="switchModule('diabetes')">🍯 السكري</button>
-        <button class="nav-tab" data-module="anemia" data-ar="🔴 صورة الدم (CBC)" data-en="🔴 CBC" onclick="switchModule('anemia')">🔴 صورة الدم (CBC)</button>
-        <button class="nav-tab" data-module="uric" data-ar="⚗️ اليوريك" data-en="⚗️ Uric Acid" onclick="switchModule('uric')">⚗️ اليوريك</button>
-        <button class="nav-tab" data-module="thyroid" data-ar="🦋 الغدة" data-en="🦋 Thyroid" onclick="switchModule('thyroid')">🦋 الغدة</button>
-        <button class="nav-tab" data-module="vitamin" data-ar="☀️ فيتامينات ومعادن" data-en="☀️ Vitamins &amp; Minerals" onclick="switchModule('vitamin')">☀️ فيتامينات ومعادن</button>
-        <button class="nav-tab" data-module="chemistry" data-ar="🧪 الكلى والكبد والشوارد" data-en="🧪 Renal, Liver &amp; Electrolytes" onclick="switchModule('chemistry')">🧪 الكلى والكبد والشوارد</button>
-        <button class="nav-tab" data-module="cycle" data-ar="📅 الدورة" data-en="📅 Cycle" onclick="switchModule('cycle')">📅 الدورة</button>
-        <button class="nav-tab" data-module="medication" data-ar="💉 الأدوية" data-en="💉 Medications" onclick="switchModule('medication')">💉 الأدوية</button>
-        <button class="nav-tab" data-module="calculators" data-ar="🧮 حاسبات سريرية" data-en="🧮 Calculators" onclick="switchModule('calculators')">🧮 حاسبات سريرية</button>
+        <button class="nav-tab active" data-module="dashboard" onclick="switchModule('dashboard')"><svg class="ui-ico"><use href="#ico-home"/></svg><span class="btn-label" data-ar="الرئيسية" data-en="Home">الرئيسية</span></button>
+        <button class="nav-tab" data-module="lipids" onclick="switchModule('lipids')"><svg class="ui-ico"><use href="#ico-drop"/></svg><span class="btn-label" data-ar="الدهون" data-en="Lipids">الدهون</span></button>
+        <button class="nav-tab" data-module="diabetes" onclick="switchModule('diabetes')"><svg class="ui-ico"><use href="#ico-activity"/></svg><span class="btn-label" data-ar="السكري" data-en="Diabetes">السكري</span></button>
+        <button class="nav-tab" data-module="anemia" onclick="switchModule('anemia')"><svg class="ui-ico"><use href="#ico-heart"/></svg><span class="btn-label" data-ar="صورة الدم (CBC)" data-en="CBC">صورة الدم (CBC)</span></button>
+        <button class="nav-tab" data-module="uric" onclick="switchModule('uric')"><svg class="ui-ico"><use href="#ico-flask"/></svg><span class="btn-label" data-ar="اليوريك" data-en="Uric Acid">اليوريك</span></button>
+        <button class="nav-tab" data-module="thyroid" onclick="switchModule('thyroid')"><svg class="ui-ico"><use href="#ico-thyroid"/></svg><span class="btn-label" data-ar="الغدة" data-en="Thyroid">الغدة</span></button>
+        <button class="nav-tab" data-module="vitamin" onclick="switchModule('vitamin')"><svg class="ui-ico"><use href="#ico-sun"/></svg><span class="btn-label" data-ar="فيتامينات ومعادن" data-en="Vitamins &amp; Minerals">فيتامينات ومعادن</span></button>
+        <button class="nav-tab" data-module="chemistry" onclick="switchModule('chemistry')"><svg class="ui-ico"><use href="#ico-lab"/></svg><span class="btn-label" data-ar="الكلى والكبد والشوارد" data-en="Renal, Liver &amp; Electrolytes">الكلى والكبد والشوارد</span></button>
+        <button class="nav-tab" data-module="cycle" onclick="switchModule('cycle')"><svg class="ui-ico"><use href="#ico-calendar"/></svg><span class="btn-label" data-ar="الدورة" data-en="Cycle">الدورة</span></button>
+        <button class="nav-tab" data-module="medication" onclick="switchModule('medication')"><svg class="ui-ico"><use href="#ico-pill"/></svg><span class="btn-label" data-ar="الأدوية" data-en="Medications">الأدوية</span></button>
+        <button class="nav-tab" data-module="calculators" onclick="switchModule('calculators')"><svg class="ui-ico"><use href="#ico-calc"/></svg><span class="btn-label" data-ar="حاسبات سريرية" data-en="Calculators">حاسبات سريرية</span></button>
     </nav>
 
-    <div id="offlineStatusBar" class="offline-status-bar" role="status" aria-live="polite"
-         data-ar="📡 وضع عدم الاتصال — الحاسبات والتداخلات والطباعة تعمل بدون إنترنت"
-         data-en="📡 Offline Mode — Calculators, interactions &amp; print remain available">
-        📡 وضع عدم الاتصال — الحاسبات والتداخلات والطباعة تعمل بدون إنترنت
+    <div id="offlineStatusBar" class="offline-status-bar" role="status" aria-live="polite">
+        <svg class="ui-ico"><use href="#ico-wifi-off"/></svg>
+        <span data-ar="وضع عدم الاتصال — الحاسبات والتداخلات والطباعة تعمل بدون إنترنت"
+              data-en="Offline Mode — Calculators, interactions &amp; print remain available">وضع عدم الاتصال — الحاسبات والتداخلات والطباعة تعمل بدون إنترنت</span>
     </div>
 
     <main class="main-content">
@@ -105,34 +170,36 @@
         <!-- DASHBOARD -->
         <section id="dashboard" class="module-section active">
             <div class="card">
-                <div class="card-title"><span class="icon">🏥</span><span data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</span></div>
-                <p style="color: var(--gray); margin-bottom: 14px;" data-ar="اختر الموديول المطلوب من الأسفل أو من شريط التنقل العلوي" data-en="Choose a module below or from the top navigation bar">اختر الموديول المطلوب من الأسفل أو من شريط التنقل العلوي</p>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-home"/></svg></span><span data-ar="لوحة التحكم السريرية" data-en="Clinical Dashboard">لوحة التحكم السريرية</span></div>
+                <p class="card-subtitle" data-ar="ارفع تقرير المختبر أو اختر القسم المطلوب مباشرة" data-en="Upload a lab report or choose a clinical module below">ارفع تقرير المختبر أو اختر القسم المطلوب مباشرة</p>
                 <div class="form-group" style="margin-bottom: 12px;">
-                    <label class="form-label" for="reportPatientName" style="margin-bottom: 6px; font-size: 0.88rem;" data-ar="👤 اسم المريض (اختياري)" data-en="👤 Patient Name (Optional)">👤 اسم المريض (اختياري)</label>
+                    <label class="form-label label-with-ico" for="reportPatientName" style="margin-bottom: 6px; font-size: 0.85rem;"><svg class="ui-ico ui-ico-sm"><use href="#ico-user"/></svg><span data-ar="اسم المريض (اختياري)" data-en="Patient Name (Optional)">اسم المريض (اختياري)</span></label>
                     <input type="text" id="reportPatientName" class="form-input" maxlength="80" autocomplete="off"
-                        style="padding: 10px 14px; font-size: 0.94rem;"
                         placeholder="مثال: أحمد محمد" data-ph-ar="مثال: أحمد محمد" data-ph-en="e.g., John Doe"
                         oninput="syncReportPatientName(this.value, 'dashboard')">
                 </div>
 
-                <!-- Global Full-Report PDF & Image Upload Card -->
+                <!-- Compact Modern OCR Dropzone Bar (PDF or up to 6 images) -->
                 <div id="globalLabUploadCard" class="global-lab-upload-card"
                      ondragover="event.preventDefault(); this.classList.add('dragover');"
                      ondragleave="this.classList.remove('dragover');"
                      ondrop="event.preventDefault(); this.classList.remove('dragover'); if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length) handleGlobalLabFileUpload(event.dataTransfer.files);">
-                    <div class="global-lab-upload-head">
-                        <div>
-                            <div class="global-lab-upload-title" data-ar="📄 رفع ملف التحاليل الشامل (PDF أو صور متعددة)" data-en="📄 Upload Full Lab Report (PDF or Multiple Images)">📄 رفع ملف التحاليل الشامل (PDF أو صور متعددة)</div>
-                            <p class="global-lab-upload-sub"
-                               data-ar="ارفع تقرير المختبر كاملاً (PDF أو حتى 6 صور متتالية) لتعبئة جميع التحاليل تلقائياً (الدهون، السكري، صورة الدم والحديد، اليوريك، الغدة، الفيتامينات والمعادن، الكلى والكبد والشوارد)"
-                               data-en="Upload a full lab PDF or up to 6 lab photos at once to auto-populate all 32 lab parameters (Lipids, Diabetes, CBC &amp; Iron, Uric Acid, Thyroid, Vitamins/Minerals, Renal/Liver/Electrolytes)">ارفع تقرير المختبر كاملاً (PDF أو حتى 6 صور متتالية) لتعبئة جميع التحاليل تلقائياً (الدهون، السكري، صورة الدم والحديد، اليوريك، الغدة، الفيتامينات والمعادن، الكلى والكبد والشوارد)</p>
+                    <div class="global-lab-bar">
+                        <div class="global-lab-bar-info">
+                            <span class="global-lab-bar-icon" aria-hidden="true"><svg class="ui-ico"><use href="#ico-upload"/></svg></span>
+                            <div class="global-lab-bar-text">
+                                <div class="global-lab-upload-title" data-ar="رفع تقرير التحاليل (PDF أو صور)" data-en="Upload Lab Report (PDF or Photos)">رفع تقرير التحاليل (PDF أو صور)</div>
+                                <div class="global-lab-upload-sub" data-ar="استخراج آلي محلي لـ 41 تحليلاً" data-en="Offline auto-fill for 41 lab analytes">استخراج آلي محلي لـ 41 تحليلاً</div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="global-lab-actions">
-                        <button type="button" id="globalLabUploadBtn" class="global-lab-upload-btn" onclick="triggerOCR('globalLabFileInput')"
-                                data-ar="📤 رفع PDF أو صور التحاليل" data-en="📤 Upload PDF or Lab Photos">📤 رفع PDF أو صور التحاليل</button>
-                        <button type="button" id="globalLabCameraBtn" class="global-lab-upload-btn secondary" onclick="triggerOCR('globalLabCameraInput')"
-                                data-ar="📷 تصوير التقرير" data-en="📷 Camera">📷 تصوير التقرير</button>
+                        <div class="global-lab-actions">
+                            <button type="button" id="globalLabUploadBtn" class="global-lab-upload-btn" onclick="triggerOCR('globalLabFileInput')">
+                                <svg class="ui-ico ui-ico-sm"><use href="#ico-upload"/></svg><span class="btn-label" data-ar="رفع ملف" data-en="Upload">رفع ملف</span>
+                            </button>
+                            <button type="button" id="globalLabCameraBtn" class="global-lab-upload-btn secondary" onclick="triggerOCR('globalLabCameraInput')" aria-label="تصوير التقرير" data-aria-ar="تصوير التقرير" data-aria-en="Camera">
+                                <svg class="ui-ico ui-ico-sm"><use href="#ico-camera"/></svg><span class="btn-label" data-ar="كاميرا" data-en="Camera">كاميرا</span>
+                            </button>
+                        </div>
                     </div>
                     <input type="file" id="globalLabFileInput" accept=".pdf,application/pdf,image/*" multiple
                            aria-label="رفع ملف PDF أو صور التحاليل" data-aria-ar="رفع ملف PDF أو صور التحاليل" data-aria-en="Upload lab PDF or images"
@@ -142,79 +209,77 @@
                            aria-label="تصوير تقرير التحاليل بالكاميرا" data-aria-ar="تصوير تقرير التحاليل بالكاميرا" data-aria-en="Capture lab report photo with camera"
                            style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;"
                            onchange="handleGlobalLabFileUpload(this)">
+                    <div id="globalLabProgressBar" class="global-lab-progress" style="display:none;" aria-hidden="true"><div class="global-lab-progress-fill"></div></div>
                     <div id="globalLabUploadStatus" class="global-lab-status" role="status" aria-live="polite"></div>
                     <div id="globalLabUploadSummary" class="global-lab-summary" role="status" aria-live="polite"></div>
                 </div>
 
-                <button class="btn btn-warning mb-2" onclick="generateReport()" style="width:100%; font-size:1.05rem;" data-ar="📋 إصدار تقرير الحالة" data-en="📋 Generate Report">
-                    📋 إصدار تقرير الحالة
-                </button>
-
                 <div class="dashboard-grid">
                     <div class="dashboard-card" onclick="switchModule('lipids')">
-                        <div class="icon">🩸</div>
+                        <div class="icon"><svg class="ui-ico"><use href="#ico-drop"/></svg></div>
                         <h3 data-ar="تحليل الدهون" data-en="Lipid Analysis">تحليل الدهون</h3>
-                        <p data-ar="تحليل شاملة الدهون والكوليسترول" data-en="Full lipid & cholesterol panel">تحليل شاملة الدهون والكوليسترول</p>
+                        <p data-ar="الكوليسترول والدهون الثلاثية" data-en="Full lipid &amp; cholesterol panel">الكوليسترول والدهون الثلاثية</p>
                     </div>
                     <div class="dashboard-card" onclick="switchModule('diabetes')">
-                        <div class="icon">🍯</div>
+                        <div class="icon"><svg class="ui-ico"><use href="#ico-activity"/></svg></div>
                         <h3 data-ar="السكري" data-en="Diabetes">السكري</h3>
-                        <p data-ar="تحليل السكر التراكمي والصائم" data-en="HbA1c & fasting glucose analysis">تحليل السكر التراكمي والصائم</p>
+                        <p data-ar="التراكمي والصائم والعشوائي" data-en="HbA1c &amp; glucose analysis">التراكمي والصائم والعشوائي</p>
                     </div>
                     <div class="dashboard-card" onclick="switchModule('anemia')">
-                        <div class="icon">🔴</div>
+                        <div class="icon"><svg class="ui-ico"><use href="#ico-heart"/></svg></div>
                         <h3 data-ar="صورة الدم الكاملة (CBC)" data-en="Complete Blood Count (CBC)">صورة الدم الكاملة (CBC)</h3>
-                        <p data-ar="تحليل خلايا الدم والصفائح والهيموجلوبين والفيريتين" data-en="RBC, WBC, Platelets, Hemoglobin &amp; Ferritin">تحليل خلايا الدم والصفائح والهيموجلوبين والفيريتين</p>
+                        <p data-ar="الخلايا والصفائح والحديد" data-en="RBC, WBC, Platelets &amp; Iron">الخلايا والصفائح والحديد</p>
                     </div>
                     <div class="dashboard-card" onclick="switchModule('uric')">
-                        <div class="icon">⚗️</div>
+                        <div class="icon"><svg class="ui-ico"><use href="#ico-flask"/></svg></div>
                         <h3 data-ar="اليوريك أسيد" data-en="Uric Acid">اليوريك أسيد</h3>
-                        <p data-ar="تحليل حمض اليوريك والنقرس" data-en="Uric acid & gout analysis">تحليل حمض اليوريك والنقرس</p>
+                        <p data-ar="حمض اليوريك والنقرس" data-en="Uric acid &amp; gout analysis">حمض اليوريك والنقرس</p>
                     </div>
                     <div class="dashboard-card" onclick="switchModule('thyroid')">
-                        <div class="icon">🦋</div>
-                        <h3 data-ar="الغدة الدرقية" data-en="Thyroid">الغدة الدرقية</h3>
-                        <p data-ar="TSH - Free T4" data-en="TSH - Free T4">TSH - Free T4</p>
+                        <div class="icon"><svg class="ui-ico"><use href="#ico-thyroid"/></svg></div>
+                        <h3 data-ar="الغدة والهرمونات" data-en="Thyroid &amp; Hormones">الغدة والهرمونات</h3>
+                        <p data-ar="TSH · Free T4 · البرولاكتين · PSA" data-en="TSH · Free T4 · Prolactin · PSA">TSH · Free T4 · البرولاكتين · PSA</p>
                     </div>
                     <div class="dashboard-card" onclick="switchModule('vitamin')">
-                        <div class="icon">☀️</div>
+                        <div class="icon"><svg class="ui-ico"><use href="#ico-sun"/></svg></div>
                         <h3 data-ar="الفيتامينات والمعادن" data-en="Vitamins &amp; Minerals">الفيتامينات والمعادن</h3>
-                        <p data-ar="Vitamin D، Vitamin B12، المغنيسيوم" data-en="Vitamin D, Vitamin B12 &amp; Magnesium">Vitamin D، Vitamin B12، المغنيسيوم</p>
+                        <p data-ar="Vitamin D · B12 · المغنيسيوم" data-en="Vitamin D · B12 · Magnesium">Vitamin D · B12 · المغنيسيوم</p>
                     </div>
                     <div class="dashboard-card" onclick="switchModule('chemistry')">
-                        <div class="icon">🧪</div>
+                        <div class="icon"><svg class="ui-ico"><use href="#ico-lab"/></svg></div>
                         <h3 data-ar="الكلى والكبد والشوارد" data-en="Renal, Liver &amp; Electrolytes">الكلى والكبد والشوارد</h3>
-                        <p data-ar="الكرياتينين، الألبومين، CRP، الصوديوم، البوتاسيوم، BUN، ALT، AST" data-en="Creatinine, Albumin, CRP, Na⁺, K⁺, BUN, ALT &amp; AST">الكرياتينين، الألبومين، CRP، الصوديوم، البوتاسيوم، BUN، ALT، AST</p>
+                        <p data-ar="SCr · BUN · ALT/AST · Na⁺/K⁺ · CRP" data-en="SCr · BUN · ALT/AST · Na⁺/K⁺ · CRP">SCr · BUN · ALT/AST · Na⁺/K⁺ · CRP</p>
                     </div>
                     <div class="dashboard-card" id="cycleDashCard" onclick="switchModule('cycle')">
-                        <div class="icon">📅</div>
+                        <div class="icon"><svg class="ui-ico"><use href="#ico-calendar"/></svg></div>
                         <h3 data-ar="حاسبة الدورة" data-en="Cycle Calculator">حاسبة الدورة</h3>
-                        <p data-ar="حساب موعد الدورة والتبويض" data-en="Next period & ovulation calculator">حساب موعد الدورة والتبويض</p>
+                        <p data-ar="موعد الدورة والتبويض" data-en="Next period &amp; ovulation">موعد الدورة والتبويض</p>
                     </div>
                     <div class="dashboard-card" onclick="switchModule('medication')">
-                        <div class="icon">💉</div>
+                        <div class="icon"><svg class="ui-ico"><use href="#ico-pill"/></svg></div>
                         <h3 data-ar="إدارة الأدوية" data-en="Medications">إدارة الأدوية</h3>
-                        <p data-ar="معلومات الأدوية والمنبهات" data-en="Drug info & reminders">معلومات الأدوية والمنبهات</p>
+                        <p data-ar="التداخلات والمنبهات" data-en="Interactions &amp; reminders">التداخلات والمنبهات</p>
                     </div>
                     <div class="dashboard-card" onclick="switchModule('calculators')">
-                        <div class="icon">🧮</div>
-                        <h3 data-ar="حاسبات سريرية صيدلانية" data-en="Clinical Calculators">حاسبات سريرية صيدلانية</h3>
-                        <p data-ar="جرعات الشراب بالوزن، BMI، وظائف الكلى eGFR/CrCl، الكالسيوم المصحح" data-en="Liquid Dosing, BMI, Renal eGFR/CrCl &amp; Corrected Calcium">جرعات الشراب بالوزن، BMI، وظائف الكلى eGFR/CrCl، الكالسيوم المصحح</p>
+                        <div class="icon"><svg class="ui-ico"><use href="#ico-calc"/></svg></div>
+                        <h3 data-ar="حاسبات سريرية" data-en="Clinical Calculators">حاسبات سريرية</h3>
+                        <p data-ar="جرعات الشراب · وزن الطفل · BMI · eGFR" data-en="Liquid Dose · Child Wt · BMI · eGFR">جرعات الشراب · وزن الطفل · BMI · eGFR</p>
                     </div>
                 </div>
 
                 <div class="local-privacy-bar" id="localPrivacyBar">
                     <div id="localPrivacyNotice" class="local-privacy-notice" role="note"
-                         data-ar="🔒 خصوصيتك أولاً: جميع بيانات التحاليل والأدوية والمنبهات تُحفظ محلياً على جهازك فقط ولا يتم رفعها إلى أي خادم خارجي."
-                         data-en="🔒 Local-First Privacy: All lab values, medications, and reminders are stored locally on your device only — never uploaded to external servers.">
-                        🔒 خصوصيتك أولاً: جميع بيانات التحاليل والأدوية والمنبهات تُحفظ محلياً على جهازك فقط ولا يتم رفعها إلى أي خادم خارجي.
+                         data-ar="خصوصيتك أولاً: جميع بيانات التحاليل والأدوية والمنبهات تُحفظ محلياً على جهازك فقط ولا يتم رفعها إلى أي خادم خارجي."
+                         data-en="Local-First Privacy: All lab values, medications, and reminders are stored locally on your device only — never uploaded to external servers.">
+                        <svg class="ui-ico ui-ico-sm"><use href="#ico-shield"/></svg>
+                        <span class="btn-label">خصوصيتك أولاً: جميع بيانات التحاليل والأدوية والمنبهات تُحفظ محلياً على جهازك فقط ولا يتم رفعها إلى أي خادم خارجي.</span>
                     </div>
                     <button type="button" id="eraseAllDataBtn" class="erase-data-btn"
                             onclick="eraseAllLocalData()"
-                            data-ar="🗑️ مسح كل بياناتي" data-en="🗑️ Erase All My Data"
+                            data-ar="مسح كل بياناتي" data-en="Erase All My Data"
                             aria-label="مسح كل بياناتي المحلية"
                             data-aria-ar="مسح كل بياناتي المحلية" data-aria-en="Erase all my local data">
-                        🗑️ مسح كل بياناتي
+                        <svg class="ui-ico ui-ico-sm"><use href="#ico-trash"/></svg><span class="btn-label">مسح كل بياناتي</span>
                     </button>
                 </div>
             </div>
@@ -223,7 +288,7 @@
         <!-- LIPIDS MODULE -->
         <section id="lipids" class="module-section">
             <div class="card">
-                <div class="card-title"><span class="icon">🩸</span><span data-ar="تحليل الدهون (Lipid Profile)" data-en="Lipid Profile Analysis">تحليل الدهون (Lipid Profile)</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-drop"/></svg></span><span data-ar="تحليل الدهون (Lipid Profile)" data-en="Lipid Profile Analysis">تحليل الدهون (Lipid Profile)</span></div>
 
                 <div id="lipid-ocr-mount"></div>
 
@@ -283,10 +348,10 @@
                     </div>
                     <div id="lipidTGUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
-                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeLipids)" data-ar="🔬 تحليل النتائج" data-en="🔬 Analyze Results">🔬 تحليل النتائج</button>
+                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeLipids)" data-ar="تحليل النتائج" data-en="Analyze Results">تحليل النتائج</button>
 
                 <div id="lipidResult" class="result-box">
-                    <div class="result-title" data-ar="📋 نتائج التحليل" data-en="📋 Analysis Results">📋 نتائج التحليل</div>
+                    <div class="result-title" data-ar="نتائج التحليل" data-en="Analysis Results">نتائج التحليل</div>
                     <div id="lipidResultContent"></div>
                 </div>
             </div>
@@ -295,7 +360,7 @@
         <!-- DIABETES MODULE -->
         <section id="diabetes" class="module-section">
             <div class="card">
-                <div class="card-title"><span class="icon">🍯</span><span data-ar="تحليل السكري (Diabetes)" data-en="Diabetes Analysis">تحليل السكري (Diabetes)</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-activity"/></svg></span><span data-ar="تحليل السكري (Diabetes)" data-en="Diabetes Analysis">تحليل السكري (Diabetes)</span></div>
 
                 <div id="diabetes-ocr-mount"></div>
 
@@ -331,10 +396,10 @@
                     </div>
                     <div id="diabetesRBSUnitEquiv" class="lab-unit-equiv" style="display:none;"></div>
                 </div>
-                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeDiabetes)" data-ar="🔬 تحليل النتائج" data-en="🔬 Analyze Results">🔬 تحليل النتائج</button>
+                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeDiabetes)" data-ar="تحليل النتائج" data-en="Analyze Results">تحليل النتائج</button>
 
                 <div id="diabetesResult" class="result-box">
-                    <div class="result-title" data-ar="📋 نتائج التحليل" data-en="📋 Analysis Results">📋 نتائج التحليل</div>
+                    <div class="result-title" data-ar="نتائج التحليل" data-en="Analysis Results">نتائج التحليل</div>
                     <div id="diabetesResultContent"></div>
                 </div>
             </div>
@@ -343,7 +408,7 @@
         <!-- CBC & IRON STORES MODULE (internal ID 'anemia' preserved for backward compatibility) -->
         <section id="anemia" class="module-section">
             <div class="card">
-                <div class="card-title"><span class="icon">🔴</span><span data-ar="صورة الدم الكاملة (CBC)" data-en="Complete Blood Count (CBC)">صورة الدم الكاملة (CBC)</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-heart"/></svg></span><span data-ar="صورة الدم الكاملة (CBC)" data-en="Complete Blood Count (CBC)">صورة الدم الكاملة (CBC)</span></div>
 
                 <div id="anemia-ocr-mount"></div>
 
@@ -441,10 +506,10 @@
                     <div class="cbc-layman-hint" data-for="anemiaIron" data-ar="نسبة الحديد الحر المتداول في الدم حالياً" data-en="Circulating iron level in blood">نسبة الحديد الحر المتداول في الدم حالياً</div>
                     <input type="number" id="anemiaIron" class="form-input" step="0.1" placeholder="مثال: 95" oninput="updateBadge(&#39;anemiaIron&#39;, &#39;serumIron&#39;)">
                 </div>
-                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeAnemia)" data-ar="🔬 تحليل النتائج" data-en="🔬 Analyze Results">🔬 تحليل النتائج</button>
+                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeAnemia)" data-ar="تحليل النتائج" data-en="Analyze Results">تحليل النتائج</button>
 
                 <div id="anemiaResult" class="result-box">
-                    <div class="result-title" data-ar="📋 نتائج التحليل" data-en="📋 Analysis Results">📋 نتائج التحليل</div>
+                    <div class="result-title" data-ar="نتائج التحليل" data-en="Analysis Results">نتائج التحليل</div>
                     <div id="anemiaResultContent"></div>
                 </div>
             </div>
@@ -453,7 +518,7 @@
         <!-- URIC ACID MODULE -->
         <section id="uric" class="module-section">
             <div class="card">
-                <div class="card-title"><span class="icon">⚗️</span><span data-ar="تحليل اليوريك أسيد (Uric Acid)" data-en="Uric Acid Analysis">تحليل اليوريك أسيد (Uric Acid)</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-flask"/></svg></span><span data-ar="تحليل اليوريك أسيد (Uric Acid)" data-en="Uric Acid Analysis">تحليل اليوريك أسيد (Uric Acid)</span></div>
 
                 <div id="uric-ocr-mount"></div>
 
@@ -469,10 +534,10 @@
                     </select>
                 </div>
                 <div id="uricGenderAutoNote" style="display:none;margin-bottom:14px;padding:8px 12px;background:var(--primary-light);color:var(--primary-dark);border-radius:8px;font-size:0.84rem;font-weight:600;text-align:start;"></div>
-                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeUric)" data-ar="🔬 تحليل النتائج" data-en="🔬 Analyze Results">🔬 تحليل النتائج</button>
+                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeUric)" data-ar="تحليل النتائج" data-en="Analyze Results">تحليل النتائج</button>
 
                 <div id="uricResult" class="result-box">
-                    <div class="result-title" data-ar="📋 نتائج التحليل" data-en="📋 Analysis Results">📋 نتائج التحليل</div>
+                    <div class="result-title" data-ar="نتائج التحليل" data-en="Analysis Results">نتائج التحليل</div>
                     <div id="uricResultContent"></div>
                 </div>
             </div>
@@ -481,7 +546,7 @@
         <!-- THYROID & HORMONES MODULE (internal ID 'thyroid' preserved for backward compatibility) -->
         <section id="thyroid" class="module-section">
             <div class="card">
-                <div class="card-title"><span class="icon">🦋</span><span data-ar="تحليل الغدة الدرقية والهرمونات (Thyroid &amp; Hormones)" data-en="Thyroid &amp; Hormones Analysis">تحليل الغدة الدرقية والهرمونات (Thyroid &amp; Hormones)</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-thyroid"/></svg></span><span data-ar="تحليل الغدة الدرقية والهرمونات (Thyroid &amp; Hormones)" data-en="Thyroid &amp; Hormones Analysis">تحليل الغدة الدرقية والهرمونات (Thyroid &amp; Hormones)</span></div>
 
                 <div id="thyroid-ocr-mount"></div>
 
@@ -532,10 +597,10 @@
                 <div id="hormonePSAFemaleNote" style="display:none;margin-bottom:14px;padding:8px 12px;background:var(--bg-surface-alt,#f1f5f9);color:var(--text-muted,#64748b);border-radius:8px;font-size:0.82rem;text-align:start;"
                     data-ar="ℹ️ تحليل Total PSA خاص بالذكور فقط (غير منطبق للإناث)."
                     data-en="ℹ️ Total PSA is a male-specific marker (N/A for females).">ℹ️ تحليل Total PSA خاص بالذكور فقط (غير منطبق للإناث).</div>
-                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeThyroid)" data-ar="🔬 تحليل النتائج" data-en="🔬 Analyze Results">🔬 تحليل النتائج</button>
+                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeThyroid)" data-ar="تحليل النتائج" data-en="Analyze Results">تحليل النتائج</button>
 
                 <div id="thyroidResult" class="result-box">
-                    <div class="result-title" data-ar="📋 نتائج التحليل" data-en="📋 Analysis Results">📋 نتائج التحليل</div>
+                    <div class="result-title" data-ar="نتائج التحليل" data-en="Analysis Results">نتائج التحليل</div>
                     <div id="thyroidResultContent"></div>
                 </div>
             </div>
@@ -544,7 +609,7 @@
         <!-- VITAMINS & MINERALS MODULE (internal ID 'vitamin' preserved for backward compatibility) -->
         <section id="vitamin" class="module-section">
             <div class="card">
-                <div class="card-title"><span class="icon">☀️</span><span data-ar="الفيتامينات والمعادن (Vitamins &amp; Minerals)" data-en="Vitamins &amp; Minerals Analysis">الفيتامينات والمعادن (Vitamins &amp; Minerals)</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-sun"/></svg></span><span data-ar="الفيتامينات والمعادن (Vitamins &amp; Minerals)" data-en="Vitamins &amp; Minerals Analysis">الفيتامينات والمعادن (Vitamins &amp; Minerals)</span></div>
 
                 <div id="vitamin-ocr-mount"></div>
 
@@ -570,10 +635,10 @@
                     <label class="form-label" for="mineralMg">Magnesium (mg/dL)</label>
                     <input type="number" id="mineralMg" class="form-input" step="0.1" placeholder="مثال: 2.1" oninput="updateBadge(&#39;mineralMg&#39;, &#39;magnesium&#39;)">
                 </div>
-                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeVitaminD)" data-ar="🔬 تحليل النتائج" data-en="🔬 Analyze Results">🔬 تحليل النتائج</button>
+                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeVitaminD)" data-ar="تحليل النتائج" data-en="Analyze Results">تحليل النتائج</button>
 
                 <div id="vitaminResult" class="result-box">
-                    <div class="result-title" data-ar="📋 نتائج التحليل" data-en="📋 Analysis Results">📋 نتائج التحليل</div>
+                    <div class="result-title" data-ar="نتائج التحليل" data-en="Analysis Results">نتائج التحليل</div>
                     <div id="vitaminResultContent"></div>
                 </div>
             </div>
@@ -582,12 +647,12 @@
         <!-- RENAL, LIVER & ELECTROLYTES CHEMISTRY MODULE -->
         <section id="chemistry" class="module-section">
             <div class="card">
-                <div class="card-title"><span class="icon">🧪</span><span data-ar="الكلى والكبد والشوارد (Renal, Liver &amp; Electrolytes)" data-en="Renal, Liver &amp; Electrolytes Panel">الكلى والكبد والشوارد (Renal, Liver &amp; Electrolytes)</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-lab"/></svg></span><span data-ar="الكلى والكبد والشوارد (Renal, Liver &amp; Electrolytes)" data-en="Renal, Liver &amp; Electrolytes Panel">الكلى والكبد والشوارد (Renal, Liver &amp; Electrolytes)</span></div>
 
                 <div id="chemistry-ocr-mount"></div>
 
                 <div style="font-size:0.84rem;font-weight:700;color:var(--primary-dark);margin:8px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--light-gray);"
-                    data-ar="⚡ الشوارد ووظائف الكلى" data-en="⚡ Electrolytes &amp; Renal Markers">⚡ الشوارد ووظائف الكلى</div>
+                    data-ar="الشوارد ووظائف الكلى" data-en="Electrolytes &amp; Renal Markers">الشوارد ووظائف الكلى</div>
 
                 <div class="form-group">
                     <label class="form-label" for="chemSodium">Sodium (Na⁺) (mmol/L)</label>
@@ -653,10 +718,10 @@
 
                 <div id="chemCalcTransferBar" style="display:none;"></div>
 
-                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeChemistry)" data-ar="🔬 تحليل النتائج" data-en="🔬 Analyze Results">🔬 تحليل النتائج</button>
+                <button class="btn btn-primary" onclick="guardedAnalyze(analyzeChemistry)" data-ar="تحليل النتائج" data-en="Analyze Results">تحليل النتائج</button>
 
                 <div id="chemistryResult" class="result-box">
-                    <div class="result-title" data-ar="📋 نتائج التحليل" data-en="📋 Analysis Results">📋 نتائج التحليل</div>
+                    <div class="result-title" data-ar="نتائج التحليل" data-en="Analysis Results">نتائج التحليل</div>
                     <div id="chemistryResultContent"></div>
                 </div>
             </div>
@@ -665,7 +730,7 @@
         <!-- CYCLE CALCULATOR MODULE -->
         <section id="cycle" class="module-section">
             <div class="card">
-                <div class="card-title"><span class="icon">📅</span><span data-ar="حاسبة الدورة الشهرية" data-en="Menstrual Cycle Calculator">حاسبة الدورة الشهرية</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-calendar"/></svg></span><span data-ar="حاسبة الدورة الشهرية" data-en="Menstrual Cycle Calculator">حاسبة الدورة الشهرية</span></div>
 
                 <div class="form-group">
                     <label class="form-label" for="cycleLastDate" data-ar="تاريخ آخر دورة" data-en="Last Period Date">تاريخ آخر دورة</label>
@@ -700,7 +765,7 @@
         <!-- MEDICATION MANAGER MODULE -->
         <section id="medication" class="module-section">
             <div class="card">
-                <div class="card-title"><span class="icon">💊</span><span data-ar="إدارة الأدوية" data-en="Medication Manager">إدارة الأدوية</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-pill"/></svg></span><span data-ar="إدارة الأدوية" data-en="Medication Manager">إدارة الأدوية</span></div>
 
                 <div class="toggle-group">
                     <label class="form-label" for="medToggle" style="margin:0;" data-ar="هل تستخدم أدوية حالياً؟" data-en="Currently taking medications?">هل تستخدم أدوية حالياً؟</label>
@@ -736,19 +801,19 @@
                     </div>
 
                     <div id="drugInfoCard" class="drug-info-card">
-                        <h4 data-ar="📋 معلومات الدواء" data-en="📋 Medication Information">📋 معلومات الدواء</h4>
+                        <h4 data-ar="معلومات الدواء" data-en="Medication Information">معلومات الدواء</h4>
                         <div id="drugInfoContent"></div>
                     </div>
                 </div>
             </div>
 
-            <div class="card">
-                <div class="card-title"><span class="icon">⏰</span><span data-ar="منبه الأدوية" data-en="Medication Reminders">منبه الأدوية</span></div>
+            <div class="card" id="remindersCard">
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-bell"/></svg></span><span data-ar="منبه الأدوية" data-en="Medication Reminders">منبه الأدوية</span></div>
 
                 <div id="reminderPrivacyNotice" class="reminder-privacy-notice" role="note"
-                     data-ar="🔒 تنبيه الخصوصية والتشغيل: تُحفظ التنبيهات محلياً على هذا الجهاز فقط، وتعمل الإشعارات أثناء فتح التطبيق (مع مهلة تدارك حتى 15 دقيقة في نفس اليوم عند العودة للتطبيق). لحماية الخصوصية على شاشة القفل، لا يُدرج اسم المريض في نص إشعارات المتصفح."
-                     data-en="🔒 Privacy &amp; Behavior Notice: Reminders are stored locally on this device only and fire while the app is open (with a 15-minute same-day catch-up window when you return to the app). To protect lock-screen privacy, patient names are omitted from browser notification text.">
-                    🔒 تنبيه الخصوصية والتشغيل: تُحفظ التنبيهات محلياً على هذا الجهاز فقط، وتعمل الإشعارات أثناء فتح التطبيق (مع مهلة تدارك حتى 15 دقيقة في نفس اليوم عند العودة للتطبيق). لحماية الخصوصية على شاشة القفل، لا يُدرج اسم المريض في نص إشعارات المتصفح.
+                     data-ar="تنبيه الخصوصية والتشغيل: تُحفظ التنبيهات محلياً على هذا الجهاز فقط، وتعمل الإشعارات أثناء فتح التطبيق (مع مهلة تدارك حتى 15 دقيقة في نفس اليوم عند العودة للتطبيق). لحماية الخصوصية على شاشة القفل، لا يُدرج اسم المريض في نص إشعارات المتصفح."
+                     data-en="Privacy &amp; Behavior Notice: Reminders are stored locally on this device only and fire while the app is open (with a 15-minute same-day catch-up window when you return to the app). To protect lock-screen privacy, patient names are omitted from browser notification text.">
+                    تنبيه الخصوصية والتشغيل: تُحفظ التنبيهات محلياً على هذا الجهاز فقط، وتعمل الإشعارات أثناء فتح التطبيق (مع مهلة تدارك حتى 15 دقيقة في نفس اليوم عند العودة للتطبيق). لحماية الخصوصية على شاشة القفل، لا يُدرج اسم المريض في نص إشعارات المتصفح.
                 </div>
 
                 <div class="form-group">
@@ -764,30 +829,30 @@
                     <input type="text" id="reminderNotes" class="form-input" placeholder="مثال: بعد الأكل" data-ph-ar="مثال: بعد الأكل" data-ph-en="e.g., After meals">
                 </div>
                 <div class="reminder-actions-row">
-                    <button type="button" class="btn btn-secondary" onclick="addReminder()"><span data-ar="➕ إضافة تنبيه" data-en="➕ Add Reminder">➕ إضافة تنبيه</span></button>
-                    <button type="button" id="clearRemindersBtn" class="reminder-clear-btn" onclick="clearAllReminders()" style="display:none;" data-ar="🗑️ مسح جميع التنبيهات" data-en="🗑️ Clear All Reminders">🗑️ مسح جميع التنبيهات</button>
+                    <button type="button" class="btn btn-secondary" onclick="addReminder()"><span data-ar="إضافة تنبيه" data-en="Add Reminder">إضافة تنبيه</span></button>
+                    <button type="button" id="clearRemindersBtn" class="reminder-clear-btn" onclick="clearAllReminders()" style="display:none;" data-ar="مسح جميع التنبيهات" data-en="Clear All Reminders">مسح جميع التنبيهات</button>
                 </div>
 
                 <div class="reminder-list" id="reminderList"><p style="color: var(--gray); text-align: center;" data-ar="لا توجد تنبيهات" data-en="No reminders set">لا توجد تنبيهات</p></div>
             </div>
 
             <div class="card">
-                <div class="card-title"><span class="icon">📋</span><span data-ar="الأدوية المحفوظة" data-en="Saved Medications">الأدوية المحفوظة</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-report"/></svg></span><span data-ar="الأدوية المحفوظة" data-en="Saved Medications">الأدوية المحفوظة</span></div>
                 <div class="medication-list" id="savedMedsList"><p style="color: var(--gray); text-align: center;" data-ar="لا توجد أدوية محفوظة" data-en="No saved medications">لا توجد أدوية محفوظة</p></div>
             </div>
 
             <div class="card" id="medInteractionCard">
-                <div class="card-title"><span class="icon">🩺</span><span data-ar="التداخلات الدوائية وتوقيت الجرعات" data-en="Medication Interactions &amp; Dosing Timing">التداخلات الدوائية وتوقيت الجرعات</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-stethoscope"/></svg></span><span data-ar="التداخلات الدوائية وتوقيت الجرعات" data-en="Medication Interactions &amp; Dosing Timing">التداخلات الدوائية وتوقيت الجرعات</span></div>
                 <div id="medInteractionSummary"></div>
             </div>
 
             <div class="card" id="patientWaTemplateCard">
-                <div class="card-title"><span class="icon">💬</span><span data-ar="قوالب رسائل تثقيفية للمريض (واتساب)" data-en="Patient Dosing &amp; Timing Templates (WhatsApp)">قوالب رسائل تثقيفية للمريض (واتساب)</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-message"/></svg></span><span data-ar="قوالب رسائل تثقيفية للمريض (واتساب)" data-en="Patient Dosing &amp; Timing Templates (WhatsApp)">قوالب رسائل تثقيفية للمريض (واتساب)</span></div>
                 <p style="font-size:0.86rem;color:var(--gray);margin-bottom:12px;" data-ar="توليد رسالة بسيطة وودّية للمريض توضّح الأدوية قبل الأكل أو مع الأكل أو بعده، والفواصل الزمنية المطلوبة ونصائح الالتزام." data-en="Generate a warm, patient-friendly message grouping active medications by meal timing, spacing intervals, and adherence tips.">توليد رسالة بسيطة وودّية للمريض توضّح الأدوية قبل الأكل أو مع الأكل أو بعده، والفواصل الزمنية المطلوبة ونصائح الالتزام.</p>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-                    <button type="button" class="btn btn-outline btn-sm" onclick="previewPatientDosingTemplate()" data-ar="👁️ معاينة الرسالة" data-en="👁️ Preview Message">👁️ معاينة الرسالة</button>
-                    <button type="button" class="btn btn-primary btn-sm" onclick="copyPatientDosingTemplate()" data-ar="📋 نسخ الرسالة" data-en="📋 Copy Message">📋 نسخ الرسالة</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="sharePatientDosingWhatsApp()" style="background:linear-gradient(135deg,#25D366,#128C7E);" data-ar="📲 إرسال عبر واتساب" data-en="📲 Send via WhatsApp">📲 إرسال عبر واتساب</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="previewPatientDosingTemplate()" data-ar="معاينة الرسالة" data-en="Preview Message">معاينة الرسالة</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="copyPatientDosingTemplate()" data-ar="نسخ الرسالة" data-en="Copy Message">نسخ الرسالة</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="sharePatientDosingWhatsApp()" style="background:#15803d;color:#ffffff;" data-ar="إرسال عبر واتساب" data-en="Send via WhatsApp">إرسال عبر واتساب</button>
                 </div>
                 <pre id="patientWaTemplatePreview" style="display:none;margin:0;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-inline-start:4px solid #25D366;border-radius:10px;font-family:inherit;font-size:0.84rem;line-height:1.65;color:var(--dark);white-space:pre-wrap;word-break:break-word;text-align:start;max-height:280px;overflow:auto;"></pre>
             </div>
@@ -797,7 +862,7 @@
         <section id="calculators" class="module-section">
             <!-- Card 1 (First): Weight-Based Liquid/Suspension Dose Calculator -->
             <div class="card" id="calcLiquidDoseCard">
-                <div class="card-title"><span class="icon">🧴</span><span data-ar="حاسبة جرعات الشراب بالوزن" data-en="Weight-Based Liquid Dose Calculator">حاسبة جرعات الشراب بالوزن</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-droplet"/></svg></span><span data-ar="حاسبة جرعات الشراب بالوزن" data-en="Weight-Based Liquid Dose Calculator">حاسبة جرعات الشراب بالوزن</span></div>
                 <p style="font-size:0.82rem;color:var(--gray);margin-bottom:12px;"
                    data-ar="مصمّمة لخافضات الحرارة والمضادات الحيوية السائلة للأطفال مع التحقق من تركيز الزجاجة، الحد اليومي الأقصى، ونسبة الكلافولانات."
                    data-en="Tailored for pediatric antipyretics &amp; antibiotic suspensions with bottle concentration verification, adult daily max ceilings, and clavulanate ratio guards.">مصمّمة لخافضات الحرارة والمضادات الحيوية السائلة للأطفال مع التحقق من تركيز الزجاجة، الحد اليومي الأقصى، ونسبة الكلافولانات.</p>
@@ -864,17 +929,17 @@
                     </select>
                 </div>
 
-                <button type="button" class="btn btn-primary" onclick="guardedAnalyze(runLiquidDoseCalculator)" data-ar="🧴 حساب جرعة الشراب (mL)" data-en="🧴 Calculate Liquid Dose (mL)">🧴 حساب جرعة الشراب (mL)</button>
+                <button type="button" class="btn btn-primary" onclick="guardedAnalyze(runLiquidDoseCalculator)" data-ar="حساب جرعة الشراب (mL)" data-en="Calculate Liquid Dose (mL)">حساب جرعة الشراب (mL)</button>
 
                 <div id="calcLiquidResult" class="result-box">
-                    <div class="result-title" data-ar="📋 نتيجة جرعة الشراب بالوزن" data-en="📋 Weight-Based Liquid Dose Result">📋 نتيجة جرعة الشراب بالوزن</div>
+                    <div class="result-title" data-ar="نتيجة جرعة الشراب بالوزن" data-en="Weight-Based Liquid Dose Result">نتيجة جرعة الشراب بالوزن</div>
                     <div id="calcLiquidResultContent"></div>
                 </div>
             </div>
 
             <!-- Card 2: WHO Child Weight-for-Age Estimator (0–10 years) -->
             <div class="card" id="calcChildWeightCard">
-                <div class="card-title"><span class="icon">👶</span><span data-ar="تقدير وزن الطفل حسب العمر (WHO)" data-en="Child Weight-for-Age Estimator (WHO)">تقدير وزن الطفل حسب العمر (WHO)</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-baby"/></svg></span><span data-ar="تقدير وزن الطفل حسب العمر (WHO)" data-en="Child Weight-for-Age Estimator (WHO)">تقدير وزن الطفل حسب العمر (WHO)</span></div>
                 <p style="font-size:0.82rem;color:var(--gray);margin-bottom:12px;"
                    data-ar="مرجع استرشادي مبني على جداول منظمة الصحة العالمية (WHO) للأعمار 0–10 سنوات (0–120 شهراً) — لا يغني عن الوزن الفعلي بالميزان عند حساب جرعات الأدوية."
                    data-en="Orientation reference based on WHO Weight-for-Age tables for 0–10 years (0–120 months) — never replaces actual measured scale weight for drug dosing.">مرجع استرشادي مبني على جداول منظمة الصحة العالمية (WHO) للأعمار 0–10 سنوات (0–120 شهراً) — لا يغني عن الوزن الفعلي بالميزان عند حساب جرعات الأدوية.</p>
@@ -911,17 +976,17 @@
                     </select>
                 </div>
 
-                <button type="button" class="btn btn-primary" onclick="guardedAnalyze(runChildWeightEstimator)" data-ar="👶 تقدير الوزن حسب العمر (WHO)" data-en="👶 Estimate Weight-for-Age (WHO)">👶 تقدير الوزن حسب العمر (WHO)</button>
+                <button type="button" class="btn btn-primary" onclick="guardedAnalyze(runChildWeightEstimator)" data-ar="تقدير الوزن حسب العمر (WHO)" data-en="Estimate Weight-for-Age (WHO)">تقدير الوزن حسب العمر (WHO)</button>
 
                 <div id="calcChildWeightResult" class="result-box">
-                    <div class="result-title" data-ar="📋 نتيجة تقدير وزن الطفل (WHO)" data-en="📋 WHO Child Weight-for-Age Estimate">📋 نتيجة تقدير وزن الطفل (WHO)</div>
+                    <div class="result-title" data-ar="نتيجة تقدير وزن الطفل (WHO)" data-en="WHO Child Weight-for-Age Estimate">نتيجة تقدير وزن الطفل (WHO)</div>
                     <div id="calcChildWeightResultContent"></div>
                 </div>
             </div>
 
             <!-- Card 3: Body Mass Index (BMI) -->
             <div class="card" id="calcBmiCard">
-                <div class="card-title"><span class="icon">⚖️</span><span data-ar="حاسبة مؤشر كتلة الجسم (BMI)" data-en="Body Mass Index (BMI) Calculator">حاسبة مؤشر كتلة الجسم (BMI)</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-scale"/></svg></span><span data-ar="حاسبة مؤشر كتلة الجسم (BMI)" data-en="Body Mass Index (BMI) Calculator">حاسبة مؤشر كتلة الجسم (BMI)</span></div>
 
                 <div class="calc-grid-2">
                     <div class="form-group">
@@ -940,17 +1005,17 @@
                     </div>
                 </div>
 
-                <button type="button" class="btn btn-primary" onclick="guardedAnalyze(runBmiCalculator)" data-ar="⚖️ حساب مؤشر كتلة الجسم BMI" data-en="⚖️ Calculate BMI">⚖️ حساب مؤشر كتلة الجسم BMI</button>
+                <button type="button" class="btn btn-primary" onclick="guardedAnalyze(runBmiCalculator)" data-ar="حساب مؤشر كتلة الجسم BMI" data-en="Calculate BMI">حساب مؤشر كتلة الجسم BMI</button>
 
                 <div id="calcBmiResult" class="result-box">
-                    <div class="result-title" data-ar="📋 نتيجة مؤشر كتلة الجسم" data-en="📋 BMI Result">📋 نتيجة مؤشر كتلة الجسم</div>
+                    <div class="result-title" data-ar="نتيجة مؤشر كتلة الجسم" data-en="BMI Result">نتيجة مؤشر كتلة الجسم</div>
                     <div id="calcBmiResultContent"></div>
                 </div>
             </div>
 
             <!-- Card 3 (Third): Renal Function (eGFR / CrCl) & Albumin-Corrected Calcium -->
             <div class="card" id="calcRenalCard">
-                <div class="card-title"><span class="icon">🫘</span><span data-ar="وظائف الكلى: eGFR (CKD-EPI 2021) و CrCl (كوكروفت-غولت)" data-en="Renal Function: eGFR (CKD-EPI 2021) &amp; Cockcroft-Gault CrCl">وظائف الكلى: eGFR (CKD-EPI 2021) و CrCl (كوكروفت-غولت)</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-kidney"/></svg></span><span data-ar="وظائف الكلى: eGFR (CKD-EPI 2021) و CrCl (كوكروفت-غولت)" data-en="Renal Function: eGFR (CKD-EPI 2021) &amp; Cockcroft-Gault CrCl">وظائف الكلى: eGFR (CKD-EPI 2021) و CrCl (كوكروفت-غولت)</span></div>
                 <div id="calcRenalGenderNote" style="display:none;margin-bottom:12px;padding:8px 12px;background:var(--primary-light);color:var(--primary-dark);border-radius:8px;font-size:0.82rem;font-weight:600;text-align:start;"></div>
 
                 <div class="calc-grid-2">
@@ -990,16 +1055,16 @@
                     <input type="number" id="calcRenalHeight" class="form-input" min="100" max="240" step="0.5" dir="ltr" style="unicode-bidi:isolate;" placeholder="172" data-ph-ar="مثال: 172" data-ph-en="e.g., 172">
                 </div>
 
-                <button type="button" class="btn btn-primary" onclick="guardedAnalyze(runRenalCalculator)" data-ar="🧮 حساب eGFR و CrCl" data-en="🧮 Calculate eGFR &amp; CrCl">🧮 حساب eGFR و CrCl</button>
+                <button type="button" class="btn btn-primary" onclick="guardedAnalyze(runRenalCalculator)" data-ar="حساب eGFR و CrCl" data-en="Calculate eGFR &amp; CrCl">حساب eGFR و CrCl</button>
 
                 <div id="calcRenalResult" class="result-box">
-                    <div class="result-title" data-ar="📋 نتائج وظائف الكلى" data-en="📋 Renal Function Results">📋 نتائج وظائف الكلى</div>
+                    <div class="result-title" data-ar="نتائج وظائف الكلى" data-en="Renal Function Results">نتائج وظائف الكلى</div>
                     <div id="calcRenalResultContent"></div>
                 </div>
             </div>
 
             <div class="card" id="calcCalciumCard">
-                <div class="card-title"><span class="icon">🦴</span><span data-ar="الكالسيوم المصحّح بالألبومين (Corrected Calcium)" data-en="Albumin-Corrected Calcium">الكالسيوم المصحّح بالألبومين (Corrected Calcium)</span></div>
+                <div class="card-title"><span class="icon"><svg class="ui-ico"><use href="#ico-bone"/></svg></span><span data-ar="الكالسيوم المصحّح بالألبومين (Corrected Calcium)" data-en="Albumin-Corrected Calcium">الكالسيوم المصحّح بالألبومين (Corrected Calcium)</span></div>
 
                 <div class="calc-grid-2">
                     <div class="form-group">
@@ -1018,10 +1083,10 @@
                     </div>
                 </div>
 
-                <button type="button" class="btn btn-primary" onclick="guardedAnalyze(runCorrectedCalciumCalculator)" data-ar="🦴 حساب الكالسيوم المصحّح" data-en="🦴 Calculate Corrected Calcium">🦴 حساب الكالسيوم المصحّح</button>
+                <button type="button" class="btn btn-primary" onclick="guardedAnalyze(runCorrectedCalciumCalculator)" data-ar="حساب الكالسيوم المصحّح" data-en="Calculate Corrected Calcium">حساب الكالسيوم المصحّح</button>
 
                 <div id="calcCalciumResult" class="result-box">
-                    <div class="result-title" data-ar="📋 نتيجة الكالسيوم المصحّح" data-en="📋 Corrected Calcium Result">📋 نتيجة الكالسيوم المصحّح</div>
+                    <div class="result-title" data-ar="نتيجة الكالسيوم المصحّح" data-en="Corrected Calcium Result">نتيجة الكالسيوم المصحّح</div>
                     <div id="calcCalciumResultContent"></div>
                 </div>
             </div>
@@ -1034,17 +1099,57 @@
         </section>
     </main>
 
+    <!-- Focused Quick-Confirm Sheet / Modal for Unreviewed OCR Fields -->
+    <div class="modal-overlay quick-confirm-overlay" id="ocrQuickConfirmModal" role="dialog" aria-modal="true" aria-labelledby="ocrQuickConfirmTitle">
+        <div class="modal-box quick-confirm-box">
+            <div class="modal-header quick-confirm-header">
+                <div class="quick-confirm-title-wrap">
+                    <h3 id="ocrQuickConfirmTitle" data-ar="تأكيد سريع" data-en="Quick Confirm">تأكيد سريع</h3>
+                    <span id="ocrQuickConfirmCount" class="quick-confirm-count">0</span>
+                </div>
+                <button type="button" class="modal-close" onclick="closeOcrQuickConfirmSheet()" aria-label="إغلاق" data-aria-ar="إغلاق" data-aria-en="Close"><svg class="ui-ico"><use href="#ico-close"/></svg></button>
+            </div>
+            <p class="quick-confirm-sub" data-ar="راجع القيم التالية وأكّدها بضغطة واحدة لفتح إصدار التقرير." data-en="Review and confirm each flagged reading with one tap to unlock report generation.">راجع القيم التالية وأكّدها بضغطة واحدة لفتح إصدار التقرير.</p>
+            <div class="modal-body quick-confirm-body" id="ocrQuickConfirmBody"></div>
+            <div class="modal-footer quick-confirm-footer">
+                <button type="button" id="ocrQuickConfirmAllBtn" class="btn btn-primary" onclick="confirmAllQuickOcrFields()">
+                    <svg class="ui-ico ui-ico-sm"><use href="#ico-check"/></svg><span class="btn-label" data-ar="تأكيد الكل" data-en="Confirm All">تأكيد الكل</span>
+                </button>
+                <button type="button" class="btn btn-outline" onclick="closeOcrQuickConfirmSheet()" data-ar="لاحقاً" data-en="Later">لاحقاً</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation (4 Thumb-Zone Tabs) -->
+    <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="التنقل السريع" data-aria-ar="التنقل السريع" data-aria-en="Quick Navigation">
+        <button type="button" class="bnav-btn active" data-bnav="labs" onclick="navigateBottomTab('labs')">
+            <svg class="ui-ico"><use href="#ico-lab"/></svg>
+            <span class="bnav-label" data-ar="تحاليل" data-en="Labs">تحاليل</span>
+        </button>
+        <button type="button" class="bnav-btn" data-bnav="calculators" onclick="navigateBottomTab('calculators')">
+            <svg class="ui-ico"><use href="#ico-calc"/></svg>
+            <span class="bnav-label" data-ar="حاسبات" data-en="Calculators">حاسبات</span>
+        </button>
+        <button type="button" class="bnav-btn" data-bnav="medication" onclick="navigateBottomTab('medication')">
+            <svg class="ui-ico"><use href="#ico-pill"/></svg>
+            <span class="bnav-label" data-ar="أدوية" data-en="Meds">أدوية</span>
+        </button>
+        <button type="button" class="bnav-btn" data-bnav="reminders" onclick="navigateBottomTab('reminders')">
+            <svg class="ui-ico"><use href="#ico-bell"/></svg>
+            <span class="bnav-label" data-ar="تذكيرات" data-en="Reminders">تذكيرات</span>
+        </button>
+    </nav>
+
     <!-- Report Modal -->
     <div class="modal-overlay" id="reportModal">
         <div class="modal-box">
             <div class="modal-header">
-                <h3>📋 تقرير الحالة</h3>
-                <button type="button" class="modal-close" onclick="closeReportModal()" aria-label="إغلاق" data-aria-ar="إغلاق" data-aria-en="Close">×</button>
+                <h3>تقرير الحالة</h3>
+                <button type="button" class="modal-close" onclick="closeReportModal()" aria-label="إغلاق" data-aria-ar="إغلاق" data-aria-en="Close"><svg class="ui-ico"><use href="#ico-close"/></svg></button>
             </div>
-            <div style="padding:10px 20px 0;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <label for="reportModalPatientName" style="font-size:0.82rem;font-weight:700;color:#475569;white-space:nowrap;" data-ar="👤 اسم المريض (اختياري):" data-en="👤 Patient Name (Optional):">👤 اسم المريض (اختياري):</label>
+            <div class="report-patient-strip">
+                <label for="reportModalPatientName" class="label-with-ico"><svg class="ui-ico ui-ico-sm"><use href="#ico-user"/></svg><span data-ar="اسم المريض (اختياري):" data-en="Patient Name (Optional):">اسم المريض (اختياري):</span></label>
                 <input type="text" id="reportModalPatientName" class="form-input" maxlength="80" autocomplete="off"
-                    style="flex:1;min-width:160px;padding:7px 10px;font-size:0.85rem;margin-bottom:10px;"
                     placeholder="مثال: أحمد محمد" data-ph-ar="مثال: أحمد محمد" data-ph-en="e.g., John Doe"
                     oninput="syncReportPatientName(this.value, 'modal')">
             </div>
@@ -1052,27 +1157,27 @@
                 <!-- Report content will be injected here -->
             </div>
             <div class="modal-footer">
-                <button class="btn btn-primary" id="modalSharePdfWaBtn" onclick="shareReportPdfWhatsApp()" style="background:linear-gradient(135deg,#128C7E,#075E54);" data-ar="📲 مشاركة التقرير PDF عبر واتساب" data-en="📲 Share PDF via WhatsApp">📲 مشاركة التقرير PDF عبر واتساب</button>
-                <button class="btn btn-primary" onclick="shareWhatsApp()" style="background:linear-gradient(135deg,#25D366,#128C7E);">📲 واتساب</button>
-                <button class="btn btn-outline" id="modalPatientWaBtn" onclick="sharePatientDosingWhatsApp()" data-ar="💬 قالب الجرعات (واتساب)" data-en="💬 Dosing Template (WA)">💬 قالب الجرعات (واتساب)</button>
-                <button class="btn btn-secondary" onclick="printReport()">🖨️ طباعة PDF</button>
+                <button class="btn btn-primary" id="modalSharePdfWaBtn" onclick="shareReportPdfWhatsApp()" style="background:#0f766e;"><svg class="ui-ico ui-ico-sm"><use href="#ico-share"/></svg><span class="btn-label" data-ar="مشاركة PDF عبر واتساب" data-en="Share PDF via WhatsApp">مشاركة PDF عبر واتساب</span></button>
+                <button class="btn btn-primary" onclick="shareWhatsApp()" style="background:#15803d;"><svg class="ui-ico ui-ico-sm"><use href="#ico-message"/></svg><span class="btn-label">واتساب</span></button>
+                <button class="btn btn-outline" id="modalPatientWaBtn" onclick="sharePatientDosingWhatsApp()"><svg class="ui-ico ui-ico-sm"><use href="#ico-message"/></svg><span class="btn-label" data-ar="قالب الجرعات (واتساب)" data-en="Dosing Template (WA)">قالب الجرعات (واتساب)</span></button>
+                <button class="btn btn-secondary" onclick="printReport()"><svg class="ui-ico ui-ico-sm"><use href="#ico-print"/></svg><span class="btn-label">طباعة PDF</span></button>
                 <button class="btn btn-outline" onclick="closeReportModal()">إغلاق</button>
             </div>
         </div>
     </div>
 
     <footer class="footer">
-        <p>⚠️ إخلاء مسؤولية طبي | Medical Disclaimer</p>
+        <p class="footer-heading"><svg class="ui-ico ui-ico-sm"><use href="#ico-alert"/></svg><span>إخلاء مسؤولية طبي | Medical Disclaimer</span></p>
         <p class="disclaimer">هذا التطبيق للأغراض التعليمية فقط. لا يغني عن استشارة الطبيب أو الصيدلي.</p>
         <p class="disclaimer">This app is for educational purposes only. Always consult your physician.</p>
-        <p class="disclaimer" style="margin-top:4px; opacity:0.5;">MR.Pharma v18 © 2026 | Free OCR (Tesseract.js) &amp; Offline PDF.js | Offline Ready</p>
+        <p class="disclaimer" style="margin-top:4px; opacity:0.65;">MR.Pharma v18 © 2026 | Free OCR (Tesseract.js) &amp; Offline PDF.js | Offline Ready</p>
         <div class="footer-privacy-actions">
-            <span class="disclaimer" data-ar="🔒 البيانات محفوظة محلياً على جهازك فقط" data-en="🔒 Data stored locally on your device only">🔒 البيانات محفوظة محلياً على جهازك فقط</span>
+            <span class="disclaimer footer-privacy-inline"><svg class="ui-ico ui-ico-xs"><use href="#ico-shield"/></svg><span data-ar="البيانات محفوظة محلياً على جهازك فقط" data-en="Data stored locally on your device only">البيانات محفوظة محلياً على جهازك فقط</span></span>
             <button type="button" id="footerEraseAllDataBtn" class="footer-erase-btn"
                     onclick="eraseAllLocalData()"
-                    data-ar="🗑️ مسح كل بياناتي" data-en="🗑️ Erase All My Data"
+                    data-ar="مسح كل بياناتي" data-en="Erase All My Data"
                     aria-label="مسح كل بياناتي المحلية"
-                    data-aria-ar="مسح كل بياناتي المحلية" data-aria-en="Erase all my local data">🗑️ مسح كل بياناتي</button>
+                    data-aria-ar="مسح كل بياناتي المحلية" data-aria-en="Erase all my local data"><svg class="ui-ico ui-ico-xs"><use href="#ico-trash"/></svg><span class="btn-label">مسح كل بياناتي</span></button>
         </div>
     </footer>
 
@@ -1162,8 +1267,8 @@
                     scope: './',
                     display: 'standalone',
                     display_override: ['standalone', 'minimal-ui'],
-                    background_color: '#1a6fc4',
-                    theme_color: '#1a6fc4',
+                    background_color: '#0f766e',
+                    theme_color: '#0f766e',
                     orientation: 'portrait',
                     icons: logo ? [
                         { src: logo, sizes: '192x192', type: 'image/png', purpose: 'any' },

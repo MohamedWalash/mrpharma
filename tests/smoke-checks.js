@@ -3550,6 +3550,101 @@ function runPharmDSmokeChecks(options) {
         };
     });
 
+    runSafe('step16_clinical_teal_ui_and_ocr_flow', 'contracts', () => {
+        const cs = getComputedStyle(document.documentElement);
+        const primaryVal = (cs.getPropertyValue('--primary') || '').trim().toLowerCase();
+        const tealOk = primaryVal === '#0f766e' || primaryVal === '#14b8a6' || primaryVal === '#be185d' || primaryVal === '#f472b6';
+        const spriteOk = Boolean(document.getElementById('uiIconSprite') && document.querySelectorAll('#uiIconSprite symbol').length >= 30);
+        const splashOk = Boolean(document.getElementById('appSplash'));
+        const headerReportBtn = document.getElementById('headerReportBtn');
+        const headerReportCount = document.getElementById('headerReportCount');
+        const bnav = document.getElementById('mobileBottomNav');
+        const bnavBtns = bnav ? bnav.querySelectorAll('.bnav-btn').length : 0;
+        const progressEl = document.getElementById('globalLabProgressBar');
+        const qcModal = document.getElementById('ocrQuickConfirmModal');
+        const dupOrangeReportBtns = document.querySelectorAll('#dashboard button[onclick*="generateReport"]').length;
+
+        const snapGlobal = globalLabUploadState;
+        const snapMeta = ocrFieldMeta.hormoneTestosterone;
+        const snapValEl = document.getElementById('hormoneTestosterone');
+        const snapVal = snapValEl ? snapValEl.value : '';
+        const snapEdited = snapValEl ? snapValEl.dataset.userEdited : undefined;
+        const snapSummaryHtml = document.getElementById('globalLabUploadSummary') ? document.getElementById('globalLabUploadSummary').innerHTML : '';
+        const snapSummaryClass = document.getElementById('globalLabUploadSummary') ? document.getElementById('globalLabUploadSummary').className : '';
+        const snapLang = currentLang;
+        let flowOk = false;
+        let flowDetail = '';
+        try {
+            if (snapValEl) {
+                snapValEl.value = '17.2';
+                delete snapValEl.dataset.userEdited;
+            }
+            ocrFieldMeta.hormoneTestosterone = {
+                value: 17.2,
+                unit: '',
+                unitStatus: 'unread',
+                unitUnread: true,
+                needsUnitConfirmation: true,
+                unitMismatchSuspected: true,
+                needsReview: true,
+                reviewed: false,
+                fromOcr: true,
+                source: 'ocr'
+            };
+            globalLabUploadState = {
+                fileName: 'synthetic.pdf',
+                filesProcessed: 1,
+                isPdf: true,
+                pagesProcessed: 1,
+                totalPages: 1,
+                appliedFields: ['hormoneTestosterone'],
+                rejectedFields: [],
+                skippedManual: [],
+                byModuleCounts: { thyroid: 1 },
+                unmappedScanLines: [],
+                detectedPatientName: 'Tariq Mansour',
+                patientNameApplied: true,
+                patientNameSkippedManual: false
+            };
+            renderGlobalLabUploadSummary();
+            const successBar = document.querySelector('#globalLabUploadSummary .global-lab-success-bar');
+            const techDetails = document.getElementById('globalLabTechDetails');
+            const techClosed = Boolean(techDetails && techDetails.open === false);
+            const qcOpenedCount = openOcrQuickConfirmSheet('global');
+            const qcOpenOk = Boolean(qcOpenedCount >= 1 && qcModal && qcModal.classList.contains('show'));
+            const blockedBefore = (typeof generateReport === 'function') ? (generateReport() === false) : false;
+            confirmQuickOcrField('hormoneTestosterone');
+            const qcClosedAfter = Boolean(qcModal && !qcModal.classList.contains('show'));
+            flowOk = Boolean(successBar && techClosed && qcOpenOk && blockedBefore && qcClosedAfter);
+            flowDetail = `bar=${Boolean(successBar)}, techClosed=${techClosed}, qcOpen=${qcOpenOk}, blocked=${blockedBefore}, qcClosed=${qcClosedAfter}`;
+        } finally {
+            closeOcrQuickConfirmSheet();
+            if (snapValEl) {
+                snapValEl.value = snapVal;
+                if (snapEdited !== undefined) snapValEl.dataset.userEdited = snapEdited;
+                else delete snapValEl.dataset.userEdited;
+            }
+            if (snapMeta === undefined) delete ocrFieldMeta.hormoneTestosterone;
+            else ocrFieldMeta.hormoneTestosterone = snapMeta;
+            globalLabUploadState = snapGlobal;
+            currentLang = snapLang;
+            const sumEl = document.getElementById('globalLabUploadSummary');
+            if (sumEl) {
+                sumEl.className = snapSummaryClass;
+                sumEl.innerHTML = snapSummaryHtml;
+            }
+            if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
+            closeReportModal();
+            closeAlert();
+        }
+
+        return {
+            pass: tealOk && spriteOk && splashOk && Boolean(headerReportBtn && headerReportCount)
+                && bnavBtns === 4 && Boolean(progressEl && qcModal) && dupOrangeReportBtns === 0 && flowOk,
+            detail: `teal=${tealOk}(${primaryVal}), sprite=${spriteOk}, splash=${splashOk}, hdrReport=${Boolean(headerReportBtn && headerReportCount)}, bnav=${bnavBtns}, dupDashBtns=${dupOrangeReportBtns}, ${flowDetail}`
+        };
+    });
+
     const passed = checks.filter(c => c.pass).length;
     const failed = checks.length - passed;
     const goldenCases = (!(options && options.skipGolden) && typeof window !== 'undefined' && typeof window.runClinicalGoldenCases === 'function')

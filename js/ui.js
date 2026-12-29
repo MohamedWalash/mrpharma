@@ -1264,6 +1264,7 @@ function updateBadge(inputId, badgeType) {
         && getActiveSessionMedications().length > 0) {
         renderMedInteractionSummary();
     }
+    if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
 }
 
 // ===== SAFE STORAGE, THEME & STATUS HELPERS (Offline / Standalone PWA Resilient) =====
@@ -1331,7 +1332,7 @@ function _safeWriteJson(storageOrKind, key, value) {
 
 function syncThemeColorMeta(colorHex) {
     const meta = document.getElementById('themeColorMeta') || document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', colorHex || '#1a6fc4');
+    if (meta) meta.setAttribute('content', colorHex || '#0f766e');
 }
 
 function isStandalonePwa() {
@@ -1371,7 +1372,8 @@ function updateDarkModeToggleUI(isDark) {
     if (!btn) return;
     const dark = typeof isDark === 'boolean' ? isDark : isDarkModeEnabled();
     const isEn = typeof currentLang !== 'undefined' && currentLang === 'en';
-    const iconChar = dark ? '☀️' : '🌙';
+    const iconId = dark ? 'ico-sun' : 'ico-moon';
+    const iconSvg = `<svg class="ui-ico"><use href="#${iconId}"/></svg>`;
     const textOnly = dark
         ? (isEn ? 'Light Mode' : 'وضع نهاري')
         : (isEn ? 'Dark Mode' : 'وضع ليلي');
@@ -1381,10 +1383,10 @@ function updateDarkModeToggleUI(isDark) {
     const iconEl = btn.querySelector('.header-btn-icon');
     const labelEl = btn.querySelector('.header-btn-label');
     if (iconEl && labelEl) {
-        iconEl.textContent = iconChar;
+        iconEl.innerHTML = iconSvg;
         labelEl.textContent = textOnly;
     } else {
-        btn.textContent = `${iconChar} ${textOnly}`;
+        btn.innerHTML = `${iconSvg} <span class="header-btn-label">${_escHtml(textOnly)}</span>`;
     }
     btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
     btn.setAttribute('aria-label', aria);
@@ -1433,31 +1435,35 @@ var GenderModule = (function() {
         const dark = isDarkModeEnabled();
         if (gender === 'female') {
             if (dark) {
-                root.style.setProperty('--primary', '#ec4899');
-                root.style.setProperty('--primary-dark', '#be185d');
-                root.style.setProperty('--primary-light', 'rgba(236, 72, 153, 0.16)');
-                document.body.style.background = 'linear-gradient(135deg, #16111c 0%, #0f172a 100%)';
-                syncThemeColorMeta('#1e1424');
+                root.style.setProperty('--primary', '#f472b6');
+                root.style.setProperty('--primary-dark', '#db2777');
+                root.style.setProperty('--primary-light', 'rgba(244, 114, 182, 0.14)');
+                root.style.setProperty('--primary-ring', 'rgba(244, 114, 182, 0.28)');
+                document.body.style.background = '#0b1120';
+                syncThemeColorMeta('#0b1120');
             } else {
-                root.style.setProperty('--primary', '#d63384');
-                root.style.setProperty('--primary-dark', '#b02a6e');
-                root.style.setProperty('--primary-light', '#fce4ec');
-                document.body.style.background = 'linear-gradient(135deg, #fff0f5 0%, #fce4ec 100%)';
-                syncThemeColorMeta('#d63384');
+                root.style.setProperty('--primary', '#be185d');
+                root.style.setProperty('--primary-dark', '#9d174d');
+                root.style.setProperty('--primary-light', '#fdf2f8');
+                root.style.setProperty('--primary-ring', 'rgba(190, 24, 93, 0.18)');
+                document.body.style.background = '#f8fafc';
+                syncThemeColorMeta('#be185d');
             }
         } else {
             if (dark) {
-                root.style.setProperty('--primary', '#3b82f6');
-                root.style.setProperty('--primary-dark', '#1d4ed8');
-                root.style.setProperty('--primary-light', 'rgba(59, 130, 246, 0.18)');
-                document.body.style.background = 'linear-gradient(135deg, #0b1220 0%, #111827 100%)';
-                syncThemeColorMeta('#0f172a');
+                root.style.setProperty('--primary', '#14b8a6');
+                root.style.setProperty('--primary-dark', '#0d9488');
+                root.style.setProperty('--primary-light', 'rgba(20, 184, 166, 0.14)');
+                root.style.setProperty('--primary-ring', 'rgba(45, 212, 191, 0.25)');
+                document.body.style.background = '#0b1120';
+                syncThemeColorMeta('#0b1120');
             } else {
-                root.style.setProperty('--primary', '#1a6fc4');
-                root.style.setProperty('--primary-dark', '#145a9e');
-                root.style.setProperty('--primary-light', '#e3f2fd');
-                document.body.style.background = 'linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%)';
-                syncThemeColorMeta('#1a6fc4');
+                root.style.setProperty('--primary', '#0f766e');
+                root.style.setProperty('--primary-dark', '#115e59');
+                root.style.setProperty('--primary-light', '#f0fdfa');
+                root.style.setProperty('--primary-ring', 'rgba(15, 118, 110, 0.2)');
+                document.body.style.background = '#f8fafc';
+                syncThemeColorMeta('#0f766e');
             }
         }
     }
@@ -1538,6 +1544,72 @@ function fixNavTop() {
     if (header && nav) nav.style.top = header.offsetHeight + 'px';
 }
 
+function updateHeaderReportBadge() {
+    const countEl = document.getElementById('headerReportCount');
+    const btnEl = document.getElementById('headerReportBtn');
+    if (!countEl && !btnEl) return 0;
+    let count = 0;
+    if (typeof OCR_RANGES !== 'undefined' && OCR_RANGES) {
+        Object.keys(OCR_RANGES).forEach(fid => {
+            const el = document.getElementById(fid);
+            if (!el) return;
+            const raw = String(el.value || '').trim();
+            if (raw === '') return;
+            const num = parseFloat(raw);
+            if (!isNaN(num)) count += 1;
+        });
+    }
+    try {
+        const meds = (typeof getActiveSessionMedications === 'function')
+            ? getActiveSessionMedications()
+            : ((typeof _loadSavedMeds === 'function') ? _loadSavedMeds() : []);
+        if (Array.isArray(meds)) count += meds.length;
+    } catch (e) {}
+    if (countEl) countEl.textContent = String(count);
+    if (btnEl) {
+        btnEl.classList.toggle('has-items', count > 0);
+        const isEn = typeof currentLang !== 'undefined' && currentLang === 'en';
+        btnEl.setAttribute('aria-label', isEn ? `Generate Report (${count})` : `إصدار التقرير (${count})`);
+    }
+    return count;
+}
+
+function dismissAppSplash() {
+    const splash = document.getElementById('appSplash');
+    if (!splash || splash.classList.contains('is-hidden')) return;
+    splash.classList.add('is-hidden');
+}
+
+function syncBottomNavActive(tabKey) {
+    const nav = document.getElementById('mobileBottomNav');
+    if (!nav) return;
+    nav.querySelectorAll('.bnav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bnav === tabKey);
+    });
+}
+
+function navigateBottomTab(tabKey) {
+    if (tabKey === 'calculators') {
+        switchModule('calculators');
+        syncBottomNavActive('calculators');
+    } else if (tabKey === 'medication') {
+        switchModule('medication');
+        syncBottomNavActive('medication');
+    } else if (tabKey === 'reminders') {
+        switchModule('medication');
+        syncBottomNavActive('reminders');
+        setTimeout(() => {
+            const remCard = document.getElementById('remindersCard');
+            if (remCard && typeof remCard.scrollIntoView === 'function') {
+                remCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 60);
+    } else {
+        switchModule('dashboard');
+        syncBottomNavActive('labs');
+    }
+}
+
 function switchModule(moduleId) {
     document.querySelectorAll('.nav-tab').forEach(tab => {
         tab.classList.toggle('active', tab.dataset.module === moduleId);
@@ -1545,6 +1617,9 @@ function switchModule(moduleId) {
     document.querySelectorAll('.module-section').forEach(section => {
         section.classList.toggle('active', section.id === moduleId);
     });
+    if (moduleId === 'calculators') syncBottomNavActive('calculators');
+    else if (moduleId === 'medication') syncBottomNavActive('medication');
+    else syncBottomNavActive('labs');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -2841,6 +2916,7 @@ function renderSavedMeds() {
     if (saved.length === 0) {
         container.innerHTML = `<p style="color: var(--gray); text-align: center;">${currentLang==='en'?'No saved medications':'لا توجد أدوية محفوظة'}</p>`;
         renderMedInteractionSummary();
+        if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
         return;
     }
 
@@ -2856,13 +2932,14 @@ function renderSavedMeds() {
                 <p>${_escHtml(dose || '')} | ${_escHtml(timing || '')}</p>
             </div>
             <div class="medication-actions">
-                <button class="btn-icon" style="background: var(--danger); color: white;" onclick="deleteMed(${index})" title="${isEn ? 'Remove medication' : 'حذف الدواء'}">🗑️</button>
+                <button class="btn-icon" style="background: var(--danger); color: white;" onclick="deleteMed(${index})" title="${isEn ? 'Remove medication' : 'حذف الدواء'}" aria-label="${isEn ? 'Remove medication' : 'حذف الدواء'}"><svg class="ui-ico ui-ico-sm"><use href="#ico-trash"/></svg></button>
             </div>
         </div>`;
     });
 
     container.innerHTML = html;
     renderMedInteractionSummary();
+    if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
 }
 
 function deleteMed(index) {
@@ -3371,7 +3448,7 @@ function renderReminders() {
             </div>
             <div style="display:flex; align-items:center; gap:10px;">
                 <div class="reminder-time" dir="ltr" style="unicode-bidi:isolate;">${_escHtml(rem.time || '')}</div>
-                <button type="button" class="btn-icon" style="background: var(--danger); color: white;" onclick="deleteReminder(${index})" title="${isEn ? 'Remove reminder' : 'حذف التنبيه'}">🗑️</button>
+                <button type="button" class="btn-icon" style="background: var(--danger); color: white;" onclick="deleteReminder(${index})" title="${isEn ? 'Remove reminder' : 'حذف التنبيه'}" aria-label="${isEn ? 'Remove reminder' : 'حذف التنبيه'}"><svg class="ui-ico ui-ico-sm"><use href="#ico-trash"/></svg></button>
             </div>
         </div>`;
     });
@@ -3593,6 +3670,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // 6. Initialize gender selection & theme cleanly + run immediate same-day reminder catch-up
     checkGenderOnLoad();
     if (typeof checkReminders === 'function') checkReminders();
+    if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
+    requestAnimationFrame(() => dismissAppSplash());
+    setTimeout(dismissAppSplash, 2500);
 
     // 7. Register Service Worker safely on http(s)/secure contexts only (skipped cleanly on file://)
     if (document.readyState === 'complete') {
@@ -3884,8 +3964,12 @@ function applyLanguage(lang) {
 
     // ── ALL elements with data-ar / data-en attributes
     //    Covers: nav tabs, dashboard cards h3/p, buttons, labels, spans
+    //    Preserves sibling <svg> icons when a direct .btn-label child exists
     document.querySelectorAll('[data-ar][data-en]').forEach(el => {
-        el.textContent = isEn ? el.dataset.en : el.dataset.ar;
+        const txt = isEn ? el.dataset.en : el.dataset.ar;
+        const lblTarget = el.querySelector(':scope > .btn-label');
+        if (lblTarget) lblTarget.textContent = txt;
+        else el.textContent = txt;
     });
     document.querySelectorAll('optgroup[data-label-ar][data-label-en]').forEach(el => {
         el.label = isEn ? el.dataset.labelEn : el.dataset.labelAr;
@@ -3915,8 +3999,16 @@ function applyLanguage(lang) {
     const printBtnEl  = document.querySelector('button[onclick="printReport()"]');
     const closeBtnEls = document.querySelectorAll('#reportModal .modal-footer button[onclick="closeReportModal()"]');
     if (modalTitle)  modalTitle.textContent   = L.reportTitle;
-    if (waBtnEl)     waBtnEl.textContent      = L.waBtn;
-    if (printBtnEl)  printBtnEl.textContent   = L.printBtn;
+    if (waBtnEl) {
+        const waLbl = waBtnEl.querySelector(':scope > .btn-label');
+        if (waLbl) waLbl.textContent = L.waBtn;
+        else waBtnEl.textContent = L.waBtn;
+    }
+    if (printBtnEl) {
+        const printLbl = printBtnEl.querySelector(':scope > .btn-label');
+        if (printLbl) printLbl.textContent = L.printBtn;
+        else printBtnEl.textContent = L.printBtn;
+    }
     closeBtnEls.forEach(b => b.textContent = L.closeBtn);
 
     // ── Footer disclaimers
@@ -3926,6 +4018,7 @@ function applyLanguage(lang) {
 
     // ── Refresh dynamic bilingual UI pieces (badges, saved meds, reminders, active drug info, open report/cycle)
     if (typeof updateDarkModeToggleUI === 'function') updateDarkModeToggleUI();
+    if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
     if (typeof syncUricGenderUI === 'function') syncUricGenderUI();
     if (typeof syncCalculatorGenderNote === 'function') syncCalculatorGenderNote();
     if (typeof syncLiquidDoseInputLabels === 'function') syncLiquidDoseInputLabels();
@@ -3933,6 +4026,10 @@ function applyLanguage(lang) {
     if (typeof refreshAllBadges === 'function') refreshAllBadges();
     if (typeof refreshAllOcrNotices === 'function') refreshAllOcrNotices();
     if (typeof renderGlobalLabUploadSummary === 'function') renderGlobalLabUploadSummary();
+    const qcModalEl = document.getElementById('ocrQuickConfirmModal');
+    if (qcModalEl && qcModalEl.classList.contains('show') && typeof renderOcrQuickConfirmSheet === 'function') {
+        renderOcrQuickConfirmSheet();
+    }
     if (typeof renderSavedMeds === 'function') renderSavedMeds();
     if (typeof renderReminders === 'function') renderReminders();
     const medDrugEl = document.getElementById('medDrug');
@@ -4029,6 +4126,7 @@ function resetApp() {
     // 1. Close modals/overlays & clear draft report / print containers
     closeReportModal();
     closeAlert();
+    if (typeof closeOcrQuickConfirmSheet === 'function') closeOcrQuickConfirmSheet();
     const reportBody = document.getElementById('reportBody');
     if (reportBody) reportBody.innerHTML = '';
     const printContainer = document.getElementById('printReportContainer');
@@ -4145,6 +4243,7 @@ function resetApp() {
     // 8. Re-apply persisted language & refresh interaction summary cleanly
     applyLanguage(currentLang);
     if (typeof renderMedInteractionSummary === 'function') renderMedInteractionSummary();
+    if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
 
     // 9. Re-open gender selection modal & return to dashboard
     checkGenderOnLoad(true);
