@@ -4,6 +4,14 @@ All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this f
 
 ## [Unreleased] — 2026-12-29
 
+### Extract Clinical Calculators Module to `js/calculators.js` (Step 11 — Modularization Phase 1)
+- **Strictly Structural Refactor (`js/calculators.js`, `index.html`):** Extracted all Clinical Calculators logic verbatim from `index.html` into `./js/calculators.js` (`108,830` bytes, `1,836` lines), reducing `index.html` by **`120,530` bytes** and **`1,815` lines** (`1,025,634` → `905,104` bytes; `16,306` → `14,491` lines) with zero changes to clinical logic, formulas, DOM IDs, UI wording, CSS, `data/clinical-rules.js`, or `tests/golden-cases.js`:
+  - State & presets (`var` globals): `CALC_INPUT_IDS`, `activeCalculatorResults`, `liquidDoseWeightEstimateMeta`, `LIQUID_DOSE_PRESETS` (14 presets).
+  - 5 pure calculation functions: `calculateLiquidDoseMetrics`, `calculateChildWeightForAge`, `calculateBmiMetrics`, `calculateRenalFunction`, `calculateCorrectedCalciumMetrics`.
+  - 18 UI, summary, safety-guard & transfer functions: `buildChemCalcTransferBarHtml`, `syncChemCalcTransferBar`, `transferChemistryToCalculators`, `collectActiveCalculatorSummary`, `buildActiveCalculatorSummaryHtml`, `syncCalculatorGenderNote`, `runRenalCalculator`, `runBmiCalculator`, `runCorrectedCalciumCalculator`, `syncLiquidDoseInputLabels`, `applyLiquidDosePreset`, `runLiquidDoseCalculator`, `syncLiquidWeightEstimatedBadge`, `clearLiquidWeightEstimateGuard`, `handleLiquidWeightManualEdit`, `scrollToBmiFromChildEstimator`, `runChildWeightEstimator`, `transferChildWeightEstimateToLiquidDose`.
+- **Load Order & Offline PWA Cache (`index.html`, `sw.js`):** Loaded `./js/calculators.js` synchronously right after `./data/clinical-rules.js`, added `'./js/calculators.js'` to `CORE_ASSETS`, and bumped `CORE_CACHE` and `RUNTIME_CACHE` from `v18.8` → **`v18.9`**.
+- **Regression Test & CI (`tests/smoke-checks.js`, `.github/workflows/smoke-tests.yml`):** Added `step11_calculators_module_extracted` (**67 → 68** smoke checks; golden cases remain **56/56**) and raised the CI minimum smoke-check threshold to **`68`**.
+
 ### WHO Child Weight-for-Age Estimator with Dosing Safety Guard (Step 10)
 - **Official WHO Reference Tables (`data/clinical-rules.js`):** Added `WHO_CHILD_WEIGHT_FOR_AGE` (exposed on `window.PHARMD_CLINICAL_RULES`, tagged `source: 'WHO Child Growth Standards (0–5y, 2006) & WHO Growth Reference (5–10y, 2007)'`, `lastReviewed: '2026-12'`) containing `p15`, `p50` (median), and `p85` values in `kg` across 41 anchor ages per sex (monthly `0–24m`, then 6-month intervals to `120m`) with linear interpolation for intermediate months:
   - Verified anchors (`p15 / p50 / p85 kg`): Newborn `0m` Male `2.9 / 3.3 / 3.9`, Female `2.8 / 3.2 / 3.7`; `1y (12m)` Male `8.6 / 9.6 / 10.8`, Female `7.9 / 8.9 / 10.2`; `5y (60m)` Male `16.0 / 18.3 / 21.1`, Female `15.7 / 18.2 / 21.3`; `10y (120m)` Male `26.6 / 31.2 / 37.3`, Female `26.9 / 31.9 / 38.5`.

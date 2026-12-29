@@ -3342,6 +3342,43 @@ function runPharmDSmokeChecks(options) {
         }
     });
 
+    runSafe('step11_calculators_module_extracted', 'contracts', () => {
+        const scriptTag = Boolean(document.querySelector('script[src="./js/calculators.js"]'));
+        const pureFns = [
+            'calculateLiquidDoseMetrics',
+            'calculateChildWeightForAge',
+            'calculateBmiMetrics',
+            'calculateRenalFunction',
+            'calculateCorrectedCalciumMetrics'
+        ];
+        const uiFns = [
+            'syncLiquidDoseInputLabels',
+            'applyLiquidDosePreset',
+            'runLiquidDoseCalculator',
+            'runChildWeightEstimator',
+            'transferChildWeightEstimateToLiquidDose',
+            'runBmiCalculator',
+            'runRenalCalculator',
+            'runCorrectedCalciumCalculator',
+            'syncChemCalcTransferBar',
+            'transferChemistryToCalculators',
+            'collectActiveCalculatorSummary'
+        ];
+        const missingPure = pureFns.filter(name => typeof window[name] !== 'function');
+        const missingUi = uiFns.filter(name => typeof window[name] !== 'function');
+        const presetsOk = Boolean(window.LIQUID_DOSE_PRESETS && typeof window.LIQUID_DOSE_PRESETS === 'object' && Object.keys(window.LIQUID_DOSE_PRESETS).length === 14);
+        const sanityOk = missingPure.length === 0
+            && Boolean(window.calculateLiquidDoseMetrics({ preset: 'paracetamol_120', weightKg: 16, doseMgPerKg: 15, strengthMg: 120, strengthUnit: 'mg/5mL', dosesPerDay: 4 }))
+            && Boolean(window.calculateChildWeightForAge({ years: 5, months: 0, sex: 'male' }))
+            && Boolean(window.calculateBmiMetrics({ weightKg: 70, height: 175, heightUnit: 'cm' }))
+            && Boolean(window.calculateRenalFunction({ age: 50, sex: 'male', scr: 1.0, scrUnit: 'mg/dL', weightKg: 70 }))
+            && Boolean(window.calculateCorrectedCalciumMetrics({ totalCa: 8.0, albumin: 3.0, albuminUnit: 'g/dL' }));
+        return {
+            pass: scriptTag && missingPure.length === 0 && missingUi.length === 0 && presetsOk && sanityOk,
+            detail: `scriptTag=${scriptTag}, missingPure=[${missingPure.join(',')}], missingUi=[${missingUi.join(',')}], presets=${presetsOk}, sanity=${sanityOk}`
+        };
+    });
+
     const passed = checks.filter(c => c.pass).length;
     const failed = checks.length - passed;
     const goldenCases = (!(options && options.skipGolden) && typeof window !== 'undefined' && typeof window.runClinicalGoldenCases === 'function')
