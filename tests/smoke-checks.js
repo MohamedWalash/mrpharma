@@ -3379,6 +3379,56 @@ function runPharmDSmokeChecks(options) {
         };
     });
 
+    runSafe('step12_ocr_module_extracted', 'contracts', () => {
+        const scriptTag = Boolean(document.querySelector('script[src="./js/ocr.js"]'));
+        const requiredFns = [
+            'parseLabText',
+            'parseLabTextDetailed',
+            'extractLabTextFromPdf',
+            'handleGlobalLabFileUpload',
+            'handleOCR',
+            'loadPdfJs',
+            'preprocessImageForOcr',
+            'detectOcrDroppedDecimalSuspicion',
+            'detectTrailingStandaloneUnitForBlock',
+            'pairSplitCbcColumnsFallback',
+            'safeSetOcrValue',
+            'extractPatientNameFromLabText',
+            'isFieldUnitUnread',
+            'isFieldUnitUnverifiedBlocked',
+            'buildSuggestedUnitConvertBtnHtml',
+            'applySuggestedOcrUnitConversion',
+            'buildOcrSplitReviewHtml',
+            'renderOcrSplitReview',
+            'toggleOcrSplitDrawer',
+            'openOcrSplitReview'
+        ];
+        const missingFns = requiredFns.filter(name => typeof window[name] !== 'function');
+        const globalsOk = Boolean(window.ocrFieldMeta && typeof window.ocrFieldMeta === 'object')
+            && window.MAX_PDF_PAGES === 20
+            && window.MAX_LAB_UPLOAD_BYTES === 20 * 1024 * 1024;
+        const parseSimple = missingFns.length === 0
+            ? window.parseLabText('Total Cholesterol: 185 mg/dL', OCR_KEYWORDS.lipid)
+            : {};
+        const parseDetailed = missingFns.length === 0
+            ? window.parseLabTextDetailed('Hb: 13.8 g/dL', OCR_KEYWORDS.anemia)
+            : null;
+        const blockedCheck = missingFns.length === 0
+            ? window.isFieldUnitUnverifiedBlocked('__nonexistent_field__') === false
+            : false;
+        const splitHtml = missingFns.length === 0
+            ? window.buildOcrSplitReviewHtml({ module: 'lipid', rawText: 'Total Cholesterol: 185 mg/dL', matchedFields: {}, unmatchedLines: [], excludedLines: [], timestamp: Date.now() }, true)
+            : '';
+        const sanityOk = Boolean(parseSimple && parseSimple.lipidTotal === 185)
+            && Boolean(parseDetailed && parseDetailed.values && parseDetailed.values.anemiaHb === 13.8)
+            && blockedCheck
+            && typeof splitHtml === 'string';
+        return {
+            pass: scriptTag && missingFns.length === 0 && globalsOk && sanityOk,
+            detail: `scriptTag=${scriptTag}, missingFns=[${missingFns.join(',')}], globals=${globalsOk}, sanity=${sanityOk}`
+        };
+    });
+
     const passed = checks.filter(c => c.pass).length;
     const failed = checks.length - passed;
     const goldenCases = (!(options && options.skipGolden) && typeof window !== 'undefined' && typeof window.runClinicalGoldenCases === 'function')
