@@ -1507,6 +1507,7 @@ var GenderModule = (function() {
                 root.style.setProperty('--primary-dark', '#db2777');
                 root.style.setProperty('--primary-light', 'rgba(244, 114, 182, 0.14)');
                 root.style.setProperty('--primary-ring', 'rgba(244, 114, 182, 0.28)');
+                root.style.setProperty('--header-accent-end', '#831843');
                 document.body.style.background = '#0b1120';
                 syncThemeColorMeta('#0b1120');
             } else {
@@ -1514,6 +1515,7 @@ var GenderModule = (function() {
                 root.style.setProperty('--primary-dark', '#9d174d');
                 root.style.setProperty('--primary-light', '#fdf2f8');
                 root.style.setProperty('--primary-ring', 'rgba(190, 24, 93, 0.18)');
+                root.style.setProperty('--header-accent-end', '#9d174d');
                 document.body.style.background = '#f8fafc';
                 syncThemeColorMeta('#be185d');
             }
@@ -1523,6 +1525,7 @@ var GenderModule = (function() {
                 root.style.setProperty('--primary-dark', '#0d9488');
                 root.style.setProperty('--primary-light', 'rgba(20, 184, 166, 0.14)');
                 root.style.setProperty('--primary-ring', 'rgba(45, 212, 191, 0.25)');
+                root.style.setProperty('--header-accent-end', '#115e59');
                 document.body.style.background = '#0b1120';
                 syncThemeColorMeta('#0b1120');
             } else {
@@ -1530,6 +1533,7 @@ var GenderModule = (function() {
                 root.style.setProperty('--primary-dark', '#115e59');
                 root.style.setProperty('--primary-light', '#f0fdfa');
                 root.style.setProperty('--primary-ring', 'rgba(15, 118, 110, 0.2)');
+                root.style.setProperty('--header-accent-end', '#0284c7');
                 document.body.style.background = '#f8fafc';
                 syncThemeColorMeta('#0f766e');
             }
