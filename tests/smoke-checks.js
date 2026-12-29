@@ -3463,6 +3463,60 @@ function runPharmDSmokeChecks(options) {
         };
     });
 
+    runSafe('step14_ui_module_extracted', 'contracts', () => {
+        const expectedScripts = [
+            './data/clinical-rules.js',
+            './js/calculators.js',
+            './js/ocr.js',
+            './js/reports.js',
+            './js/ui.js'
+        ];
+        const missingScripts = expectedScripts.filter(src => !document.querySelector(`script[src="${src}"]`));
+        const requiredFns = [
+            'applyLanguage',
+            'makeGauge',
+            'updateBadge',
+            'refreshAllBadges',
+            'resetApp',
+            'startNewPatientSession',
+            'eraseAllLocalData',
+            'evaluateMedicationInteractions',
+            'evaluateLabMedicationAlerts',
+            'buildLabMedAlertsHtml',
+            '_escHtml',
+            'formatBidiSafeHtml',
+            'getEffectiveGender',
+            'getGenderRanges',
+            'analyzeLipids',
+            'analyzeDiabetes',
+            'analyzeAnemia',
+            'analyzeUric',
+            'analyzeThyroid',
+            'analyzeVitaminD',
+            'analyzeChemistry',
+            'addReminder',
+            'renderReminders',
+            'buildPrivateReminderNotification'
+        ];
+        const missingFns = requiredFns.filter(name => typeof window[name] !== 'function');
+        const globalsOk = (window.currentLang === 'ar' || window.currentLang === 'en')
+            && Boolean(window.SELECT_DEFAULTS && typeof window.SELECT_DEFAULTS === 'object')
+            && Boolean(window.EXTERNAL_LIB_CONFIG && typeof window.EXTERNAL_LIB_CONFIG === 'object')
+            && Boolean(window.GenderModule && typeof window.GenderModule === 'object')
+            && Boolean(window.medicationDB && typeof window.medicationDB === 'object')
+            && Boolean(window.INPUT_BADGE_MAP && typeof window.INPUT_BADGE_MAP === 'object');
+        const sanityOk = missingFns.length === 0
+            && window._escHtml('<x>') === '&lt;x&gt;'
+            && typeof window.makeGauge(100, 0, 200, 120, 160, 'mg/dL', 'Test', 'high_bad') === 'string'
+            && Array.isArray((window.evaluateMedicationInteractions([]) || {}).activeMeds)
+            && Array.isArray((window.evaluateLabMedicationAlerts([], {}) || {}).alerts)
+            && Boolean((window.buildPrivateReminderNotification(true) || {}).title);
+        return {
+            pass: missingScripts.length === 0 && missingFns.length === 0 && globalsOk && sanityOk,
+            detail: `missingScripts=[${missingScripts.join(',')}], missingFns=[${missingFns.join(',')}], globals=${globalsOk}, sanity=${sanityOk}`
+        };
+    });
+
     const passed = checks.filter(c => c.pass).length;
     const failed = checks.length - passed;
     const goldenCases = (!(options && options.skipGolden) && typeof window !== 'undefined' && typeof window.runClinicalGoldenCases === 'function')
