@@ -4,6 +4,11 @@ All notable changes to **MR.Pharma (PharmD Smart Hub)** are documented in this f
 
 ## [Unreleased] — 2026-12-29
 
+### Extract Inline CSS to `css/styles.css` (Step 15 — Pure Structural Refactor)
+- **Strictly Structural Refactor (`css/styles.css`, `index.html`):** Extracted all inline `<style>` rules verbatim from `index.html` into `./css/styles.css` (`72,637` bytes, `2,693` lines) linked via `<link rel="stylesheet" href="./css/styles.css">`, reducing `index.html` by **`92,677` bytes** and **`2,689` lines** (`198,760` → **`106,083` bytes**; `3,875` → **`1,186` lines** — cumulative **`-89.7%` size / `-92.7%` lines** from Step 10 baseline). Zero visual, color, layout, typography, DOM ID, or JS changes.
+- **Offline PWA Cache (`sw.js`):** Added `'./css/styles.css'` to `CORE_ASSETS`, extended the SPA HTML-poisoning guard to `.css`, and bumped `CORE_CACHE` and `RUNTIME_CACHE` from `v19.2` → **`v19.3`**.
+- **Tests & CI (`tests/smoke-checks.js`, `.github/workflows/smoke-tests.yml`):** Updated `dark_mode_theme_contract` to inspect same-origin `document.styleSheets` alongside inline `<style>` tags (preserving all dark-mode token and `@media print` reset checks), added `step15_styles_css_extracted` (**71 → 72** smoke checks; golden cases remain **56/56**), and raised the CI minimum smoke-check threshold to **`72`**.
+
 ### Extract Core UI, Analyzers & Session Engine to `js/ui.js` (Step 14 — Modularization Phase 4, Final)
 - **Strictly Structural Refactor (`js/ui.js`, `index.html`):** Extracted all remaining inline application JavaScript verbatim from `index.html` into `./js/ui.js` (`262,194` bytes, `4,260` lines), reducing `index.html` by **`292,945` bytes** and **`4,254` lines** (`491,705` → **`198,760` bytes**; `8,129` → **`3,875` lines**). Total cumulative reduction across Phases 1–4 from Step 10 baseline (`1,025,634` bytes / `16,306` lines): **`-826,874` bytes (`-80.6%`) / `-12,431` lines (`-76.2%`)**.
   - **20** top-level `var` globals (`medicationDB`, `thyroidMedicationAdvice`, `predefinedResponses`, `PATIENT_REC_LABEL`, `INPUT_BADGE_MAP`, `LAB_UNIT_PREFS_STORAGE_KEY`, `_statusToastTimer`, `userGender`, `GenderModule`, `_analyzeGuard`, `CLINICAL`, `savedMeds`, `_reminderLastTriggered`, `REMINDER_CATCHUP_GRACE_MINUTES`, `EXTERNAL_LIB_CONFIG`, `_externalLibLoadedFrom`, `currentLang`, `LANG`, `SELECT_DEFAULTS`, `LAB_RESULT_CONTENT_IDS`).

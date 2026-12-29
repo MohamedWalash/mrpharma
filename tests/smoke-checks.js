@@ -960,13 +960,25 @@ function runPharmDSmokeChecks(options) {
         const currentState = isDarkModeEnabled();
         const ariaPressed = btn ? btn.getAttribute('aria-pressed') : null;
         const ariaAligned = (ariaPressed === (currentState ? 'true' : 'false'));
-        const styleText = Array.from(document.querySelectorAll('style')).map(s => s.textContent || '').join('\n');
+        const sheetTexts = [];
+        try {
+            Array.from(document.styleSheets || []).forEach(sheet => {
+                try {
+                    const rules = sheet.cssRules;
+                    if (rules && rules.length) {
+                        sheetTexts.push(Array.from(rules).map(r => r.cssText || '').join('\n'));
+                    }
+                } catch (e) {}
+            });
+        } catch (e) {}
+        const inlineStyleTexts = Array.from(document.querySelectorAll('style')).map(s => s.textContent || '');
+        const styleText = sheetTexts.concat(inlineStyleTexts).join('\n');
         const cssTokensOk = styleText.includes('html[data-theme="dark"]')
             && styleText.includes('--bg-card')
             && styleText.includes('--bg-surface')
             && styleText.includes('--text-main')
             && styleText.includes('--border-color');
-        const printLightResetOk = /@media print[\s\S]*html\[data-theme="dark"\][\s\S]*background:\s*#ffffff/i.test(styleText);
+        const printLightResetOk = /@media print[\s\S]*html\[data-theme="dark"\][\s\S]*background(?:-color)?:\s*(?:#ffffff|rgb\(255,\s*255,\s*255\))/i.test(styleText);
 
         return {
             pass: Boolean(btn) && fnsOk && ariaAligned && cssTokensOk && printLightResetOk,
@@ -3514,6 +3526,27 @@ function runPharmDSmokeChecks(options) {
         return {
             pass: missingScripts.length === 0 && missingFns.length === 0 && globalsOk && sanityOk,
             detail: `missingScripts=[${missingScripts.join(',')}], missingFns=[${missingFns.join(',')}], globals=${globalsOk}, sanity=${sanityOk}`
+        };
+    });
+
+    runSafe('step15_styles_css_extracted', 'contracts', () => {
+        const linkEl = document.querySelector('link[rel="stylesheet"][href="./css/styles.css"]');
+        const inlineStyleCount = document.querySelectorAll('style').length;
+        let rulesCount = 0;
+        let sheetFound = false;
+        try {
+            Array.from(document.styleSheets || []).forEach(sheet => {
+                if (sheet && typeof sheet.href === 'string' && sheet.href.includes('css/styles.css')) {
+                    sheetFound = true;
+                    try {
+                        rulesCount = sheet.cssRules ? sheet.cssRules.length : 0;
+                    } catch (e) {}
+                }
+            });
+        } catch (e) {}
+        return {
+            pass: Boolean(linkEl) && sheetFound && rulesCount > 50 && inlineStyleCount === 0,
+            detail: `link=${Boolean(linkEl)}, sheetFound=${sheetFound}, rules=${rulesCount}, inlineStyles=${inlineStyleCount}`
         };
     });
 

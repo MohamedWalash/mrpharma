@@ -5,13 +5,14 @@
  * - Local ./vendor/ & same-origin static assets: Stale-While-Revalidate (instant offline load, no CDN wait)
  * - Approved CDN libraries (Tesseract.js, jsPDF, html2canvas, PDF.js): Cache-first fallback with runtime caching
  */
-const CORE_CACHE = 'pharmd-smart-hub-v19.2';
-const RUNTIME_CACHE = 'pharmd-smart-hub-runtime-v19.2';
+const CORE_CACHE = 'pharmd-smart-hub-v19.3';
+const RUNTIME_CACHE = 'pharmd-smart-hub-runtime-v19.3';
 const ALLOWED_CACHES = [CORE_CACHE, RUNTIME_CACHE];
 
 const CORE_ASSETS = [
   './',
   './index.html',
+  './css/styles.css',
   './data/clinical-rules.js',
   './js/calculators.js',
   './js/ocr.js',
@@ -59,8 +60,8 @@ async function isValidResponseForUrl(assetUrl, response) {
   } catch (e) {
     pathname = String(assetUrl || '').toLowerCase();
   }
-  // Prevent SPA HTML fallbacks from poisoning cached .js or .json entries
-  if ((pathname.endsWith('.js') || pathname.endsWith('.json') || pathname.endsWith('.png')) && ct.includes('text/html')) {
+  // Prevent SPA HTML fallbacks from poisoning cached .js, .css, .json, or .png entries
+  if ((pathname.endsWith('.js') || pathname.endsWith('.css') || pathname.endsWith('.json') || pathname.endsWith('.png')) && ct.includes('text/html')) {
     return false;
   }
   // Prevent auto-generated directory listings from poisoning cached app-shell HTML
