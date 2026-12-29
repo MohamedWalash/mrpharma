@@ -206,6 +206,7 @@ function syncReportPatientName(val, source) {
             }
         }
     }
+    if (typeof syncPatientNameChipUI === 'function') syncPatientNameChipUI();
 }
 
 function getReportExportMetadata(reportData, medEval, isEn, nowDate) {

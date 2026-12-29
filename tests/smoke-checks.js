@@ -1777,7 +1777,7 @@ function runPharmDSmokeChecks(options) {
         const eraseReadyOk = typeof eraseAllLocalData === 'function'
             && Boolean(eraseBtn && eraseBtn.dataset.ar && eraseBtn.dataset.en)
             && Boolean(privacyNotice && privacyNotice.dataset.ar && privacyNotice.dataset.en);
-        const badgeOk = Boolean(versionBadge && versionBadge.textContent.trim() === 'v18');
+        const badgeOk = Boolean(versionBadge && /^v20(\.\d+)?$/.test(versionBadge.textContent.trim()));
 
         return {
             pass: eraseReadyOk && waConfirmOk && zoomOk && unboundLabels.length === 0 && unitSelectsOk && badgeOk,
@@ -3642,6 +3642,80 @@ function runPharmDSmokeChecks(options) {
             pass: tealOk && spriteOk && splashOk && Boolean(headerReportBtn && headerReportCount)
                 && bnavBtns === 4 && Boolean(progressEl && qcModal) && dupOrangeReportBtns === 0 && flowOk,
             detail: `teal=${tealOk}(${primaryVal}), sprite=${spriteOk}, splash=${splashOk}, hdrReport=${Boolean(headerReportBtn && headerReportCount)}, bnav=${bnavBtns}, dupDashBtns=${dupOrangeReportBtns}, ${flowDetail}`
+        };
+    });
+
+    runSafe('step17_v20_native_home_and_identity', 'contracts', () => {
+        const versionBadge = document.getElementById('appVersionBadge');
+        const badgeOk = Boolean(versionBadge && versionBadge.textContent.trim() === 'v20');
+        const noOuterCardOk = document.querySelector('#dashboard > .card') === null;
+        const welcomeEl = document.getElementById('homeWelcomeGreeting');
+        const welcomeOk = Boolean(
+            welcomeEl
+            && /أهلاً بيك في مستر فارما/.test(welcomeEl.dataset.ar || welcomeEl.textContent || '')
+            && /MR\.Pharma/.test(welcomeEl.dataset.en || '')
+        );
+        const genderBar = document.getElementById('homeGenderBar');
+        const maleBtn = document.getElementById('homeGenderMaleBtn');
+        const femaleBtn = document.getElementById('homeGenderFemaleBtn');
+        const genderModal = document.getElementById('genderModal');
+        const chipBtn = document.getElementById('patientNameChipBtn');
+        const chipWrap = document.getElementById('patientNameInputWrap');
+        const dashName = document.getElementById('reportPatientName');
+        const tintOk = ['cat-teal', 'cat-amber', 'cat-rose', 'cat-sky']
+            .every(cls => document.querySelectorAll('#dashboard .dashboard-card.' + cls).length > 0);
+
+        const snapGender = userGender;
+        const snapSavedGender = (function() { try { return sessionStorage.getItem('pharmGender'); } catch (e) { return null; } })();
+        const snapActiveMod = (document.body && document.body.dataset) ? document.body.dataset.activeModule : 'dashboard';
+        const snapName = dashName ? dashName.value : '';
+        const snapModalHidden = genderModal ? genderModal.classList.contains('hidden') : true;
+
+        let lightGenderOk = false;
+        let chipSyncOk = false;
+        let modDatasetOk = false;
+        try {
+            userGender = null;
+            try { sessionStorage.removeItem('pharmGender'); } catch (e) {}
+            GenderModule.init(false);
+            const nonBlockingOk = Boolean(genderModal && genderModal.classList.contains('hidden'));
+            selectGender('female');
+            const femActive = Boolean(femaleBtn && femaleBtn.classList.contains('active') && femaleBtn.getAttribute('aria-pressed') === 'true');
+            selectGender('male');
+            const maleActive = Boolean(maleBtn && maleBtn.classList.contains('active') && maleBtn.getAttribute('aria-pressed') === 'true');
+            lightGenderOk = nonBlockingOk && femActive && maleActive && Boolean(genderBar);
+
+            syncReportPatientName('Tariq Mansour', 'ocr');
+            const lbl = document.getElementById('patientNameChipLabel');
+            const filledOk = Boolean(lbl && lbl.textContent.trim() === 'Tariq Mansour' && chipBtn && chipBtn.classList.contains('has-name'));
+            syncReportPatientName('', 'clear');
+            syncPatientNameChipUI(true);
+            const clearedOk = Boolean(lbl && chipBtn && !chipBtn.classList.contains('has-name') && chipWrap && chipWrap.hasAttribute('hidden'));
+            chipSyncOk = filledOk && clearedOk;
+
+            switchModule('lipids');
+            const lipidsSet = Boolean(document.body && document.body.dataset && document.body.dataset.activeModule === 'lipids');
+            switchModule('dashboard');
+            const dashRestored = Boolean(document.body && document.body.dataset && document.body.dataset.activeModule === 'dashboard');
+            modDatasetOk = lipidsSet && dashRestored;
+        } finally {
+            userGender = snapGender;
+            try {
+                if (snapSavedGender === 'male' || snapSavedGender === 'female') sessionStorage.setItem('pharmGender', snapSavedGender);
+                else sessionStorage.removeItem('pharmGender');
+            } catch (e) {}
+            if (snapGender === 'male' || snapGender === 'female') selectGender(snapGender);
+            else GenderModule.resetTheme();
+            if (genderModal) genderModal.classList.toggle('hidden', snapModalHidden);
+            syncReportPatientName(snapName, 'clear');
+            syncPatientNameChipUI(true);
+            if (snapActiveMod && snapActiveMod !== 'dashboard') switchModule(snapActiveMod);
+            else switchModule('dashboard');
+        }
+
+        return {
+            pass: badgeOk && noOuterCardOk && welcomeOk && tintOk && lightGenderOk && chipSyncOk && modDatasetOk,
+            detail: `badge=${badgeOk}, noOuterCard=${noOuterCardOk}, welcome=${welcomeOk}, tints=${tintOk}, lightGender=${lightGenderOk}, chipSync=${chipSyncOk}, modDataset=${modDatasetOk}`
         };
     });
 

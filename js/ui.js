@@ -379,12 +379,80 @@ function syncDefaultGenderNotices() {
     const banner = (typeof document !== 'undefined') ? document.getElementById('defaultGenderNotice') : null;
     if (!banner) return;
     const isEn = typeof currentLang !== 'undefined' && currentLang === 'en';
-    if (isUsingDefaultGender(false)) {
+    const activeMod = (document.body && document.body.dataset && document.body.dataset.activeModule) || 'dashboard';
+    // On Home, the compact inline #homeGenderBar already prompts cleanly without duplicating a second amber banner
+    if (isUsingDefaultGender(false) && activeMod !== 'dashboard') {
         banner.style.display = 'flex';
         banner.innerHTML = `<span>⚠️ ${_escHtml(getDefaultGenderNoticeText(isEn))}</span><button type="button" class="default-gender-btn" onclick="checkGenderOnLoad(true)">${_escHtml(isEn ? '👤 Select Gender' : '👤 تحديد الجنس')}</button>`;
     } else {
         banner.style.display = 'none';
         banner.innerHTML = '';
+    }
+}
+
+function syncHomeGenderBar() {
+    const bar = (typeof document !== 'undefined') ? document.getElementById('homeGenderBar') : null;
+    const maleBtn = (typeof document !== 'undefined') ? document.getElementById('homeGenderMaleBtn') : null;
+    const femaleBtn = (typeof document !== 'undefined') ? document.getElementById('homeGenderFemaleBtn') : null;
+    const promptEl = (typeof document !== 'undefined') ? document.getElementById('homeGenderPrompt') : null;
+    const hasGender = (userGender === 'male' || userGender === 'female');
+    if (bar) bar.classList.toggle('is-selected', hasGender);
+    if (maleBtn) {
+        const isMale = userGender === 'male';
+        maleBtn.classList.toggle('active', isMale);
+        maleBtn.setAttribute('aria-pressed', isMale ? 'true' : 'false');
+    }
+    if (femaleBtn) {
+        const isFemale = userGender === 'female';
+        femaleBtn.classList.toggle('active', isFemale);
+        femaleBtn.setAttribute('aria-pressed', isFemale ? 'true' : 'false');
+    }
+    if (promptEl) {
+        const isEn = typeof currentLang !== 'undefined' && currentLang === 'en';
+        if (hasGender) {
+            promptEl.textContent = isEn
+                ? (userGender === 'female' ? 'Ranges set for Female' : 'Ranges set for Male')
+                : (userGender === 'female' ? 'النطاقات مخصصة لـ أنثى' : 'النطاقات مخصصة لـ ذكر');
+        } else {
+            promptEl.textContent = isEn
+                ? (promptEl.dataset.en || 'Select gender to personalize reference ranges')
+                : (promptEl.dataset.ar || 'اختر الجنس لتخصيص النطاقات المرجعية');
+        }
+    }
+}
+
+function togglePatientNameChip(forceOpen) {
+    const wrap = (typeof document !== 'undefined') ? document.getElementById('patientNameInputWrap') : null;
+    const btn = (typeof document !== 'undefined') ? document.getElementById('patientNameChipBtn') : null;
+    const input = (typeof document !== 'undefined') ? document.getElementById('reportPatientName') : null;
+    if (!wrap) return;
+    const nextOpen = (typeof forceOpen === 'boolean') ? forceOpen : wrap.hasAttribute('hidden');
+    if (nextOpen) {
+        wrap.removeAttribute('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+        if (input && typeof input.focus === 'function') setTimeout(() => input.focus(), 40);
+    } else {
+        wrap.setAttribute('hidden', '');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+}
+
+function syncPatientNameChipUI(forceCollapse) {
+    const btn = (typeof document !== 'undefined') ? document.getElementById('patientNameChipBtn') : null;
+    const lbl = (typeof document !== 'undefined') ? document.getElementById('patientNameChipLabel') : null;
+    const wrap = (typeof document !== 'undefined') ? document.getElementById('patientNameInputWrap') : null;
+    const input = (typeof document !== 'undefined') ? document.getElementById('reportPatientName') : null;
+    const name = input ? String(input.value || '').replace(/\s+/g, ' ').trim() : '';
+    const isEn = typeof currentLang !== 'undefined' && currentLang === 'en';
+    if (btn) btn.classList.toggle('has-name', name.length > 0);
+    if (lbl) {
+        lbl.textContent = name.length > 0
+            ? name
+            : (isEn ? '+ Patient Name' : '+ اسم المريض');
+    }
+    if (forceCollapse && wrap) {
+        wrap.setAttribute('hidden', '');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
     }
 }
 
@@ -1486,8 +1554,9 @@ var GenderModule = (function() {
             applyTheme(null);
             applyCycleVisibility(null);
             syncUricGenderUI();
+            if (typeof syncHomeGenderBar === 'function') syncHomeGenderBar();
             if (typeof syncCalculatorGenderNote === 'function') syncCalculatorGenderNote();
-    if (typeof syncLiquidDoseInputLabels === 'function') syncLiquidDoseInputLabels();
+            if (typeof syncLiquidDoseInputLabels === 'function') syncLiquidDoseInputLabels();
         },
         select: function(gender) {
             const normalized = (gender === 'female') ? 'female' : 'male';
@@ -1496,8 +1565,9 @@ var GenderModule = (function() {
             applyCycleVisibility(normalized);
             // Sync uricGender select & auto-applied banner with chosen profile gender
             syncUricGenderUI();
+            if (typeof syncHomeGenderBar === 'function') syncHomeGenderBar();
             if (typeof syncCalculatorGenderNote === 'function') syncCalculatorGenderNote();
-    if (typeof syncLiquidDoseInputLabels === 'function') syncLiquidDoseInputLabels();
+            if (typeof syncLiquidDoseInputLabels === 'function') syncLiquidDoseInputLabels();
             // Refresh any active lab badges so gender-specific thresholds update immediately
             if (typeof refreshAllBadges === 'function') refreshAllBadges();
             // Persist for current session so reloads don't re-prompt unnecessarily
@@ -1514,11 +1584,18 @@ var GenderModule = (function() {
             }
             applyTheme(null);
             const modal = document.getElementById('genderModal');
-            if (modal) modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
+            if (force === true) {
+                if (modal) modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } else {
+                // Step 17 (v20.1): never block initial launch with a full-screen modal; use compact #homeGenderBar
+                if (modal) modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
             // Hide cycle elements until gender is chosen & reveal uric selector fallback
             applyCycleVisibility(null);
             syncUricGenderUI();
+            if (typeof syncHomeGenderBar === 'function') syncHomeGenderBar();
         }
     };
 })();
@@ -1611,6 +1688,9 @@ function navigateBottomTab(tabKey) {
 }
 
 function switchModule(moduleId) {
+    if (document.body && document.body.dataset) {
+        document.body.dataset.activeModule = moduleId;
+    }
     document.querySelectorAll('.nav-tab').forEach(tab => {
         tab.classList.toggle('active', tab.dataset.module === moduleId);
     });
@@ -1620,6 +1700,8 @@ function switchModule(moduleId) {
     if (moduleId === 'calculators') syncBottomNavActive('calculators');
     else if (moduleId === 'medication') syncBottomNavActive('medication');
     else syncBottomNavActive('labs');
+    if (typeof syncDefaultGenderNotices === 'function') syncDefaultGenderNotices();
+    if (typeof fixNavTop === 'function') fixNavTop();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -3667,8 +3749,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     } catch (e) {}
 
-    // 6. Initialize gender selection & theme cleanly + run immediate same-day reminder catch-up
-    checkGenderOnLoad();
+    // 6. Initialize active module state, gender selection & theme cleanly + run immediate same-day reminder catch-up
+    if (document.body && document.body.dataset) {
+        document.body.dataset.activeModule = 'dashboard';
+    }
+    checkGenderOnLoad(false);
+    if (typeof syncHomeGenderBar === 'function') syncHomeGenderBar();
+    if (typeof syncPatientNameChipUI === 'function') syncPatientNameChipUI(true);
     if (typeof checkReminders === 'function') checkReminders();
     if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
     requestAnimationFrame(() => dismissAppSplash());
@@ -4019,6 +4106,8 @@ function applyLanguage(lang) {
     // ── Refresh dynamic bilingual UI pieces (badges, saved meds, reminders, active drug info, open report/cycle)
     if (typeof updateDarkModeToggleUI === 'function') updateDarkModeToggleUI();
     if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
+    if (typeof syncHomeGenderBar === 'function') syncHomeGenderBar();
+    if (typeof syncPatientNameChipUI === 'function') syncPatientNameChipUI();
     if (typeof syncUricGenderUI === 'function') syncUricGenderUI();
     if (typeof syncCalculatorGenderNote === 'function') syncCalculatorGenderNote();
     if (typeof syncLiquidDoseInputLabels === 'function') syncLiquidDoseInputLabels();
@@ -4245,8 +4334,9 @@ function resetApp() {
     if (typeof renderMedInteractionSummary === 'function') renderMedInteractionSummary();
     if (typeof updateHeaderReportBadge === 'function') updateHeaderReportBadge();
 
-    // 9. Re-open gender selection modal & return to dashboard
-    checkGenderOnLoad(true);
+    // 9. Keep Home lightweight (no blocking modal on reset) & return to dashboard
+    if (typeof syncPatientNameChipUI === 'function') syncPatientNameChipUI(true);
+    checkGenderOnLoad(false);
     switchModule('dashboard');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
